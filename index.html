@@ -1,30 +1,737 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin TOKO KITA</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f3f7f6;color:#18312f;font-family:system-ui,Arial}.login{max-width:390px;margin:12vh auto;background:white;padding:28px;border-radius:20px;box-shadow:0 15px 50px #123b3815}.login h1{color:#0f766e;margin-top:0}.login input,.field input,.field select{width:100%;padding:12px;border:1px solid #dce8e4;border-radius:10px;margin:7px 0}.btn{background:#0f766e;color:white;border:0;border-radius:10px;padding:11px 15px;font-weight:700;cursor:pointer}.btn.alt{background:#e8f7f3;color:#0f766e}.app{display:none}.bar{background:#123b38;color:white;padding:18px 4%;display:flex;justify-content:space-between;align-items:center}.main{max-width:1200px;margin:25px auto;padding:0 18px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.stat,.box{background:white;border-radius:16px;padding:18px;box-shadow:0 5px 20px #123b3808}.stat b{font-size:26px;color:#0f766e}.tabs{display:flex;gap:8px;overflow:auto;margin:20px 0}.tab{border:0;border-radius:9px;padding:10px 15px;background:#e2eeea;white-space:nowrap}.tab.active{background:#0f766e;color:white}.box{margin:14px 0;overflow:auto}table{border-collapse:collapse;width:100%;min-width:650px}th,td{text-align:left;padding:12px;border-bottom:1px solid #e8efec;font-size:13px}th{color:#70817d}.field{margin:8px 0}.field label{font-size:13px;font-weight:700}.muted{font-size:12px;color:#70817d}.hidden{display:none}.actions{display:flex;gap:6px;flex-wrap:wrap}.danger{background:#b94343;color:white}.gridform{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}.gridform{grid-template-columns:1fr}.bar{padding:15px}}
-</style></head><body>
-<div class="login" id="login"><h1>TOKO KITA</h1><p>Masuk ke Dashboard Admin</p><input id="pin" type="password" placeholder="Password admin"><button class="btn" style="width:100%" onclick="login()">Masuk</button><p class="muted">Password admin diverifikasi oleh Google Apps Script.</p></div>
-<div class="app" id="app"><div class="bar"><b>🛍️ TOKO KITA · ADMIN</b><button class="btn alt" onclick="logout()">Keluar</button></div><main class="main"><div class="stats" id="stats"></div><div class="tabs"><button class="tab active" onclick="tab('orders',this)">Pesanan</button><button class="tab" onclick="tab('sellers',this)">Penjual</button><button class="tab" onclick="tab('products',this)">Produk</button><button class="tab" onclick="tab('settings',this)">Pengaturan</button></div><section id="content"></section></main></div>
-<script>
-const API='https://script.google.com/macros/s/AKfycbxMgM-4pPOwGEXbLx2IjVYArNMJGpfSLx_c9uI7mjtiabxKzrbzMDoTp98S0Xn4wvBj/exec';let token=sessionStorage.getItem('tk_admin')||'',data={};
-function api(action,payload={}){return new Promise((resolve,reject)=>{let cb='adm'+Date.now()+Math.floor(Math.random()*1000),s=document.createElement('script'),t=setTimeout(()=>{clean();reject(Error('Server timeout'))},18000);function clean(){delete window[cb];s.remove();clearTimeout(t)}window[cb]=r=>{clean();r.ok?resolve(r.data):reject(Error(r.error||'Gagal'))};s.onerror=()=>{clean();reject(Error('Koneksi gagal'))};s.src=API+'?action='+encodeURIComponent(action)+'&data='+encodeURIComponent(JSON.stringify({...payload,token}))+'&callback='+cb;document.body.appendChild(s)})}
-async function login(){try{let r=await api('adminLogin',{password:document.getElementById('pin').value});token=r.token;sessionStorage.setItem('tk_admin',token);show()}catch(e){alert(e.message)}}
-function logout(){token='';sessionStorage.removeItem('tk_admin');location.reload()}
-async function show(){document.getElementById('login').style.display='none';document.getElementById('app').style.display='block';await refresh();tab('orders',document.querySelector('.tab'))}
-async function refresh(){data=await api('adminData');let s=data;document.getElementById('stats').innerHTML=[['Pesanan',s.orders.length],['Penjual',s.sellers.length],['Produk',s.products.length],['Menunggu konfirmasi',s.orders.filter(x=>x.status!=='Dikonfirmasi').length]].map(x=>`<div class="stat"><div class="muted">${x[0]}</div><b>${x[1]}</b></div>`).join('')}
-function tab(name,el){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));el?.classList.add('active');let c=document.getElementById('content');if(name==='orders')c.innerHTML=ordersView();if(name==='sellers')c.innerHTML=sellersView();if(name==='products')c.innerHTML=productsView();if(name==='settings')c.innerHTML=settingsView()}
-const money=n=>'Rp'+Number(n||0).toLocaleString('id-ID'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function ordersView(){return `<div class="box"><h3>Daftar Pesanan</h3><table><tr><th>No. Pesanan</th><th>Pembeli</th><th>Total</th><th>Status</th><th>Aksi</th></tr>${data.orders.map(o=>`<tr><td>${esc(o.id)}</td><td>${esc(o.buyerName)}<br><span class="muted">${esc(o.phone)}</span></td><td>${money(o.total)}</td><td>${esc(o.status)}</td><td><div class="actions"><button class="btn" onclick="confirmOrder('${esc(o.id)}')">Konfirmasi & Kirim Nota</button><button class="btn alt" onclick="viewOrder('${esc(o.id)}')">Detail</button></div></td></tr>`).join('')||'<tr><td colspan="5">Belum ada pesanan.</td></tr>'}</table></div>`}
-function sellersView(){return `<div class="box"><h3>Manajemen Penjual</h3><table><tr><th>Nama</th><th>WhatsApp</th><th>Kategori</th><th>Status</th><th>Masa aktif</th><th>Aksi</th></tr>${data.sellers.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.phone)}</td><td>${esc(s.category)}</td><td>${esc(s.status)}</td><td>${esc(s.expiry||'-')}</td><td><div class="actions"><button class="btn" onclick="approve('${esc(s.id)}')">Setujui</button><button class="btn alt" onclick="setExpiry('${esc(s.id)}')">Atur masa aktif</button><button class="btn alt" onclick="contactSeller('${esc(s.id)}')">WhatsApp</button></div></td></tr>`).join('')||'<tr><td colspan="6">Belum ada pendaftaran.</td></tr>'}</table></div>`}
-function productsView(){return `<div class="box"><h3>Tambah Produk</h3><div class="gridform"><div class="field"><label>Nama produk</label><input id="pn"></div><div class="field"><label>Harga (angka)</label><input id="pp" type="number"></div><div class="field"><label>Kategori</label><input id="pc"></div><div class="field"><label>Nama penjual</label><input id="ps"></div><div class="field"><label>URL foto produk</label><input id="pi"></div><div class="field"><label>Deskripsi</label><input id="pd"></div></div><button class="btn" onclick="saveProduct()">Simpan Produk</button></div><div class="box"><h3>Produk Aktif</h3><table><tr><th>Produk</th><th>Penjual</th><th>Harga</th><th>Aksi</th></tr>${data.products.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.sellerName)}</td><td>${money(p.price)}</td><td><button class="btn danger" onclick="delProduct('${esc(p.id)}')">Hapus</button></td></tr>`).join('')}</table></div>`}
-function settingsView(){let s=data.settings||{};return `<div class="box"><h3>Pengaturan Toko</h3><div class="field"><label>Nomor WhatsApp Admin (format 628xxx)</label><input id="wa" value="${esc(s.adminPhone||'')}"></div><div class="field"><label>Nama pemilik rekening</label><input id="holder" value="${esc(s.bankHolder||'')}"></div><div class="field"><label>Nama bank</label><input id="bank" value="${esc(s.bankName||'')}"></div><div class="field"><label>Nomor rekening</label><input id="account" value="${esc(s.bankAccount||'')}"></div><button class="btn" onclick="saveSettings()">Simpan Pengaturan</button></div>`}
-async function act(a,p){try{await api(a,p);await refresh();alert('Berhasil diperbarui.')}catch(e){alert(e.message)}}
-async function approve(id){let s=data.sellers.find(x=>x.id===id);let days=prompt('Masa aktif dalam hari:', '30');if(days===null)return;let expiry=new Date(Date.now()+Number(days)*86400000).toISOString().slice(0,10);await api('updateSeller',{id,status:'Aktif',expiry});await refresh();let msg=`PENDAFTARAN PENJUAL DISETUJUI — TOKO KITA\nHalo ${s.name}, pendaftaran Anda telah disetujui.\nMasa aktif sampai: ${expiry}\n\nInformasi pembayaran biaya/aktivasi:\nBank: ${data.settings.bankName||'-'}\nNo. Rekening: ${data.settings.bankAccount||'-'}\nAtas nama: ${data.settings.bankHolder||'-'}\n\nSilakan lakukan pembayaran dan kirim bukti kepada admin.`;wa(s.phone,msg)}
-async function setExpiry(id){let s=data.sellers.find(x=>x.id===id),d=prompt('Tanggal akhir masa aktif (YYYY-MM-DD):',s.expiry||'');if(d===null)return;await act('updateSeller',{id,expiry:d,status:'Aktif'})}
-function contactSeller(id){let s=data.sellers.find(x=>x.id===id);wa(s.phone,`Halo ${s.name}, ini admin TOKO KITA.`)}
-async function confirmOrder(id){let o=data.orders.find(x=>x.id===id);await api('confirmOrder',{id});await refresh();let msg=`NOTA PEMBELIAN TOKO KITA\nNo: ${o.id}\nTanggal: ${o.date}\nPembeli: ${o.buyerName}\n${o.items.map(x=>`${x.name} x${x.qty} — ${money(x.subtotal)}`).join('\n')}\nTOTAL: ${money(o.total)}\nStatus: DIKONFIRMASI\nTerima kasih telah berbelanja di TOKO KITA.`;wa(o.phone,msg)}
-function viewOrder(id){let o=data.orders.find(x=>x.id===id);alert(`Pesanan ${o.id}\n${o.items.map(x=>x.name+' x'+x.qty).join('\n')}\nTotal: ${money(o.total)}\nAlamat: ${o.address}`)}
-async function saveProduct(){await act('saveProduct',{product:{name:pn.value,price:pp.value,category:pc.value,sellerName:ps.value,image:pi.value,description:pd.value}});tab('products',document.querySelectorAll('.tab')[2])}
-async function delProduct(id){if(confirm('Hapus produk ini?')){await act('deleteProduct',{id});tab('products',document.querySelectorAll('.tab')[2])}}
-async function saveSettings(){await act('saveSettings',{settings:{adminPhone:wa.value,bankHolder:holder.value,bankName:bank.value,bankAccount:account.value}})}
-function wa(phone,msg){window.open('https://wa.me/'+String(phone).replace(/\D/g,'').replace(/^0/,'62')+'?text='+encodeURIComponent(msg),'_blank')}
-if(token)show();
-</script></body></html>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRM & Antrean Follow-Up WhatsApp</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class'
+    }
+  </script>
+</head>
+<body class="bg-slate-100 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen transition-colors">
+
+  <!-- Header -->
+  <header class="bg-emerald-600 dark:bg-emerald-800 text-white shadow-md sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="text-xl font-bold tracking-tight">📋 Mini CRM WhatsApp</span>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <button onclick="openImportModal()" class="px-3 py-1.5 text-xs font-medium bg-emerald-700 hover:bg-emerald-900 rounded-lg">
+          📤 Import Excel/CSV
+        </button>
+        <button onclick="openSettings()" class="px-3 py-1.5 text-xs font-medium bg-emerald-700 hover:bg-emerald-900 rounded-lg">
+          ⚙️ Koneksi & Backup
+        </button>
+        <button onclick="exportExcel()" class="px-3 py-1.5 text-xs font-medium bg-white text-emerald-700 hover:bg-slate-100 rounded-lg">
+          📥 Export Excel
+        </button>
+        <button onclick="toggleTheme()" id="themeBtn" class="p-1.5 bg-emerald-700 hover:bg-emerald-900 rounded-lg text-sm">
+          🌙
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+    <!-- Kolom Kiri: Input Kontak & Template -->
+    <div class="space-y-6">
+      <!-- Form Tambah Kontak -->
+      <div class="bg-white dark:bg-slate-800 p-5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700">
+        <h2 class="font-semibold text-base mb-4 border-b pb-2 dark:border-slate-700">➕ Tambah Kontak Prospek</h2>
+        <form id="contactForm" onsubmit="handleAddContact(event)" class="space-y-3" autocomplete="off">
+          <div>
+            <label class="block text-xs font-medium mb-1">Nama Pelanggan / Bisnis</label>
+            <input type="text" id="cNama" required placeholder="Contoh: Budi Santoso"
+              class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 dark:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Nomor WhatsApp</label>
+            <input type="tel" id="cWa" required placeholder="08123456789"
+              class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 dark:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium mb-1">Sumber Data</label>
+              <select id="cSumber"
+                class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 dark:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="WhatsApp Masuk">WhatsApp Masuk</option>
+                <option value="Instagram">Instagram</option>
+                <option value="TikTok">TikTok</option>
+                <option value="Facebook">Facebook</option>
+                <option value="Google Maps / Bisnis">Google Maps / Bisnis</option>
+                <option value="Website / Form">Website / Form</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">Jadwal Follow-Up</label>
+              <input type="date" id="cFollowUp"
+                class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 dark:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Catatan Kebutuhan</label>
+            <input type="text" id="cCatatan" placeholder="Contoh: Tanya harga paket A"
+              class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 dark:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <button type="submit"
+            class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm rounded-lg transition">
+            Simpan ke Antrean
+          </button>
+        </form>
+      </div>
+
+      <!-- Kelola Template Pesan -->
+      <div class="bg-white dark:bg-slate-800 p-5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700">
+        <h2 class="font-semibold text-base mb-3 border-b pb-2 dark:border-slate-700">💬 Template Pesan Follow-Up</h2>
+        <div class="mb-3">
+          <label class="block text-xs font-medium mb-1">Pilih Template Aktif untuk Kirim WA:</label>
+          <select id="activeTemplate" onchange="renderContacts()"
+            class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 dark:bg-slate-700">
+          </select>
+        </div>
+        <div id="templatePreview" class="p-3 bg-slate-50 dark:bg-slate-900 rounded-lg text-xs text-slate-600 dark:text-slate-300 mb-4 border dark:border-slate-700">
+        </div>
+
+        <details class="text-xs">
+          <summary class="cursor-pointer font-medium text-emerald-600 dark:text-emerald-400 mb-2">+ Buat Template Baru</summary>
+          <form onsubmit="handleAddTemplate(event)" class="space-y-2 pt-2" autocomplete="off">
+            <input type="text" id="tJudul" required placeholder="Judul Template (misal: Promo Akhir Bulan)"
+              class="w-full px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-600 dark:bg-slate-700" />
+            <textarea id="tIsi" rows="3" required placeholder="Gunakan {nama} dan {sumber} untuk teks otomatis."
+              class="w-full px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-600 dark:bg-slate-700"></textarea>
+            <button type="submit" class="w-full py-1.5 bg-slate-800 dark:bg-emerald-700 text-white rounded font-medium">
+              Simpan Template
+            </button>
+          </form>
+        </details>
+      </div>
+    </div>
+
+    <!-- Kolom Kanan: Daftar Antrean Follow-Up -->
+    <div class="lg:col-span-2 space-y-4">
+      <!-- Ringkasan & Filter -->
+      <div class="bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex gap-2 flex-wrap">
+          <input type="text" id="searchInput" oninput="renderContacts()" placeholder="Cari nama / nomor..."
+            class="px-3 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-600 dark:bg-slate-700" />
+          <select id="filterStatus" onchange="renderContacts()"
+            class="px-3 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-600 dark:bg-slate-700">
+            <option value="ALL">Semua Status</option>
+            <option value="Baru">Baru (Belum Di-WA)</option>
+            <option value="Sudah Dihubungi">Sudah Dihubungi</option>
+            <option value="Tertarik">Tertarik</option>
+            <option value="Closing">Closing</option>
+          </select>
+          <select id="filterFollowUp" onchange="renderContacts()"
+            class="px-3 py-1.5 text-sm rounded-lg border border-slate-300 dark:border-slate-600 dark:bg-slate-700">
+            <option value="ALL">Semua Jadwal</option>
+            <option value="DUE">Jatuh Tempo / Hari Ini</option>
+            <option value="SCHEDULED">Memiliki Jadwal</option>
+          </select>
+        </div>
+        <div class="text-xs font-medium text-slate-500 dark:text-slate-400" id="statsInfo">
+          Total: 0 kontak
+        </div>
+      </div>
+
+      <!-- Daftar Kontak -->
+      <div id="contactList" class="space-y-3"></div>
+    </div>
+
+  </main>
+
+  <!-- Modal Import Excel / CSV -->
+  <div id="importModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white dark:bg-slate-800 max-w-lg w-full rounded-xl p-6 shadow-xl space-y-4">
+      <div class="flex justify-between items-center border-b pb-2 dark:border-slate-700">
+        <h3 class="font-bold text-base">📤 Import Kontak dari Excel (.xlsx) / CSV</h3>
+        <button onclick="closeImportModal()" class="text-slate-400 hover:text-slate-600">✕</button>
+      </div>
+
+      <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+        Siapkan file dengan kolom header seperti: <strong>nama</strong>, <strong>whatsapp</strong> (atau <em>wa/telepon/phone</em>), <strong>sumber</strong>, <strong>catatan</strong>, dan <strong>jadwal_followup</strong> (format <code>YYYY-MM-DD</code>, opsional).
+      </p>
+
+      <div class="flex items-center justify-between gap-2">
+        <input type="file" id="importFileInput" accept=".xlsx,.xls,.csv" onchange="handleParseImportFile(event)"
+          class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100" />
+        <button type="button" onclick="downloadSampleTemplate()" class="shrink-0 px-3 py-2 text-xs bg-slate-200 dark:bg-slate-700 rounded-lg font-medium">
+          Contoh .xlsx
+        </button>
+      </div>
+
+      <div id="importPreviewBox" class="hidden space-y-2">
+        <div id="importSummary" class="text-xs font-medium text-emerald-600 dark:text-emerald-400"></div>
+        <div class="max-h-40 overflow-y-auto border rounded-lg dark:border-slate-700 text-xs">
+          <table class="w-full text-left">
+            <thead class="bg-slate-100 dark:bg-slate-700 sticky top-0">
+              <tr>
+                <th class="p-2">Nama</th>
+                <th class="p-2">WhatsApp</th>
+                <th class="p-2">Sumber</th>
+                <th class="p-2">Follow-Up</th>
+              </tr>
+            </thead>
+            <tbody id="importPreviewBody"></tbody>
+          </table>
+        </div>
+        <button id="btnConfirmImport" onclick="confirmImportContacts()"
+          class="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg">
+          Masukkan ke Daftar Kontak
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Pengaturan URL Apps Script & Backup -->
+  <div id="settingsModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white dark:bg-slate-800 max-w-md w-full rounded-xl p-6 shadow-xl space-y-4">
+      <div class="flex justify-between items-center border-b pb-2 dark:border-slate-700">
+        <h3 class="font-bold text-base">⚙️ Pengaturan Database & Backup</h3>
+        <button onclick="closeSettings()" class="text-slate-400 hover:text-slate-600">✕</button>
+      </div>
+
+      <div class="space-y-3" autocomplete="off">
+        <div>
+          <label class="block text-xs font-medium mb-1">URL Web App Google Apps Script (Opsional)</label>
+          <input type="url" id="gasUrlInput" autocomplete="off" placeholder="https://script.google.com/macros/s/..."
+            class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-600 dark:bg-slate-700" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium mb-1">API Key Apps Script</label>
+          <input type="password" id="gasApiKeyInput" autocomplete="new-password" placeholder="Masukkan kunci sesuai konstanta API_KEY"
+            class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-600 dark:bg-slate-700" />
+          <p class="text-[11px] text-slate-500 mt-1">Jika dikosongkan, data tersimpan otomatis di browser (Local Storage).</p>
+        </div>
+        <button type="button" onclick="saveGasUrl()" class="w-full py-2 bg-emerald-600 text-white text-xs font-semibold rounded-lg">
+          Simpan & Sinkronkan Data
+        </button>
+      </div>
+
+      <div class="border-t pt-3 dark:border-slate-700 space-y-2">
+        <p class="text-xs font-semibold">Backup & Restore Lokal (JSON)</p>
+        <div class="flex gap-2">
+          <button onclick="downloadBackup()" class="flex-1 py-2 bg-slate-200 dark:bg-slate-700 text-xs font-medium rounded-lg">
+            ⬇️ Unduh Backup
+          </button>
+          <label class="flex-1 py-2 bg-slate-200 dark:bg-slate-700 text-xs font-medium rounded-lg text-center cursor-pointer">
+            ⬆️ Restore File
+            <input type="file" accept=".json" onchange="restoreBackup(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let state = {
+      contacts: JSON.parse(localStorage.getItem('crm_contacts') || '[]'),
+      templates: JSON.parse(localStorage.getItem('crm_templates') || JSON.stringify([
+        {
+          id: 'TPL-1',
+          judul: 'Sapaan Ramah Awal',
+          isi: 'Halo Kak {nama}, terima kasih sudah terhubung dengan kami via {sumber}. Ada informasi atau produk yang sedang Kakak cari?'
+        },
+        {
+          id: 'TPL-2',
+          judul: 'Follow-Up Penawaran',
+          isi: 'Halo Kak {nama}, izin menindaklanjuti obrolan kita sebelumnya. Apakah ada detail yang ingin ditanyakan lebih lanjut?'
+        }
+      ])),
+      gasUrl: localStorage.getItem('crm_gas_url') || '',
+      gasApiKey: localStorage.getItem('crm_gas_api_key') || ''
+    };
+
+    let pendingImportRows = [];
+
+    function normalizePhone(raw) {
+      let clean = String(raw || '').replace(/\D/g, '');
+      if (clean.startsWith('0')) clean = '62' + clean.slice(1);
+      if (clean.startsWith('8')) clean = '62' + clean;
+      return clean;
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    async function postToGas(bodyObj) {
+      if (!state.gasUrl) return null;
+      const payload = { ...bodyObj, apiKey: state.gasApiKey };
+      const res = await fetch(state.gasUrl, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      const json = await res.json();
+      if (json.status === 'error') {
+        throw new Error(json.message || 'Respons error dari Apps Script');
+      }
+      return json;
+    }
+
+    async function init() {
+      if (localStorage.getItem('theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+        document.getElementById('themeBtn').textContent = '☀️';
+      }
+      document.getElementById('gasUrlInput').value = state.gasUrl;
+      document.getElementById('gasApiKeyInput').value = state.gasApiKey;
+      renderTemplates();
+      renderContacts();
+
+      if (state.gasUrl) {
+        await syncFromCloud(false);
+      }
+    }
+
+    async function syncFromCloud(showAlertOnFail = true) {
+      try {
+        const endpoint = `${state.gasUrl}?action=getData&apiKey=${encodeURIComponent(state.gasApiKey)}`;
+        const res = await fetch(endpoint);
+        const data = await res.json();
+        if (data.status === 'success') {
+          state.contacts = data.contacts;
+          if (data.templates && data.templates.length > 0) {
+            state.templates = data.templates;
+          }
+          saveLocal();
+          renderTemplates();
+          renderContacts();
+          return true;
+        }
+        if (showAlertOnFail) {
+          alert(data.message || 'Gagal sinkronisasi dengan Google Sheets.');
+        }
+        return false;
+      } catch (e) {
+        console.error('Gagal sinkronisasi ke Google Sheets:', e);
+        if (showAlertOnFail) {
+          alert('Gagal terhubung ke Google Sheets. Periksa URL dan API Key.');
+        }
+        return false;
+      }
+    }
+
+    function saveLocal() {
+      localStorage.setItem('crm_contacts', JSON.stringify(state.contacts));
+      localStorage.setItem('crm_templates', JSON.stringify(state.templates));
+    }
+
+    async function handleAddContact(e) {
+      e.preventDefault();
+      const nama = document.getElementById('cNama').value.trim();
+      const whatsapp = normalizePhone(document.getElementById('cWa').value);
+      const sumber = document.getElementById('cSumber').value;
+      const catatan = document.getElementById('cCatatan').value.trim();
+      const jadwalFollowUp = document.getElementById('cFollowUp').value || '';
+
+      if (whatsapp.length < 10) {
+        alert('Nomor WhatsApp tidak valid.');
+        return;
+      }
+
+      const newContact = {
+        id: 'CRM-' + Date.now(),
+        nama,
+        whatsapp,
+        sumber,
+        catatan,
+        status: 'Baru',
+        tanggal: new Date().toLocaleDateString('id-ID'),
+        jadwalFollowUp
+      };
+
+      state.contacts.unshift(newContact);
+      saveLocal();
+      renderContacts();
+      e.target.reset();
+
+      if (state.gasUrl) {
+        postToGas({ action: 'saveContact', payload: newContact }).catch(err => console.error(err));
+      }
+    }
+
+    async function handleAddTemplate(e) {
+      e.preventDefault();
+      const judul = document.getElementById('tJudul').value.trim();
+      const isi = document.getElementById('tIsi').value.trim();
+      const newTpl = { id: 'TPL-' + Date.now(), judul, isi };
+
+      state.templates.push(newTpl);
+      saveLocal();
+      renderTemplates();
+      e.target.reset();
+
+      if (state.gasUrl) {
+        postToGas({ action: 'saveTemplate', payload: newTpl }).catch(err => console.error(err));
+      }
+    }
+
+    function renderTemplates() {
+      const select = document.getElementById('activeTemplate');
+      select.innerHTML = state.templates.map((t, idx) =>
+        `<option value="${idx}">${t.judul}</option>`
+      ).join('');
+      updateTemplatePreview();
+    }
+
+    function updateTemplatePreview() {
+      const idx = document.getElementById('activeTemplate').value || 0;
+      const tpl = state.templates[idx];
+      document.getElementById('templatePreview').textContent = tpl ? tpl.isi : '';
+    }
+
+    function buildMessage(contact) {
+      const idx = document.getElementById('activeTemplate').value || 0;
+      const tpl = state.templates[idx] || { isi: 'Halo Kak {nama}' };
+      return tpl.isi
+        .replace(/{nama}/gi, contact.nama)
+        .replace(/{sumber}/gi, contact.sumber);
+    }
+
+    function sendWhatsApp(id) {
+      const contact = state.contacts.find(c => c.id === id);
+      if (!contact) return;
+
+      const text = encodeURIComponent(buildMessage(contact));
+      const waUrl = `https://wa.me/${contact.whatsapp}?text=${text}`;
+
+      if (contact.status === 'Baru') {
+        changeStatus(id, 'Sudah Dihubungi');
+      }
+      window.open(waUrl, '_blank');
+    }
+
+    function changeStatus(id, newStatus) {
+      const idx = state.contacts.findIndex(c => c.id === id);
+      if (idx !== -1) {
+        state.contacts[idx].status = newStatus;
+        saveLocal();
+        renderContacts();
+
+        if (state.gasUrl) {
+          postToGas({ action: 'updateStatus', id, status: newStatus }).catch(err => console.error(err));
+        }
+      }
+    }
+
+    function changeFollowUp(id, newDate) {
+      const idx = state.contacts.findIndex(c => c.id === id);
+      if (idx !== -1) {
+        state.contacts[idx].jadwalFollowUp = newDate || '';
+        saveLocal();
+        renderContacts();
+
+        if (state.gasUrl) {
+          postToGas({ action: 'updateFollowUp', id, jadwalFollowUp: newDate || '' }).catch(err => console.error(err));
+        }
+      }
+    }
+
+    function deleteContact(id) {
+      if (!confirm('Hapus kontak ini dari daftar?')) return;
+      state.contacts = state.contacts.filter(c => c.id !== id);
+      saveLocal();
+      renderContacts();
+
+      if (state.gasUrl) {
+        postToGas({ action: 'deleteContact', id }).catch(err => console.error(err));
+      }
+    }
+
+    function renderContacts() {
+      updateTemplatePreview();
+      const keyword = document.getElementById('searchInput').value.toLowerCase();
+      const filterStatus = document.getElementById('filterStatus').value;
+      const filterFollowUp = document.getElementById('filterFollowUp').value;
+      const today = getTodayISO();
+
+      const filtered = state.contacts.filter(c => {
+        const matchText = (c.nama || '').toLowerCase().includes(keyword) || (c.whatsapp || '').includes(keyword);
+        const matchStatus = filterStatus === 'ALL' || c.status === filterStatus;
+
+        let matchFollowUp = true;
+        if (filterFollowUp === 'DUE') {
+          matchFollowUp = Boolean(c.jadwalFollowUp) && c.jadwalFollowUp <= today && c.status !== 'Closing';
+        } else if (filterFollowUp === 'SCHEDULED') {
+          matchFollowUp = Boolean(c.jadwalFollowUp);
+        }
+
+        return matchText && matchStatus && matchFollowUp;
+      });
+
+      const dueCount = state.contacts.filter(c => c.jadwalFollowUp && c.jadwalFollowUp <= today && c.status !== 'Closing').length;
+      document.getElementById('statsInfo').textContent =
+        `Tampil ${filtered.length}/${state.contacts.length} • Jatuh tempo: ${dueCount}`;
+
+      const container = document.getElementById('contactList');
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white dark:bg-slate-800 p-8 rounded-xl text-center text-sm text-slate-400 border border-dashed dark:border-slate-700">
+            Belum ada data kontak pada filter ini.
+          </div>`;
+        return;
+      }
+
+      const badgeColor = {
+        'Baru': 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300',
+        'Sudah Dihubungi': 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
+        'Tertarik': 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300',
+        'Closing': 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
+      };
+
+      container.innerHTML = filtered.map(c => {
+        const isDue = Boolean(c.jadwalFollowUp) && c.jadwalFollowUp <= today && c.status !== 'Closing';
+        const dueBadge = isDue
+          ? `<span class="text-[11px] px-2 py-0.5 rounded-full font-semibold bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300">⏰ Follow-Up Hari Ini / Lewat</span>`
+          : '';
+
+        return `
+          <div class="bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm border ${isDue ? 'border-red-300 dark:border-red-700' : 'border-slate-200 dark:border-slate-700'} flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-bold text-sm">${c.nama}</span>
+                <span class="text-xs px-2 py-0.5 rounded-full font-medium ${badgeColor[c.status] || 'bg-slate-100'}">${c.status}</span>
+                ${dueBadge}
+                <span class="text-[11px] text-slate-400">• ${c.sumber} (${c.tanggal})</span>
+              </div>
+              <div class="text-xs font-mono text-emerald-600 dark:text-emerald-400">+${c.whatsapp}</div>
+              ${c.catatan ? `<p class="text-xs text-slate-500 dark:text-slate-400">Catatan: ${c.catatan}</p>` : ''}
+              <div class="flex items-center gap-2 pt-1">
+                <label class="text-[11px] text-slate-500 dark:text-slate-400">Jadwal Follow-Up:</label>
+                <input type="date" value="${c.jadwalFollowUp || ''}" onchange="changeFollowUp('${c.id}', this.value)"
+                  class="text-[11px] px-2 py-0.5 rounded border border-slate-300 dark:border-slate-600 dark:bg-slate-700" />
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 self-end sm:self-center">
+              <select onchange="changeStatus('${c.id}', this.value)" class="text-xs px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 dark:bg-slate-700">
+                <option value="Baru" ${c.status === 'Baru' ? 'selected' : ''}>Baru</option>
+                <option value="Sudah Dihubungi" ${c.status === 'Sudah Dihubungi' ? 'selected' : ''}>Sudah Dihubungi</option>
+                <option value="Tertarik" ${c.status === 'Tertarik' ? 'selected' : ''}>Tertarik</option>
+                <option value="Closing" ${c.status === 'Closing' ? 'selected' : ''}>Closing</option>
+              </select>
+
+              <button onclick="sendWhatsApp('${c.id}')"
+                class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg flex items-center gap-1 shadow-sm">
+                <span>Kirim WA</span> ↗
+              </button>
+
+              <button onclick="deleteContact('${c.id}')" title="Hapus"
+                class="p-1.5 text-slate-400 hover:text-red-500 rounded-lg">
+                🗑️
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openImportModal() {
+      pendingImportRows = [];
+      document.getElementById('importFileInput').value = '';
+      document.getElementById('importPreviewBox').classList.add('hidden');
+      document.getElementById('importModal').classList.remove('hidden');
+      document.getElementById('importModal').classList.add('flex');
+    }
+
+    function closeImportModal() {
+      document.getElementById('importModal').classList.add('hidden');
+      document.getElementById('importModal').classList.remove('flex');
+    }
+
+    function downloadSampleTemplate() {
+      const sample = [
+        { nama: 'Rina Wijaya', whatsapp: '081298765432', sumber: 'Instagram', catatan: 'Minat paket bulanan', jadwal_followup: getTodayISO() },
+        { nama: 'Dedi Pratama', whatsapp: '085611223344', sumber: 'Website / Form', catatan: 'Minta katalog', jadwal_followup: '' }
+      ];
+      const ws = XLSX.utils.json_to_sheet(sample);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Template_Import');
+      XLSX.writeFile(wb, 'Template_Import_Kontak_CRM.xlsx');
+    }
+
+    function handleParseImportFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const data = new Uint8Array(evt.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+          const rawRows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+
+          const existingPhones = new Set(state.contacts.map(c => c.whatsapp));
+          const parsed = [];
+          let skippedInvalid = 0;
+          let skippedDuplicate = 0;
+
+          rawRows.forEach((row, idx) => {
+            const normalizedObj = {};
+            Object.keys(row).forEach(k => {
+              normalizedObj[String(k).toLowerCase().trim()] = row[k];
+            });
+
+            const nama = String(normalizedObj.nama || normalizedObj.name || normalizedObj.pelanggan || '').trim();
+            const rawPhone = normalizedObj.whatsapp || normalizedObj.wa || normalizedObj.telepon || normalizedObj.hp || normalizedObj.phone || '';
+            const whatsapp = normalizePhone(rawPhone);
+            const sumber = String(normalizedObj.sumber || normalizedObj.source || 'Impor File').trim() || 'Impor File';
+            const catatan = String(normalizedObj.catatan || normalizedObj.notes || normalizedObj.kebutuhan || '').trim();
+            const jadwalFollowUp = String(normalizedObj.jadwal_followup || normalizedObj.followup || normalizedObj.jadwal || '').trim();
+
+            if (!nama || whatsapp.length < 10) {
+              skippedInvalid++;
+              return;
+            }
+            if (existingPhones.has(whatsapp)) {
+              skippedDuplicate++;
+              return;
+            }
+
+            existingPhones.add(whatsapp);
+            parsed.push({
+              id: 'CRM-' + Date.now() + '-' + idx,
+              nama,
+              whatsapp,
+              sumber,
+              catatan,
+              status: 'Baru',
+              tanggal: new Date().toLocaleDateString('id-ID'),
+              jadwalFollowUp
+            });
+          });
+
+          pendingImportRows = parsed;
+          document.getElementById('importPreviewBox').classList.remove('hidden');
+          document.getElementById('importSummary').textContent =
+            `Siap diimpor: ${parsed.length} kontak baru • Terlewati (duplikat): ${skippedDuplicate} • Tidak valid: ${skippedInvalid}`;
+
+          document.getElementById('importPreviewBody').innerHTML = parsed.slice(0, 20).map(item => `
+            <tr class="border-t dark:border-slate-700">
+              <td class="p-2">${item.nama}</td>
+              <td class="p-2 font-mono">+${item.whatsapp}</td>
+              <td class="p-2">${item.sumber}</td>
+              <td class="p-2">${item.jadwalFollowUp || '-'}</td>
+            </tr>
+          `).join('');
+
+          document.getElementById('btnConfirmImport').disabled = parsed.length === 0;
+        } catch (err) {
+          alert('Gagal membaca file. Pastikan format .xlsx, .xls, atau .csv valid.');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    async function confirmImportContacts() {
+      if (pendingImportRows.length === 0) return;
+
+      state.contacts = [...pendingImportRows, ...state.contacts];
+      saveLocal();
+      renderContacts();
+
+      if (state.gasUrl) {
+        try {
+          await postToGas({ action: 'importContacts', payload: pendingImportRows });
+        } catch (err) {
+          console.error('Gagal mengirim impor massal ke Google Sheets:', err);
+        }
+      }
+
+      const count = pendingImportRows.length;
+      pendingImportRows = [];
+      closeImportModal();
+      alert(`${count} kontak berhasil ditambahkan ke CRM.`);
+    }
+
+    function exportExcel() {
+      if (state.contacts.length === 0) return alert('Tidak ada data untuk diekspor.');
+      const ws = XLSX.utils.json_to_sheet(state.contacts);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Data_CRM');
+      XLSX.writeFile(wb, `CRM_WhatsApp_${getTodayISO()}.xlsx`);
+    }
+
+    function openSettings() {
+      document.getElementById('gasUrlInput').value = state.gasUrl;
+      document.getElementById('gasApiKeyInput').value = state.gasApiKey;
+      document.getElementById('settingsModal').classList.remove('hidden');
+      document.getElementById('settingsModal').classList.add('flex');
+    }
+    function closeSettings() {
+      document.getElementById('settingsModal').classList.add('hidden');
+      document.getElementById('settingsModal').classList.remove('flex');
+    }
+    async function saveGasUrl() {
+      state.gasUrl = document.getElementById('gasUrlInput').value.trim();
+      state.gasApiKey = document.getElementById('gasApiKeyInput').value.trim();
+      localStorage.setItem('crm_gas_url', state.gasUrl);
+      localStorage.setItem('crm_gas_api_key', state.gasApiKey);
+
+      if (state.gasUrl) {
+        const ok = await syncFromCloud(true);
+        if (ok) {
+          alert('Terhubung dengan Google Sheets!');
+          closeSettings();
+        }
+      } else {
+        alert('Mode penyimpanan lokal aktif.');
+        closeSettings();
+      }
+    }
+
+    function downloadBackup() {
+      const backupPayload = {
+        contacts: state.contacts,
+        templates: state.templates
+      };
+      const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `backup_crm_${Date.now()}.json`;
+      a.click();
+    }
+
+    function restoreBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const parsed = JSON.parse(evt.target.result);
+          if (parsed.contacts) state.contacts = parsed.contacts;
+          if (parsed.templates) state.templates = parsed.templates;
+          saveLocal();
+          renderTemplates();
+          renderContacts();
+          alert('Data berhasil dipulihkan!');
+          closeSettings();
+        } catch (err) {
+          alert('Format file backup tidak valid.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+      document.getElementById('themeBtn').textContent = isDark ? '☀️' : '🌙';
+    }
+
+    init();
+  </script>
+</body>
+</html>
