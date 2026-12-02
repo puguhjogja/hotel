@@ -66,11 +66,11 @@ th{position:sticky;top:0;background:#eef1fc;color:var(--mut)}
 <div id="rm" class="hide"><div class="glass" id="rb"></div></div>
 <script>
 // === GANTI dengan URL Web App Apps Script Anda ===
-const API='https://script.google.com/macros/s/AKfycbzc7Kw5UZVDIrYq9nBAtLd1GkzOFHWRguQgzV3z2-U9Ob2VDWcH7v4Qq7afePvYj2MQxQ/exec';
+const API='https://script.google.com/macros/s/AKfycbyaqgZxecSUf43rjH80Z4YFXNMShN6FhHkATaj7gW1v0ct2Z74SksVLrgbUOxy0I6prfw/exec';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let pickCb=null,S=JSON.parse(localStorage.jf||'null'),R=[],A=[],target=null,curApp=null,cur='home';
-const NAV=[['home','🏠','Dashboard'],['send','💬','Kirim'],['data','🗂️','Data'],['apps','📱','Apps',1],['users','👥','User',1],['log','🧾','Log',1],['backup','💾','Backup',1]];
+let ST={info_enabled:false},pickCb=null,S=JSON.parse(localStorage.jf||'null'),R=[],A=[],target=null,curApp=null,cur='home';
+const NAV=[['home','🏠','Dashboard'],['send','💬','Kirim'],['data','🗂️','Data'],['apps','📱','Apps',1],['users','👥','User',1],['log','🧾','Log',1],['set','⚙️','Pengaturan',1],['backup','💾','Backup',1]];
 function toast(m){const t=document.createElement('div');t.id='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2500)}
 async function api(a,d={}){if(API.indexOf('PASTE_')===0)throw new Error('API belum diisi: ganti konstanta API di index.html dengan URL Web App Apps Script');const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:a,token:S&&S.token,...d})});const j=await r.json();if(j.auth===false)logout();if(!j.ok)throw new Error(j.error||'Gagal');return j}
 $('#lf').onsubmit=async e=>{e.preventDefault();$('#le').textContent='';try{S=await api('login',{u:$('#lu').value,p:$('#lp').value});localStorage.jf=JSON.stringify(S);boot()}catch(x){$('#le').textContent=x.message}};
@@ -87,7 +87,7 @@ async home(){R=(await api('results')).rows;
  if($('#gc'))$('#gc').onclick=async()=>{if(!confirm(`Upload ${R.length} kontak ke Google Kontak?`))return;toast('Mengunggah kontak… mohon tunggu');try{const j=(await api('contacts_upload')).res;alert(`Selesai.\nBaru ditambahkan: ${j.added}\nSudah ada (dilewati): ${j.skipped}\nTotal: ${j.total}`)}catch(e){alert(e.message)}};
  const draw=()=>{const q=$('#q').value.toLowerCase();$('#tb').innerHTML=table(['Name','Phone_Number',''],R.filter(r=>(r.name+r.phone).toLowerCase().includes(q)).map((r,i)=>`<tr><td>${esc(r.name)}</td><td>${r.phone}</td><td><button class="btn g sm" data-p="${r.phone}">WA</button></td></tr>`).join(''));
   document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{target=R.find(r=>r.phone===b.dataset.p);go('send')})};$('#q').oninput=draw;draw()},
-async send(){if(!R.length)R=(await api('results')).rows;A=(await api('apps')).rows;if(!target)target=R[0]||null;if(curApp&&!A.find(a=>a.name===curApp.name))curApp=null;
+async send(){if(!R.length)R=(await api('results')).rows;A=(await api('apps')).rows;ST=(await api('settings')).s;if(!target)target=R[0]||null;if(curApp&&!A.find(a=>a.name===curApp.name))curApp=null;
  $('#view').innerHTML=`<div class="grid2"><div class="glass card form"><h3>Kirim Pesan WhatsApp</h3>
  <div class="bar"><div style="flex:1"><small style="color:var(--mut)">Tujuan</small><div><b id="tn"></b></div></div><button class="btn s sm" onclick="pick()">Ganti Nomor</button></div>
  <small style="color:var(--mut)">Pilih Apps</small><div class="chips" id="ch">${A.map((a,i)=>`<span class="chip" data-i="${i}">${esc(a.name)}</span>`).join('')||'<small>Belum ada Apps</small>'}</div>
@@ -114,6 +114,12 @@ async users(){const r=(await api('users')).rows;
  $('#us').onclick=async()=>{try{await api('users_save',{u:$('#uu').value.trim(),pass:$('#up').value,amount:$('#ua').value,unit:$('#ut').value,apps:$('#ap').value,active:$('#uc').checked});toast('Tersimpan');go('users')}catch(e){toast(e.message)}};
  document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const x=JSON.parse(b.dataset.e);$('#uu').value=x.u;$('#ap').value=x.apps||'';$('#uc').checked=x.active!==false;scrollTo(0,0)});
  document.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{if(confirm('Hapus user?')){await api('users_delete',{u:b.dataset.x});go('users')}})},
+async set(){ST=(await api('settings')).s;
+ $('#view').innerHTML=`<div class="glass card form" style="max-width:560px"><h3>Tombol "Info lebih lanjut" di Pesan WhatsApp</h3><small style="color:var(--mut)">Saat aktif, pesan berisi tautan yang membuka chat WhatsApp ke nomor di bawah ini.</small>
+ <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="se" style="width:auto"> Aktifkan tombol info</label>
+ <input id="sp" placeholder="Nomor WhatsApp penerima respon (08xx / 628xx)"><input id="sl" placeholder="Teks tombol, mis. Info lebih lanjut"><textarea id="st" rows="3" placeholder="Pesan otomatis saat tombol diklik"></textarea><button class="btn" id="ss">Simpan Pengaturan</button></div>`;
+ $('#se').checked=ST.info_enabled;$('#sp').value=ST.info_phone;$('#sl').value=ST.info_label;$('#st').value=ST.info_text;
+ $('#ss').onclick=async()=>{try{await api('settings_save',{info_enabled:$('#se').checked,info_phone:$('#sp').value.trim(),info_label:$('#sl').value.trim(),info_text:$('#st').value.trim()});toast('Pengaturan tersimpan');go('set')}catch(e){toast(e.message)}}},
 async log(){const r=(await api('log_list')).rows;$('#view').innerHTML=`<div class="glass card"><h3>Log Login & Aktivitas</h3>${table(['Waktu','User','Event'],r.map(x=>`<tr>${x.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join(''))}</div>`},
 async backup(){$('#view').innerHTML=`<div class="grid2"><div class="glass card form"><h3>Backup</h3><small>Data, Apps, Users & Log → file JSON</small><button class="btn" id="bk">Unduh Backup</button></div><div class="glass card form"><h3>Restore</h3><small>Menimpa seluruh data dengan isi file backup.</small><input type="file" id="rf" accept=".json"><button class="btn d" id="rs">Restore</button></div></div>`;
  $('#bk').onclick=async()=>{const j=await api('backup');save(new Blob([JSON.stringify(j.backup)],{type:'application/json'}),`jogja-freedom-backup-${new Date().toISOString().slice(0,10)}.json`)};
@@ -123,7 +129,7 @@ function crud(v,f,sb,sa,da,dk){const g=()=>Object.fromEntries(Object.entries(f).
  document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const x=JSON.parse(b.dataset.e);Object.entries(f).forEach(([k,s])=>$(s).value=x[k]??'');scrollTo(0,0)});
  document.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{if(confirm('Hapus?')){await api(da,dk(b.dataset.x));go(v)}})}
 function pick(cb){pickCb=cb||null;$('#modal').classList.remove('hide');const d=()=>{const q=$('#ms').value.toLowerCase();$('#mlist').innerHTML=R.filter(r=>(r.name+r.phone).toLowerCase().includes(q)).map(r=>`<div data-p="${r.phone}"><b>${esc(r.name)}</b><br><small>+${r.phone}</small></div>`).join('');document.querySelectorAll('#mlist div').forEach(x=>x.onclick=()=>{target=R.find(r=>r.phone===x.dataset.p);$('#modal').classList.add('hide');(pickCb||window.upd)()})};$('#ms').oninput=d;d()}
-const compose=()=>{const m=($('#msg')?.value||'').trim();const a=curApp?`\n\n📱 ${curApp.name}${curApp.link?'\nDemo: '+curApp.link:''}${curApp.img?'\nGambar: '+curApp.img:''}`:'';return `Halo ${target?target.name:'…'},\n\n${m}${a}`};
+const compose=()=>{const m=($('#msg')?.value||'').trim();const a=curApp?`\n\n📱 ${curApp.name}${curApp.link?'\nDemo: '+curApp.link:''}${curApp.img?'\nGambar: '+curApp.img:''}`:'';const i=ST.info_enabled&&ST.info_phone?`\n\n👉 ${ST.info_label||'Info lebih lanjut'}:\nhttps://wa.me/${ST.info_phone}?text=${encodeURIComponent((ST.info_text||'Halo, saya ingin info lebih lanjut.')+(curApp?' ('+curApp.name+')':''))}`:'';return `Halo ${target?target.name:'…'},\n\n${m}${a}${i}`};
 function sendWA(){if(!target)return toast('Pilih nomor tujuan');if(!($('#msg').value.trim()||curApp))return toast('Isi pesan dulu');api('log',{event:'kirim WA ke '+target.phone}).catch(()=>{});window.open(`https://wa.me/${target.phone}?text=${encodeURIComponent(compose())}`,'_blank')}
 function reportParts(){const head=`*Laporan JOGJA-FREEDOM*\n${new Date().toLocaleString('id-ID')}\nTotal kontak WhatsApp valid: ${R.length}\n`;const p=[];let c=head;R.forEach((x,i)=>{const l=`\n${i+1}. ${x.name} - ${x.phone}`;if(c.length+l.length>1200){p.push(c);c='*Laporan JOGJA-FREEDOM (lanjutan)*\n'}c+=l});p.push(c);return p.map((t,i)=>t+(p.length>1?`\n\n_Bagian ${i+1}/${p.length}_`:''))}
 function report(){if(!R.length)return toast('Tidak ada data kontak');const p=reportParts(),box=$('#rb');
