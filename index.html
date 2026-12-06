@@ -6,68 +6,85 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:20px;background:linear-gradient(135deg,#e7eefb,#dbe7f6 55%,#d9d5f3);color:#16233e;font:14px/1.5 system-ui,sans-serif;min-height:100vh}
-button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}
+button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.5}
 a{color:inherit;text-decoration:none}h1,h2,h3,p{margin:0}
-#app{max-width:1400px;margin:auto;background:#ffffffb8;border-radius:20px;border:1px solid #fff;box-shadow:0 20px 60px #22346e18;overflow:hidden}
-#loginScreen{min-height:100vh;display:grid;place-items:center;padding:20px}
+[hidden]{display:none!important}
+
+/* Login */
+#loginScreen{min-height:100vh;display:grid;place-items:center;padding:20px;margin:-20px}
 .loginCard{width:min(420px,100%);background:#fff;padding:32px;border-radius:16px;box-shadow:0 10px 40px #22346e20}
+.loginCard .brand{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.loginCard .mark{font-size:30px;font-weight:900;background:linear-gradient(150deg,#22b8ed,#3568ef,#8f46de);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1}
+.loginCard .name{font-size:14px;font-weight:800;letter-spacing:.05em}
+.loginCard .tag{font-size:10px;color:#64748b;letter-spacing:.1em}
 .loginCard h1{font-size:22px;margin-bottom:6px}
-.loginCard p{color:#64748b;font-size:13px;margin-bottom:20px}
+.loginCard .sub{color:#64748b;font-size:13px;margin-bottom:20px}
 .loginCard form{display:flex;flex-direction:column;gap:14px}
 .loginCard label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:#475569}
-.input{width:100%;padding:10px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:14px;background:#fff;color:#16233e}
-.input:focus{outline:2px solid #2b62da;border-color:transparent}
-.btn{padding:10px 16px;border:1px solid #e2e8f0;background:#fff;color:#334155;border-radius:8px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;justify-content:center}
-.btn:hover{border-color:#2b62da;color:#2b62da}
-.btn-primary{background:#2b62da;color:#fff;border-color:#2b62da}
-.btn-primary:hover{background:#1e4fc4;color:#fff}
-.btn-danger{color:#b72f55;background:#fee2e2;border-color:#fecaca}
-.btn-sm{padding:5px 10px;font-size:11px;border-radius:6px}
-.header{padding:16px 24px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+
+/* App */
+#app{max-width:1400px;margin:auto;background:#ffffffb8;border-radius:20px;border:1px solid #fff;box-shadow:0 20px 60px #22346e18;overflow:hidden}
+.header{padding:14px 22px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .brand{font-weight:800;font-size:16px;color:#2b62da;letter-spacing:.05em}
 .brand .sub{font-size:11px;font-weight:400;color:#64748b;letter-spacing:normal;margin-left:6px}
-.headerActions{margin-left:auto;display:flex;gap:8px;align-items:center}
-.nav{padding:12px 20px;border-bottom:1px solid #e2e8f0;display:flex;gap:4px;flex-wrap:wrap;overflow-x:auto}
+.header-actions{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.user-info{font-size:11px;color:#10b981;font-weight:600}
+.nav{padding:10px 18px;border-bottom:1px solid #e2e8f0;display:flex;gap:4px;flex-wrap:wrap;overflow-x:auto}
 .nav a{padding:8px 12px;font-size:12px;border-radius:8px;color:#475569;white-space:nowrap;font-weight:500}
 .nav a:hover{background:#f1f5f9;color:#16233e}
 .nav a.active{background:#2b62da14;color:#2b62da;font-weight:700}
-.content{padding:20px 24px 32px}
+.content{padding:20px 22px 28px;min-height:400px}
 .heading{display:flex;justify-content:space-between;gap:16px;align-items:flex-end;margin-bottom:20px;flex-wrap:wrap}
 .heading h1{font-size:24px;letter-spacing:-.02em}
 .heading p{color:#64748b;font-size:12px;margin-top:4px}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Common */
+.input{width:100%;padding:10px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:14px;background:#fff;color:#16233e}
+.input:focus{outline:2px solid #2b62da;border-color:transparent}
+.btn{padding:10px 16px;border:1px solid #e2e8f0;background:#fff;color:#334155;border-radius:8px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;justify-content:center;line-height:1}
+.btn:hover{border-color:#2b62da;color:#2b62da}
+.btn-primary{background:#2b62da;color:#fff;border-color:#2b62da}
+.btn-primary:hover{background:#1e4fc4;color:#fff}
+.btn-danger{color:#b72f55;background:#fee2e2;border-color:#fecaca}
+.btn-sm{padding:6px 10px;font-size:11px;border-radius:6px}
+
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:18px}
 .stat{background:#fff;padding:16px 18px;border-radius:12px;border:1px solid #e2e8f0}
 .stat-label{font-size:11px;color:#64748b;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
 .stat-value{font-size:24px;font-weight:800;margin-top:8px;font-variant-numeric:tabular-nums}
 .stat-note{font-size:11px;color:#94a3b8;margin-top:6px}
+
 .card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;margin-bottom:18px}
 .card-head{padding:16px 18px;border-bottom:1px solid #e2e8f0}
 .card-head h2{font-size:15px;font-weight:700}
 .card-head p{font-size:11px;color:#64748b;margin-top:2px}
 .card-body{padding:16px 18px}
+
 .table-scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th{padding:10px 14px;background:#f8fafc;color:#64748b;font-size:11px;text-align:left;font-weight:700;text-transform:uppercase;border-bottom:1px solid #e2e8f0;white-space:nowrap}
 td{padding:12px 14px;border-bottom:1px solid #f1f5f9;font-variant-numeric:tabular-nums}
 tr:last-child td{border-bottom:0}tbody tr:hover{background:#f8fafc}
+
 .badge{display:inline-block;padding:3px 8px;font-size:10px;font-weight:700;border-radius:5px;background:#f1f5f9;color:#475569}
 .badge.success{background:#d1fae5;color:#065f46}
 .badge.info{background:#dbeafe;color:#1e40af}
 .badge.warning{background:#fef3c7;color:#92400e}
 .badge.danger{background:#fee2e2;color:#991b1b}
+
 .banner{padding:12px 16px;background:#dbeafe;color:#1e3a8a;border-radius:10px;font-size:12px;margin-bottom:16px;line-height:1.6}
-.banner.danger{background:#fee2e2;color:#991b1b}
-.banner.warning{background:#fef3c7;color:#78350f;white-space:pre-wrap;font-family:ui-monospace,monospace;font-size:11px}
+.banner.danger{background:#fee2e2;color:#991b1b;white-space:pre-wrap;font-family:ui-monospace,monospace;font-size:11px}
+.banner.warning{background:#fef3c7;color:#78350f}
+
 .empty{padding:40px 20px;text-align:center;color:#94a3b8;font-size:13px}
 .filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 16px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:16px}
-.tabs{display:flex;gap:4px;flex-wrap:wrap}
-.tabs button{padding:6px 12px;border-radius:6px;border:0;background:transparent;color:#64748b;font-size:11px;font-weight:600;cursor:pointer}
-.tabs button.active{background:#2b62da14;color:#2b62da}
 .search{margin-left:auto;width:220px}
-@media(max-width:768px){.search{width:100%;margin:0}.content,.header,.nav{padding-left:16px;padding-right:16px}.heading{flex-direction:column;align-items:stretch}.stats{grid-template-columns:repeat(2,1fr)}}
-.modal-bg{position:fixed;inset:0;background:#0f172a99;backdrop-filter:blur(4px);display:grid;place-items:center;padding:20px;z-index:100}
-.modal{width:min(600px,100%);background:#fff;border-radius:14px;max-height:90vh;overflow:auto}
+
+/* Modal */
+#modalRoot{position:fixed;inset:0;z-index:100}
+.modal-bg{position:absolute;inset:0;background:#0f172a99;backdrop-filter:blur(4px);display:grid;place-items:center;padding:20px}
+.modal{width:min(600px,100%);background:#fff;border-radius:14px;max-height:90vh;overflow:auto;position:relative}
 .modal-head{padding:18px 22px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .modal-head h2{font-size:18px}
 .modal-head p{font-size:11px;color:#64748b;margin-top:4px}
@@ -78,202 +95,152 @@ tr:last-child td{border-bottom:0}tbody tr:hover{background:#f8fafc}
 .field{display:flex;flex-direction:column;gap:6px;min-width:0}
 .field label{font-size:12px;font-weight:600;color:#475569}
 .hint{font-size:10px;color:#94a3b8}
-.toast-wrap{position:fixed;bottom:20px;right:20px;z-index:200;display:flex;flex-direction:column;gap:8px;pointer-events:none}
-.toast{padding:12px 18px;background:#fff;border-radius:10px;box-shadow:0 8px 30px #0003;font-size:13px;border-left:4px solid #10b981;max-width:400px;animation:slideIn .3s}
+
+/* Toast */
+#toasts{position:fixed;bottom:20px;right:20px;z-index:200;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{padding:12px 18px;background:#fff;border-radius:10px;box-shadow:0 8px 30px #0003;font-size:13px;border-left:4px solid #10b981;max-width:400px}
 .toast.error{border-color:#ef4444}
-@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:none;opacity:1}}
-.busy{position:fixed;inset:0;background:#0f172a44;display:grid;place-items:center;z-index:150;backdrop-filter:blur(2px)}
-.busy div{padding:16px 24px;background:#fff;border-radius:12px;font-weight:600;font-size:13px;box-shadow:0 10px 40px #0003}
-[hidden]{display:none!important}
+
+/* Busy */
+#busy{position:fixed;inset:0;background:#0f172a44;display:grid;place-items:center;z-index:150;backdrop-filter:blur(2px)}
+#busy div{padding:16px 24px;background:#fff;border-radius:12px;font-weight:600;font-size:13px;box-shadow:0 10px 40px #0003}
+
+@media(max-width:768px){.search{width:100%;margin:0}.content,.header,.nav{padding-left:16px;padding-right:16px}.heading{flex-direction:column;align-items:stretch}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 
-<!-- Inline fallback config -->
-<script>
-window.PUGUH_CONFIG = { SUPABASE_URL:'', SUPABASE_ANON_KEY:'', APP_NAME:'PUGUH-JOGJA', HOTEL_NAME:'Puguh Jogja Resort', HOTEL_LOCATION:'Yogyakarta' };
-</script>
-<script src="./config.js?v=7" onerror="window.__CFG_MISSING='config.js gagal dimuat (404/network)'"></script>
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" hidden>
+  <div class="loginCard">
+    <div class="brand">
+      <div class="mark">Λ</div>
+      <div><div class="name" id="loginBrandName">PUGUH-JOGJA</div><div class="tag">PANEL OPERASIONAL</div></div>
+    </div>
+    <h1>Masuk</h1>
+    <p class="sub">Hanya admin. Owner buka <a href="./bos.html" style="color:#2b62da">bos.html</a>.</p>
+    <div id="loginMsg"></div>
+    <form id="loginForm">
+      <label>Email<input class="input" type="email" name="email" required autocomplete="email"></label>
+      <label>Password<input class="input" type="password" name="password" required autocomplete="current-password"></label>
+      <button type="submit" class="btn btn-primary" style="padding:12px" id="loginBtn">Masuk</button>
+    </form>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" hidden>
+  <div class="header">
+    <div class="brand" id="appBrand">Λ PUGUH-JOGJA<span class="sub">· Panel Operasional</span></div>
+    <div class="header-actions">
+      <span class="user-info" id="userEmail">●</span>
+      <button class="btn btn-sm" id="logoutBtn">Keluar</button>
+    </div>
+  </div>
+  <div class="nav" id="nav"></div>
+  <div class="content" id="content"></div>
+</div>
+
+<!-- MODAL -->
+<div id="modalRoot" hidden></div>
+
+<!-- TOASTS -->
+<div id="toasts"></div>
+
+<!-- BUSY -->
+<div id="busy" hidden><div>Memuat…</div></div>
+
+<!-- CONFIG -->
+<script src="./config.js?v=8" onerror="window.__CFG_ERR='config.js gagal dimuat (404)'"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.js"></script>
 
 <script>
 'use strict';
 
-/* ============================================================
- * CONFIG VALIDATION
- * ============================================================ */
+/* ============ CONFIG VALIDATION ============ */
 const CFG = window.PUGUH_CONFIG || {};
 const SUPABASE_URL = String(CFG.SUPABASE_URL || '').trim().replace(/\/+$/, '');
 const SUPABASE_ANON_KEY = String(CFG.SUPABASE_ANON_KEY || '').trim();
 const APP_NAME = String(CFG.APP_NAME || 'PUGUH-JOGJA').trim();
 
-let cfgErr = null;
-if(!SUPABASE_URL) cfgErr = 'SUPABASE_URL kosong';
-else if(SUPABASE_URL.includes('YOUR-PROJECT')) cfgErr = 'SUPABASE_URL masih placeholder (YOUR-PROJECT)';
-else if(!SUPABASE_URL.startsWith('https://')) cfgErr = 'SUPABASE_URL harus dimulai https://';
-else if(!SUPABASE_ANON_KEY) cfgErr = 'SUPABASE_ANON_KEY kosong';
-else if(SUPABASE_ANON_KEY === 'YOUR-ANON-KEY') cfgErr = 'SUPABASE_ANON_KEY masih placeholder';
-else if(SUPABASE_ANON_KEY.length < 30) cfgErr = 'SUPABASE_ANON_KEY terlalu pendek (' + SUPABASE_ANON_KEY.length + ' karakter)';
+const cfgIssues = [];
+if(!SUPABASE_URL) cfgIssues.push('SUPABASE_URL kosong');
+else if(SUPABASE_URL.includes('YOUR-PROJECT')) cfgIssues.push('SUPABASE_URL masih "YOUR-PROJECT"');
+else if(!SUPABASE_URL.startsWith('https://')) cfgIssues.push('SUPABASE_URL harus https://');
+if(!SUPABASE_ANON_KEY) cfgIssues.push('SUPABASE_ANON_KEY kosong');
+else if(SUPABASE_ANON_KEY === 'YOUR-ANON-KEY') cfgIssues.push('SUPABASE_ANON_KEY masih placeholder');
+else if(SUPABASE_ANON_KEY.length < 30) cfgIssues.push('SUPABASE_ANON_KEY terlalu pendek (' + SUPABASE_ANON_KEY.length + ' char)');
 
-if(cfgErr || !window.supabase){
-  document.documentElement.innerHTML = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Config Error</title></head><body style="font-family:system-ui;padding:20px;background:#f1f5f9;color:#16233e;min-height:100vh">'
-    + '<div style="max-width:700px;margin:40px auto;background:#fff;padding:32px;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.1)">'
+if(cfgIssues.length){
+  document.body.innerHTML = '<div style="max-width:700px;margin:40px auto;background:#fff;padding:32px;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.1);font-family:system-ui">'
     + '<h1 style="color:#dc2626;margin:0 0 8px">⚠️ Konfigurasi Bermasalah</h1>'
-    + '<p style="color:#64748b;margin:0 0 20px">' + (cfgErr || 'Library Supabase gagal dimuat') + '</p>'
-    + '<div style="background:#fee2e2;color:#991b1b;padding:14px;border-radius:8px;font-family:monospace;font-size:12px;margin-bottom:20px;white-space:pre-wrap">' + (window.__CFG_MISSING || 'Status config.js: loaded') + '\nSUPABASE_URL: ' + (SUPABASE_URL || '(kosong)') + '\nKey length: ' + SUPABASE_ANON_KEY.length + '</div>'
-    + '<div style="background:#dbeafe;padding:18px;border-radius:8px;font-size:13px;line-height:1.8;margin-bottom:20px">'
-    + '<strong style="color:#1e3a8a">🔧 Cara Perbaikan:</strong><br>'
-    + '<strong>1.</strong> Buka tab baru: <a href="./config.js" target="_blank" style="color:#2563eb">./config.js</a><br>'
-    + '&nbsp;&nbsp;→ Jika <strong>404</strong>, upload config.js ke folder yang sama dengan index.html<br>'
-    + '&nbsp;&nbsp;→ Jika muncul isi, lanjut step 2<br>'
-    + '<strong>2.</strong> Buka <a href="https://supabase.com/dashboard" target="_blank" style="color:#2563eb">Supabase Dashboard</a> → Settings → API<br>'
-    + '<strong>3.</strong> Copy <strong>Project URL</strong> → isi ke <code>SUPABASE_URL</code><br>'
-    + '<strong>4.</strong> Copy <strong>anon public</strong> → isi ke <code>SUPABASE_ANON_KEY</code><br>'
-    + '<strong>5.</strong> Save → <strong>Ctrl+Shift+R</strong> hard refresh'
-    + '</div>'
-    + '<button onclick="location.reload(true)" style="background:#2563eb;color:#fff;border:0;padding:12px 24px;border-radius:8px;font-size:14px;cursor:pointer;font-weight:600">🔄 Muat Ulang</button>'
-    + '</div></body></html>';
-  throw new Error('Config invalid: ' + (cfgErr || 'supabase lib missing'));
+    + '<div style="background:#fee2e2;color:#991b1b;padding:16px;border-radius:8px;margin:16px 0;font-family:monospace;font-size:12px;white-space:pre-wrap">' + window.__CFG_ERR + '\n' + cfgIssues.join('\n') + '</div>'
+    + '<div style="background:#dbeafe;padding:16px;border-radius:8px;font-size:13px;line-height:1.8">'
+    + '<strong>Fix:</strong><br>1. Buka <a href="./config.js" target="_blank">./config.js</a><br>2. Edit dengan nilai dari Supabase Settings → API<br>3. Ctrl+Shift+R</div>'
+    + '<button onclick="location.reload(true)" style="background:#2563eb;color:#fff;border:0;padding:12px 24px;border-radius:8px;font-size:14px;cursor:pointer;font-weight:600;margin-top:16px">🔄 Muat Ulang</button></div>';
+  throw new Error('Config invalid');
 }
 
-console.log('%c[PUGUH-JOGJA] ✓ Config OK', 'color:#10b981;font-weight:bold');
-console.log('  URL:', SUPABASE_URL);
-console.log('  Key length:', SUPABASE_ANON_KEY.length);
+console.log('%c[PUGUH] Config OK', 'color:#10b981;font-weight:bold');
 
 const ADMIN_USERS_URL = SUPABASE_URL + '/functions/v1/admin-users';
 const supa = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-/* ============================================================
- * UTILITIES
- * ============================================================ */
-const $ = (s, r=document) => r.querySelector(s);
+/* ============ UTIL ============ */
+const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const idr = n => new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n)||0);
 const compact = n => { n=Number(n)||0; const a=Math.abs(n); if(a>=1e9) return 'Rp '+(n/1e9).toFixed(1)+'M'; if(a>=1e6) return 'Rp '+(n/1e6).toFixed(1)+'jt'; if(a>=1e3) return 'Rp '+(n/1e3).toFixed(0)+'rb'; return idr(n); };
 const iso = (d=new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const today = iso(), thisMonth = today.slice(0,7);
 const fmt = d => new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'short',year:'numeric'}).format(new Date(d+'T00:00:00'));
-const plusDays = (s,n) => { const d=new Date(s+'T12:00:00'); d.setDate(d.getDate()+n); return iso(d); };
-const uid = p => p+'-'+(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2,8));
 const monthName = m => { const [y,mo]=m.split('-').map(Number); return new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric'}).format(new Date(y,mo-1,1)); };
-const monthShort = m => { const [y,mo]=m.split('-').map(Number); return new Intl.DateTimeFormat('id-ID',{month:'short',year:'2-digit'}).format(new Date(y,mo-1,1)); };
-const addMonths = (m,n) => { const [y,mo]=m.split('-').map(Number); const d=new Date(y,mo-1+n,1); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); };
 const inMonth = (date,m) => String(date||'').slice(0,7) === m;
-const isDay = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s||'')) && !isNaN(new Date(s+'T12:00:00'));
 const sumOf = (arr, fn) => arr.reduce((s,x) => s + (Number(fn(x))||0), 0);
+const uid = p => p+'-'+(globalThis.crypto?.randomUUID?.()||Date.now().toString(36));
 
-const icon = n => {
-  const p = {
-    grid:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
-    calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4m8-4v4M3 10h18"/>',
-    users:'<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0114 0v2m1-17a4 4 0 010 7m2 4a5 5 0 013 5v1"/>',
-    user:'<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0116 0v2"/>',
-    wallet:'<path d="M20 7H4a2 2 0 010-4h13v4M3 5v15h18V7m0 5h-6v5h6"/>',
-    clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-    loan:'<path d="M3 15h4l3-3h5a2 2 0 010 4h-3m3 0 5-4a2 2 0 012 3l-7 6H8l-5-2m0-7v9M7 4h10m-3-3 3 3-3 3"/>',
-    settings:'<circle cx="12" cy="12" r="3"/><path d="m10 2-1 3-3 1-3 4v4l3 4 3 1 1 3h4l1-3 3-1 3-4v-4l-3-4-3-1-1-3Z"/>',
-    shield:'<path d="m12 2 8 3v7c0 5-8 10-8 10S4 17 4 12V5l8-3Z"/><path d="m8 12 3 3 5-6"/>',
-    building:'<path d="M4 21V3h12v18m0-12h5v12M2 21h21M8 7h4m-4 4h4m-4 4h4"/>',
-    bed:'<path d="M3 5v16m18 0V11a3 3 0 00-3-3h-7v9M3 17h18M3 8h5v5H3"/>',
-    tag:'<path d="M20 13l-7 7a2 2 0 01-3 0l-7-7V3h10l7 7a2 2 0 010 3Z"/>',
-    sparkles:'<path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/>',
-    wrench:'<path d="M14 6a5 5 0 006 6L9 23l-4-4L16 8a5 5 0 00-2-6l-3 3 3 3 3-3"/>',
-    coins:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.66 3.58 3 8 3s8-1.34 8-3V6M4 12v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/>',
-    globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a17 17 0 010 18 17 17 0 010-18"/>',
-    plus:'<path d="M12 5v14M5 12h14"/>',
-    check:'<path d="m4 12 5 5L20 6"/>',
-    x:'<path d="m6 6 12 12M6 18 18 6"/>',
-    download:'<path d="M12 3v12m-5-5 5 5 5-5M4 18v3h16v-3"/>',
-    trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
-    info:'<circle cx="12" cy="12" r="9"/><path d="M12 10v6m0-9v.1"/>',
-    database:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v6c0 1.66 4 3 9 3s9-1.34 9-3V5M3 11v6c0 1.66 4 3 9 3s9-1.34 9-3v-6"/>',
-    receipt:'<path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2Z"/><path d="M9 7h6M9 11h6"/>'
-  };
-  return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle">'+(p[n]||p.grid)+'</svg>';
-};
+function toast(text, error=false){
+  const t = document.createElement('div');
+  t.className = 'toast' + (error?' error':'');
+  t.textContent = text;
+  $('#toasts').append(t);
+  setTimeout(() => t.remove(), 5000);
+}
+function busy(on, text){ const b = $('#busy'); b.hidden = !on; if(on && text) b.firstElementChild.textContent = text; }
+function badge(text){
+  const t = ['Aktif','Hadir','Disetujui','Lunas','Dibayar','Selesai','Menginap','Paid','Admin'].includes(text)?'success'
+    :['Menunggu','Izin','Cuti','Owner'].includes(text)?'warning'
+    :['Ditolak','Alpa','Nonaktif','Staff'].includes(text)?'danger':'info';
+  return '<span class="badge '+t+'">'+esc(text)+'</span>';
+}
 
-/* ============================================================
- * STATE
- * ============================================================ */
+/* ============ STATE ============ */
 let session = null;
 let employees=[], bookings=[], maintenance=[], housekeeping=[], promos=[];
 let hr = { attendance:[], loans:[], payroll:[], adjustments:{} };
 let finance = { expenses:[], incomes:[], vehicles:[], budgets:{} };
-const roomTypes = [['Deluxe Garden',1450000],['Deluxe Ocean',1850000],['Premier Suite',2750000],['Arunika Villa',4500000]];
 const statuses = {confirmed:'Terkonfirmasi','in-house':'Menginap','checked-out':'Check-out',pending:'Menunggu',cancelled:'Dibatalkan'};
 const routes = [
-  ['dashboard','Dashboard','grid'],['bookings','Reservasi','calendar'],['online','Booking Online','globe'],
-  ['promos','Promo','tag'],['rooms','Kamar','bed'],['guests','Tamu','users'],
-  ['employees','Karyawan','user'],['payroll','Gaji','wallet'],['attendance','Absensi','clock'],['loans','Kasbon','loan'],
-  ['housekeeping','Housekeeping','sparkles'],['maintenance','Perawatan','wrench'],
-  ['finance','Keuangan','coins'],['users','Pengguna','shield'],['settings','Pengaturan','settings']
+  ['dashboard','Dashboard'],['bookings','Reservasi'],['employees','Karyawan'],
+  ['payroll','Gaji'],['attendance','Absensi'],['loans','Kasbon'],
+  ['housekeeping','Housekeeping'],['maintenance','Perawatan'],
+  ['finance','Keuangan'],['users','Pengguna'],['settings','Pengaturan']
 ];
-const state = { route:(location.hash||'').replace(/^#/,'')||'dashboard', month:thisMonth, date:today, search:'', department:'all', loanStatus:'all', finTab:'summary', finMonth:thisMonth, finSearch:'' };
+const state = { route:(location.hash||'').replace(/^#/,'')||'dashboard', month:thisMonth, date:today, search:'', finMonth:thisMonth };
 
-/* ============================================================
- * UI HELPERS
- * ============================================================ */
-function toast(text, error=false){
-  const w = $('#toasts'); if(!w) return;
-  const t = document.createElement('div');
-  t.className = 'toast' + (error?' error':'');
-  t.textContent = text;
-  w.append(t);
-  setTimeout(() => t.remove(), 5000);
-}
-function busy(on, text){ const b = $('#busy'); if(!b) return; b.hidden = !on; if(on && text) b.firstElementChild.textContent = text; }
-function badge(text){
-  const type = ['Aktif','Hadir','Disetujui','Lunas','Dibayar','Selesai','Menginap','Paid','Tersedia','Admin'].includes(text)?'success'
-    :['Menunggu','Belum dibayar','Izin','Cuti','Owner'].includes(text)?'warning'
-    :['Ditolak','Alpa','Dibatalkan','Nonaktif','Staff','Batal'].includes(text)?'danger':'info';
-  return '<span class="badge '+type+'">'+esc(text)+'</span>';
-}
-
-/* ============================================================
- * AUTH
- * ============================================================ */
+/* ============ AUTH ============ */
 function showLogin(msg=''){
-  document.documentElement.innerHTML = '';
-  document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Login — ${esc(APP_NAME)}</title>
-    <style>${document.querySelector('style')?.textContent || ''}</style></head><body>
-    <div id="loginScreen">
-      <div class="loginCard">
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
-          <div style="font-size:28px;font-weight:900;background:linear-gradient(150deg,#22b8ed,#3568ef,#8f46de);background-clip:text;-webkit-background-clip:text;color:transparent">Λ</div>
-          <div><div style="font-weight:800;font-size:14px;letter-spacing:.05em">${esc(APP_NAME)}</div><div style="font-size:10px;color:#64748b;letter-spacing:.1em">PANEL OPERASIONAL</div></div>
-        </div>
-        <h1>Masuk</h1>
-        <p>Hanya admin. Owner buka <a href="./bos.html" style="color:#2b62da">bos.html</a>.</p>
-        ${msg ? `<div class="banner danger" style="margin-bottom:14px">${esc(msg)}</div>` : ''}
-        <form id="loginForm">
-          <label>Email<input class="input" type="email" name="email" required autofocus></label>
-          <label>Password<input class="input" type="password" name="password" required minlength="6"></label>
-          <button type="submit" class="btn btn-primary" style="padding:12px">Masuk</button>
-        </form>
-      </div>
-    </div>
-    <script>
-    document.getElementById('loginForm').addEventListener('submit', async e => {
-      e.preventDefault();
-      const data = new FormData(e.target);
-      const btn = e.target.querySelector('button');
-      btn.disabled = true; btn.textContent = 'Memeriksa…';
-      try {
-        const { data: { session }, error } = await window.supabase.createClient(${JSON.stringify(SUPABASE_URL)}, ${JSON.stringify(SUPABASE_ANON_KEY)}).auth.signInWithPassword({ email: data.get('email'), password: data.get('password') });
-        if(error) throw error;
-        if(!session) throw new Error('No session');
-        location.reload();
-      } catch(err) {
-        btn.disabled = false; btn.textContent = 'Masuk';
-        const msg = err.message?.toLowerCase().includes('invalid') ? 'Email atau password salah.' : (err.message || 'Login gagal');
-        const banner = document.createElement('div');
-        banner.className = 'banner danger';
-        banner.textContent = msg;
-        e.target.prepend(banner);
-      }
-    });
-    </script></body></html>`);
-  document.close();
+  $('#loginScreen').hidden = false;
+  $('#app').hidden = true;
+  $('#loginBrandName').textContent = APP_NAME;
+  const m = $('#loginMsg');
+  m.innerHTML = msg ? `<div class="banner danger" style="white-space:pre-wrap;font-size:12px;margin-bottom:14px">${esc(msg)}</div>` : '';
+}
+function showApp(){
+  $('#loginScreen').hidden = true;
+  $('#app').hidden = false;
+  $('#appBrand').innerHTML = 'Λ ' + esc(APP_NAME) + '<span class="sub">· Panel Operasional</span>';
+  $('#userEmail').textContent = '● ' + (session?.user?.email || '');
 }
 
 async function logout(){
@@ -282,26 +249,25 @@ async function logout(){
   location.reload();
 }
 
-/* ============================================================
- * DATA LOADING
- * ============================================================ */
+/* ============ DATA ============ */
 async function loadData(){
   const results = await Promise.all([
     supa.from('employees').select('*').order('id'),
-    supa.from('bookings').select('*').order('checkIn'),
-    supa.from('maintenance').select('*').order('id'),
-    supa.from('housekeeping').select('*').order('id'),
+    supa.from('bookings').select('*').order('checkIn', {ascending:false}),
+    supa.from('maintenance').select('*').order('id', {ascending:false}),
+    supa.from('housekeeping').select('*').order('id', {ascending:false}),
     supa.from('promos').select('*').order('id'),
-    supa.from('attendance').select('*').order('date'),
-    supa.from('loans').select('*').order('date'),
-    supa.from('payroll').select('*').order('paidAt'),
+    supa.from('attendance').select('*').order('date', {ascending:false}),
+    supa.from('loans').select('*').order('date', {ascending:false}),
+    supa.from('payroll').select('*').order('paidAt', {ascending:false}),
     supa.from('hr_adjustments').select('*'),
-    supa.from('expenses').select('*').order('date'),
-    supa.from('incomes').select('*').order('date'),
+    supa.from('expenses').select('*').order('date', {ascending:false}),
+    supa.from('incomes').select('*').order('date', {ascending:false}),
     supa.from('vehicles').select('*').order('plate'),
     supa.from('budgets').select('*')
   ]);
-  const err = results.find(r => r.error); if(err) throw err.error;
+  const err = results.find(r => r.error);
+  if(err) throw new Error('DB error: ' + err.error.message);
   const [emps,bks,mts,hks,prs,atts,lns,pays,adjs,exps,incs,vhs,bgs] = results.map(r => r.data || []);
   employees = emps; bookings = bks; maintenance = mts; housekeeping = hks; promos = prs;
   hr = { attendance: atts, loans: lns.map(l => ({...l, payments: l.payments || []})), payroll: pays, adjustments: {} };
@@ -310,114 +276,82 @@ async function loadData(){
   bgs.forEach(b => { if(!finance.budgets[b.month]) finance.budgets[b.month] = {}; finance.budgets[b.month][b.category] = Number(b.amount); });
 }
 
-async function dbInsert(table, row){ const { data, error } = await supa.from(table).insert(row).select().single(); if(error) throw error; return data; }
-async function dbUpdate(table, id, patch){ const { data, error } = await supa.from(table).update(patch).eq('id', id).select().single(); if(error) throw error; return data; }
-async function dbUpsert(table, row, onConflict){ const { data, error } = await supa.from(table).upsert(row, { onConflict }).select().single(); if(error) throw error; return data; }
+async function dbInsert(t,r){ const {data,error} = await supa.from(t).insert(r).select().single(); if(error) throw error; return data; }
+async function dbUpdate(t,id,p){ const {data,error} = await supa.from(t).update(p).eq('id',id).select().single(); if(error) throw error; return data; }
+async function dbUpsert(t,r,oc){ const {data,error} = await supa.from(t).upsert(r,{onConflict:oc}).select().single(); if(error) throw error; return data; }
 
-/* ============================================================
- * ADMIN USERS API — BULLETPROOF ERROR HANDLING
- * ============================================================ */
+/* ============ ADMIN USERS API ============ */
 async function callAdminUsers(action, payload = {}){
-  console.log('[admin-users] →', action, 'to', ADMIN_USERS_URL);
+  console.log('[admin-users]', action, '→', ADMIN_USERS_URL);
   
-  const { data: { session: s } } = await supa.auth.getSession();
-  if(!s) throw new Error('❌ Sesi habis. Silakan login ulang.');
-  if(!s.access_token) throw new Error('❌ Token kosong. Login ulang.');
+  const { data: { session: s }, error: sessErr } = await supa.auth.getSession();
+  if(sessErr) throw new Error('Session error: ' + sessErr.message);
+  if(!s || !s.access_token) throw new Error('Sesi habis. Silakan login ulang.');
   
-  // Show role info
   const role = s.user?.app_metadata?.role;
-  console.log('[admin-users] user role:', role);
+  console.log('[admin-users] role:', role, 'email:', s.user?.email);
   if(role !== 'admin'){
-    throw new Error('❌ Role Anda di JWT: "' + (role || 'kosong') + '"\n\nAnda harus admin untuk mengelola pengguna.\n\nSolusi:\n1. Logout (klik "Keluar")\n2. Login ulang\n\nJika masih error, jalankan di Supabase SQL Editor:\nUPDATE auth.users SET raw_app_meta_data = coalesce(raw_app_meta_data, \'{}\'::jsonb) || \'{"role":"admin"}\'::jsonb WHERE email = \'' + s.user.email + '\';');
+    throw new Error('Role Anda di JWT: "' + (role||'kosong') + '". Harus admin untuk kelola user.\n\nSolusi:\n1. Logout (klik Keluar)\n2. Login ulang\n\nJika masih error, jalankan SQL:\nUPDATE auth.users SET raw_app_meta_data = coalesce(raw_app_meta_data, \'{}\'::jsonb) || \'{"role":"admin"}\'::jsonb WHERE email = \'' + (s.user?.email||'') + '\';');
   }
   
   let res;
   try {
     res = await fetch(ADMIN_USERS_URL, {
       method: 'POST',
-      headers: { 'Content-Type':'application/json', 'Authorization':'Bearer '+s.access_token },
+      headers: { 'Content-Type':'application/json', 'Authorization':'Bearer ' + s.access_token },
       body: JSON.stringify({ action, ...payload })
     });
-  } catch(networkErr){
-    console.error('[admin-users] Network error:', networkErr);
+  } catch(netErr){
+    console.error('[admin-users] fetch error:', netErr);
     throw new Error(
-      '❌ Tidak bisa menghubungi server.\n\n' +
+      'Tidak bisa menghubungi Edge Function.\n\n' +
       'URL: ' + ADMIN_USERS_URL + '\n' +
-      'Error: ' + networkErr.message + '\n\n' +
-      'Kemungkinan penyebab:\n' +
-      '1. Edge Function "admin-users" BELUM DI-DEPLOY\n' +
-      '   → Jalankan: supabase functions deploy admin-users\n' +
-      '   → Atau deploy via Dashboard → Edge Functions\n\n' +
-      '2. Supabase project PAUSED (free tier 7 hari)\n' +
-      '   → Buka dashboard, klik "Resume project"\n\n' +
-      '3. URL salah → cek SUPABASE_URL di config.js\n\n' +
-      'TEST MANUAL: buka di browser baru:\n' + ADMIN_USERS_URL + '\n' +
-      '• Jika 404 → function belum di-deploy (penyebab #1)\n' +
-      '• Jika muncul JSON → function OK, masalah di tempat lain'
+      'Error: ' + (netErr?.message || 'Failed to fetch') + '\n\n' +
+      'Penyebab & solusi:\n' +
+      '1. Edge Function "admin-users" BELUM DEPLOY\n' +
+      '   Fix: supabase functions deploy admin-users\n' +
+      '   Atau via Dashboard → Edge Functions → Create\n\n' +
+      '2. Project PAUSED (free tier 7 hari)\n' +
+      '   Fix: buka dashboard → Resume project\n\n' +
+      '3. URL salah — cek SUPABASE_URL di config.js\n\n' +
+      'TEST: buka di browser baru:\n' + ADMIN_USERS_URL + '\n' +
+      '• JSON response = OK\n' +
+      '• 404 = belum deploy'
     );
   }
   
-  console.log('[admin-users] HTTP status:', res.status);
-  
-  const text = await res.text();
+  console.log('[admin-users] status:', res.status);
+  const txt = await res.text();
   let data;
-  try { data = JSON.parse(text); }
-  catch(_) {
-    if(res.status === 404){
-      throw new Error('❌ Edge Function "admin-users" tidak ditemukan (404).\n\nDeploy sekarang:\n  supabase functions deploy admin-users\n\nAtau via Dashboard → Edge Functions.');
-    }
-    throw new Error('❌ Response bukan JSON (HTTP ' + res.status + ').\n\nBody: ' + text.slice(0, 300));
+  try { data = JSON.parse(txt); }
+  catch(_){
+    throw new Error('Response bukan JSON (HTTP ' + res.status + '):\n' + txt.slice(0,300));
   }
   
-  if(res.status === 401){
-    throw new Error('❌ 401 Unauthorized: token tidak valid.\nLogout & login ulang.');
-  }
-  if(res.status === 403){
-    throw new Error('❌ 403 Forbidden: role Anda bukan admin.\n\nLogout & login ulang untuk refresh JWT.');
-  }
-  if(!data.ok){
-    throw new Error('❌ ' + (data.error || ('HTTP ' + res.status)));
-  }
+  if(res.status === 401) throw new Error('Unauthorized (401). Logout & login ulang.');
+  if(res.status === 403) throw new Error('Forbidden (403): ' + (data.error || 'Role bukan admin') + '\n\nLogout & login ulang untuk refresh JWT.');
+  if(!data.ok) throw new Error(data.error || ('HTTP ' + res.status));
   
   return data;
 }
 
-/* ============================================================
- * RENDER
- * ============================================================ */
+/* ============ RENDER ============ */
 function render(){
   if(!routes.some(r => r[0] === state.route)) state.route = 'dashboard';
-  const nav = routes.map(r => `<a href="#${r[0]}" class="${state.route===r[0]?'active':''}">${esc(r[1])}</a>`).join('');
-  const views = {
-    dashboard: viewDashboard, bookings: viewBookings, online: viewOnline, promos: viewPromos,
-    rooms: viewRooms, guests: viewGuests, employees: viewEmployees, payroll: viewPayroll,
-    attendance: viewAttendance, loans: viewLoans, housekeeping: viewHousekeeping,
-    maintenance: viewMaintenance, finance: viewFinance, users: viewUsers, settings: viewSettings
-  };
-  const content = views[state.route] ? views[state.route]() : viewDashboard();
+  $('#nav').innerHTML = routes.map(r => `<a href="#${r[0]}" class="${state.route===r[0]?'active':''}">${esc(r[1])}</a>`).join('');
   
-  document.body.innerHTML = `
-    <div id="app">
-      <div class="header">
-        <div class="brand">Λ ${esc(APP_NAME)}<span class="sub">· Panel Operasional</span></div>
-        <div class="headerActions">
-          <span style="font-size:11px;color:#10b981;font-weight:600">● ${esc(session?.user?.email||'')}</span>
-          <button class="btn btn-sm" onclick="logout()">Keluar</button>
-        </div>
-      </div>
-      <div class="nav">${nav}</div>
-      <div class="content" id="content">${content}</div>
-    </div>
-    <div id="modalRoot"></div>
-    <div class="toast-wrap" id="toasts"></div>
-    <div class="busy" id="busy" hidden><div>Memuat…</div></div>`;
+  const views = {
+    dashboard: viewDashboard, bookings: viewBookings, employees: viewEmployees,
+    payroll: viewPayroll, attendance: viewAttendance, loans: viewLoans,
+    housekeeping: viewHousekeeping, maintenance: viewMaintenance,
+    finance: viewFinance, users: viewUsers, settings: viewSettings
+  };
+  $('#content').innerHTML = views[state.route] ? views[state.route]() : viewDashboard();
   
   if(state.route === 'users') loadUsersList();
 }
 
-/* ============================================================
- * VIEWS
- * ============================================================ */
+/* ============ VIEWS ============ */
 function viewDashboard(){
   const valid = bookings.filter(b => b.status !== 'cancelled');
   const occupied = bookings.filter(b => b.checkIn <= today && b.checkOut > today && b.status !== 'cancelled').length;
@@ -425,75 +359,59 @@ function viewDashboard(){
   const att = hr.attendance.filter(a => a.date === today && a.status === 'Hadir');
   return `<div class="heading"><div><h1>Dashboard</h1><p>${fmt(today)}</p></div></div>
     <div class="stats">
-      <div class="stat"><div class="stat-label">Reservasi Aktif</div><div class="stat-value">${valid.filter(b=>b.status!=='checked-out').length}</div><div class="stat-note">Total nonbatal</div></div>
+      <div class="stat"><div class="stat-label">Reservasi</div><div class="stat-value">${valid.filter(b=>b.status!=='checked-out').length}</div><div class="stat-note">Nonbatal</div></div>
       <div class="stat"><div class="stat-label">Okupansi</div><div class="stat-value">${Math.round(occupied/60*100)}%</div><div class="stat-note">${occupied}/60 kamar</div></div>
-      <div class="stat"><div class="stat-label">Pendapatan</div><div class="stat-value">${compact(rev)}</div><div class="stat-note">Reservasi</div></div>
-      <div class="stat"><div class="stat-label">Karyawan Hadir</div><div class="stat-value">${att.length}</div><div class="stat-note">Dari ${employees.length}</div></div>
+      <div class="stat"><div class="stat-label">Pendapatan</div><div class="stat-value">${compact(rev)}</div><div class="stat-note">Total</div></div>
+      <div class="stat"><div class="stat-label">Hadir</div><div class="stat-value">${att.length}</div><div class="stat-note">dari ${employees.length}</div></div>
     </div>
     <div class="card"><div class="card-head"><h2>Reservasi Terbaru</h2></div>${bookingTable(bookings.slice(0,8))}</div>`;
 }
-
 function bookingTable(list){
   return `<div class="table-scroll"><table><thead><tr><th>ID</th><th>Tamu</th><th>Kamar</th><th>Check-in</th><th>Check-out</th><th>Total</th><th>Status</th></tr></thead><tbody>${
     list.length ? list.map(b => `<tr><td style="color:#2b62da;font-weight:600">${esc(b.id)}</td><td>${esc(b.guest)}</td><td>${esc(b.roomType)}</td><td>${fmt(b.checkIn)}</td><td>${fmt(b.checkOut)}</td><td>${compact(b.total)}</td><td>${badge(statuses[b.status]||b.status)}</td></tr>`).join('')
     : '<tr><td colspan="7" class="empty">Belum ada data</td></tr>'
   }</tbody></table></div>`;
 }
-
 function viewBookings(){
-  return `<div class="heading"><div><h1>Reservasi</h1><p>${bookings.length} total reservasi</p></div><div class="actions"><button class="btn btn-primary" onclick="modalBooking()">+ Reservasi Baru</button></div></div>
-    <div class="card">${bookingTable(bookings)}</div>`;
+  return `<div class="heading"><div><h1>Reservasi</h1><p>${bookings.length} total</p></div></div><div class="card">${bookingTable(bookings)}</div>`;
 }
-
 function viewEmployees(){
-  const list = employees.filter(e => (state.department==='all'||e.department===state.department) && (!state.search||[e.name,e.id,e.department,e.role].join(' ').toLowerCase().includes(state.search.toLowerCase())));
-  return `<div class="heading"><div><h1>Karyawan</h1><p>${employees.length} karyawan terdaftar</p></div><div class="actions"><button class="btn btn-primary" onclick="modalEmployee()">+ Karyawan</button></div></div>
+  const list = employees.filter(e => !state.search || [e.name,e.id,e.department,e.role].join(' ').toLowerCase().includes(state.search.toLowerCase()));
+  return `<div class="heading"><div><h1>Karyawan</h1><p>${employees.length} total</p></div><div class="actions"><button class="btn btn-primary" onclick="modalAddEmployee()">+ Karyawan</button></div></div>
     <div class="stats">
       <div class="stat"><div class="stat-label">Total</div><div class="stat-value">${employees.length}</div></div>
       <div class="stat"><div class="stat-label">Aktif</div><div class="stat-value">${employees.filter(e=>e.status==='Aktif').length}</div></div>
       <div class="stat"><div class="stat-label">Gaji/bln</div><div class="stat-value">${compact(employees.reduce((s,e)=>s+Number(e.salary||0),0))}</div></div>
     </div>
-    <div class="filters">
-      <input class="input search" type="search" placeholder="Cari…" value="${esc(state.search)}" oninput="state.search=this.value;render()">
-    </div>
-    <div class="card"><div class="table-scroll"><table><thead><tr><th>Karyawan</th><th>Jabatan</th><th>Shift</th><th>Status</th><th>Gaji</th><th>Aksi</th></tr></thead><tbody>${
-      list.length ? list.map(e => `<tr><td><strong>${esc(e.name)}</strong><br><span style="font-size:11px;color:#64748b">${esc(e.id)} · ${esc(e.department)}</span></td><td>${esc(e.role)}</td><td>${esc(e.shift)}</td><td>${badge(e.status)}</td><td>${idr(e.salary)}</td><td><button class="btn btn-sm" onclick="modalEmployee('${esc(e.id)}')">Ubah</button></td></tr>`).join('')
-      : '<tr><td colspan="6" class="empty">Belum ada data</td></tr>'
+    <div class="filters"><input class="input search" type="search" placeholder="Cari…" value="${esc(state.search)}" oninput="state.search=this.value;render()"></div>
+    <div class="card"><div class="table-scroll"><table><thead><tr><th>Karyawan</th><th>Jabatan</th><th>Status</th><th>Gaji</th><th>Aksi</th></tr></thead><tbody>${
+      list.length ? list.map(e => `<tr><td><strong>${esc(e.name)}</strong><br><span style="font-size:11px;color:#64748b">${esc(e.id)} · ${esc(e.department)}</span></td><td>${esc(e.role)}</td><td>${badge(e.status)}</td><td>${idr(e.salary)}</td><td><button class="btn btn-sm" onclick="modalAddEmployee('${esc(e.id)}')">Ubah</button></td></tr>`).join('')
+      : '<tr><td colspan="5" class="empty">Tidak ada</td></tr>'
     }</tbody></table></div></div>`;
 }
-
 function viewPayroll(){
   const list = employees.filter(e => e.status !== 'Nonaktif').map(e => payrollFor(e, state.month));
-  const total = k => list.reduce((s,p) => s + Number(p[k]||0), 0);
-  return `<div class="heading"><div><h1>Manajemen Gaji</h1><p>Periode ${state.month}</p></div></div>
+  return `<div class="heading"><div><h1>Gaji</h1><p>${state.month}</p></div></div>
     <div class="filters"><label>Periode <input class="input" type="month" value="${state.month}" onchange="state.month=this.value;render()"></label></div>
-    <div class="stats">
-      <div class="stat"><div class="stat-label">Total</div><div class="stat-value">${compact(total('net'))}</div></div>
-      <div class="stat"><div class="stat-label">Dibayar</div><div class="stat-value">${list.filter(p=>p.status==='Dibayar').length}/${list.length}</div></div>
-      <div class="stat"><div class="stat-label">Belum</div><div class="stat-value">${compact(list.filter(p=>p.status!=='Dibayar').reduce((s,p)=>s+Number(p.net||0),0))}</div></div>
-    </div>
-    <div class="card"><div class="table-scroll"><table><thead><tr><th>Karyawan</th><th>Pokok</th><th>Tunjangan</th><th>Bersih</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${
-      list.map(p => `<tr><td>${esc(p.name)}</td><td>${idr(p.base)}</td><td>${idr(p.allowance)}</td><td><strong>${idr(p.net)}</strong></td><td>${badge(p.status)}</td><td>${p.status !== 'Dibayar' ? `<button class="btn btn-sm btn-primary" onclick="payPayroll('${esc(p.employeeId)}')">Bayar</button>` : '—'}</td></tr>`).join('') || '<tr><td colspan="6" class="empty">Tidak ada data</td></tr>'
+    <div class="card"><div class="table-scroll"><table><thead><tr><th>Karyawan</th><th>Pokok</th><th>Bersih</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${
+      list.map(p => `<tr><td>${esc(p.name)}</td><td>${idr(p.base)}</td><td><strong>${idr(p.net)}</strong></td><td>${badge(p.status)}</td><td>${p.status !== 'Dibayar' ? `<button class="btn btn-sm btn-primary" onclick="payPayroll('${esc(p.employeeId)}')">Bayar</button>` : '—'}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">Tidak ada</td></tr>'
     }</tbody></table></div></div>`;
 }
-
 function payrollFor(e, month){
   const saved = hr.payroll.find(p => p.employeeId === e.id && p.month === month);
   if(saved) return saved;
   const a = hr.adjustments[e.id+'|'+month] || {};
-  const base = e.status === 'Nonaktif' ? 0 : Number(e.salary||0);
-  const allowance = e.status === 'Nonaktif' ? 0 : Number(e.allowance||0);
-  const overtime = Number(a.overtime||0);
-  const deduction = Number(a.deduction||0);
+  const base = Number(e.salary||0), allowance = Number(e.allowance||0);
+  const overtime = Number(a.overtime||0), deduction = Number(a.deduction||0);
   const loans = hr.loans.filter(l => l.employeeId === e.id && l.status === 'Disetujui' && loanRemaining(l) > 0).map(l => ({loanId:l.id, amount: Math.min(Number(l.installment), loanRemaining(l))}));
   const loanTotal = loans.reduce((s,l) => s + l.amount, 0);
   return {employeeId:e.id, name:e.name, month, base, allowance, overtime, deduction, loans, loanTotal, net: base+allowance+overtime-deduction-loanTotal, status:'Belum dibayar', notes:a.notes||''};
 }
-
+function loanRemaining(l){ return Math.max(0, Number(l.amount) - (l.payments||[]).reduce((s,p) => s + Number(p.amount||0), 0)); }
 async function payPayroll(employeeId){
   const e = employees.find(x => x.id === employeeId); if(!e) return;
   const p = payrollFor(e, state.month);
-  if(!confirm(`Catat gaji ${e.name} dibayar?\n\nGaji bersih: ${idr(p.net)}\nKasbon: ${idr(p.loanTotal)}`)) return;
+  if(!confirm(`Catat gaji ${e.name} dibayar?\n\nBersih: ${idr(p.net)}\nKasbon: ${idr(p.loanTotal)}`)) return;
   busy(true, 'Menyimpan…');
   try {
     const { error } = await supa.rpc('pay_payroll', {
@@ -502,13 +420,10 @@ async function payPayroll(employeeId){
       p_loan_deductions: p.loans
     });
     if(error) throw error;
-    await loadData(); render(); toast('✓ Pembayaran dicatat');
-  } catch(err){ toast('Gagal: ' + err.message, true); }
+    await loadData(); render(); toast('✓ Dibayar');
+  } catch(err){ alert('Gagal: ' + err.message); }
   finally { busy(false); }
 }
-
-function loanRemaining(l){ return Math.max(0, Number(l.amount) - (l.payments||[]).reduce((s,p) => s + Number(p.amount||0), 0)); }
-
 function viewAttendance(){
   const records = hr.attendance.filter(a => a.date === state.date);
   return `<div class="heading"><div><h1>Absensi</h1><p>${fmt(state.date)}</p></div></div>
@@ -520,70 +435,53 @@ function viewAttendance(){
       }).join('')
     }</tbody></table></div></div>`;
 }
-
 function viewLoans(){
-  return `<div class="heading"><div><h1>Kasbon</h1><p>${hr.loans.length} pengajuan</p></div></div>
+  return `<div class="heading"><div><h1>Kasbon</h1><p>${hr.loans.length} total</p></div></div>
     <div class="card"><div class="table-scroll"><table><thead><tr><th>Karyawan</th><th>Tanggal</th><th>Jumlah</th><th>Sisa</th><th>Status</th></tr></thead><tbody>${
       hr.loans.length ? hr.loans.map(l => `<tr><td>${esc(employees.find(e=>e.id===l.employeeId)?.name || '—')}</td><td>${fmt(l.date)}</td><td>${idr(l.amount)}</td><td>${idr(loanRemaining(l))}</td><td>${badge(l.status)}</td></tr>`).join('')
-      : '<tr><td colspan="5" class="empty">Belum ada kasbon</td></tr>'
+      : '<tr><td colspan="5" class="empty">Belum ada</td></tr>'
     }</tbody></table></div></div>`;
 }
-
 function viewHousekeeping(){
   return `<div class="heading"><div><h1>Housekeeping</h1><p>${housekeeping.length} tugas</p></div></div>
     <div class="card"><div class="table-scroll"><table><thead><tr><th>Kamar</th><th>Tugas</th><th>PIC</th><th>Status</th></tr></thead><tbody>${
       housekeeping.length ? housekeeping.map(t => `<tr><td>${esc(t.room)}</td><td>${esc(t.task)}</td><td>${esc(t.assignee||'—')}</td><td>${badge(t.status)}</td></tr>`).join('')
-      : '<tr><td colspan="4" class="empty">Belum ada tugas</td></tr>'
+      : '<tr><td colspan="4" class="empty">Belum ada</td></tr>'
     }</tbody></table></div></div>`;
 }
-
 function viewMaintenance(){
   return `<div class="heading"><div><h1>Perawatan</h1><p>${maintenance.length} tiket</p></div></div>
-    <div class="card"><div class="table-scroll"><table><thead><tr><th>ID</th><th>Lokasi</th><th>Aset</th><th>Prioritas</th><th>Status</th></tr></thead><tbody>${
-      maintenance.length ? maintenance.map(t => `<tr><td>${esc(t.id)}</td><td>${esc(t.room)}</td><td>${esc(t.asset||'')}</td><td>${badge(t.priority)}</td><td>${badge(t.status)}</td></tr>`).join('')
-      : '<tr><td colspan="5" class="empty">Belum ada tiket</td></tr>'
+    <div class="card"><div class="table-scroll"><table><thead><tr><th>ID</th><th>Lokasi</th><th>Prioritas</th><th>Status</th></tr></thead><tbody>${
+      maintenance.length ? maintenance.map(t => `<tr><td>${esc(t.id)}</td><td>${esc(t.room)}</td><td>${badge(t.priority)}</td><td>${badge(t.status)}</td></tr>`).join('')
+      : '<tr><td colspan="4" class="empty">Belum ada</td></tr>'
     }</tbody></table></div></div>`;
 }
-
 function viewFinance(){
   const inc = sumOf(finance.incomes.filter(x => inMonth(x.date, state.finMonth)), x => x.amount);
   const exp = sumOf(finance.expenses.filter(x => inMonth(x.date, state.finMonth)), x => x.amount);
   return `<div class="heading"><div><h1>Keuangan</h1><p>${monthName(state.finMonth)}</p></div></div>
     <div class="filters"><label>Bulan <input class="input" type="month" value="${state.finMonth}" onchange="state.finMonth=this.value;render()"></label></div>
     <div class="stats">
-      <div class="stat"><div class="stat-label">Pemasukan</div><div class="stat-value">${compact(inc)}</div></div>
-      <div class="stat"><div class="stat-label">Pengeluaran</div><div class="stat-value">${compact(exp)}</div></div>
+      <div class="stat"><div class="stat-label">Masuk</div><div class="stat-value">${compact(inc)}</div></div>
+      <div class="stat"><div class="stat-label">Keluar</div><div class="stat-value">${compact(exp)}</div></div>
       <div class="stat"><div class="stat-label">Laba</div><div class="stat-value">${compact(inc-exp)}</div></div>
-    </div>
-    <div class="card"><div class="card-head"><h2>Pemasukan</h2></div><div class="table-scroll"><table><thead><tr><th>Tanggal</th><th>Sumber</th><th>Jumlah</th></tr></thead><tbody>${
-      finance.incomes.filter(x=>inMonth(x.date,state.finMonth)).map(x => `<tr><td>${fmt(x.date)}</td><td>${esc(x.source)}</td><td>${idr(x.amount)}</td></tr>`).join('') || '<tr><td colspan="3" class="empty">Belum ada</td></tr>'
-    }</tbody></table></div></div>
-    <div class="card"><div class="card-head"><h2>Pengeluaran</h2></div><div class="table-scroll"><table><thead><tr><th>Tanggal</th><th>Kategori</th><th>Jumlah</th></tr></thead><tbody>${
-      finance.expenses.filter(x=>inMonth(x.date,state.finMonth)).map(x => `<tr><td>${fmt(x.date)}</td><td>${esc(x.sub)}</td><td>${idr(x.amount)}</td></tr>`).join('') || '<tr><td colspan="3" class="empty">Belum ada</td></tr>'
-    }</tbody></table></div></div>`;
+    </div>`;
 }
 
-function viewOnline(){ return '<div class="heading"><div><h1>Booking Online</h1></div></div><div class="card"><div class="card-body"><p style="color:#64748b">Booking online — segera hadir</p></div></div>'; }
-function viewPromos(){ return `<div class="heading"><div><h1>Promo</h1><p>${promos.length} promo</p></div></div><div class="card"><div class="card-body">${promos.map(p => `<div style="padding:12px;border-bottom:1px solid #f1f5f9"><strong>${esc(p.code)}</strong> — ${esc(p.name)} (${p.discount}% off)</div>`).join('') || '<p class="empty">Belum ada promo</p>'}</div></div>`; }
-function viewRooms(){ return '<div class="heading"><div><h1>Kamar</h1></div></div><div class="card"><div class="card-body"><p style="color:#64748b">Manajemen kamar — segera hadir</p></div></div>'; }
-function viewGuests(){ return '<div class="heading"><div><h1>Tamu</h1></div></div><div class="card"><div class="card-body"><p style="color:#64748b">Data tamu — segera hadir</p></div></div>'; }
-
-/* ============================================================
- * USER MANAGEMENT ⭐
- * ============================================================ */
+/* ============ USER MANAGEMENT ============ */
 function viewUsers(){
-  return `<div class="heading"><div><h1>Manajemen Pengguna</h1><p>Kelola akses admin & owner</p></div><div class="actions"><button class="btn" onclick="testAdminConnection()">🔍 Test Koneksi</button><button class="btn btn-primary" onclick="modalAddUser()">+ Tambah Pengguna</button></div></div>
-    <div class="banner">
-      <strong>Admin</strong> — akses panel operasional ini<br>
-      <strong>Owner</strong> — akses dashboard di <code>bos.html</code> (read-only)<br>
-      <strong>Staff</strong> — tanpa akses
-    </div>
+  return `<div class="heading"><div><h1>Manajemen Pengguna</h1><p>Kelola admin & owner</p></div>
+    <div class="actions">
+      <button class="btn" onclick="testConnection()">🔍 Test Koneksi</button>
+      <button class="btn btn-primary" onclick="modalAddUser()">+ Tambah Pengguna</button>
+    </div></div>
+    <div class="banner"><strong>Admin</strong> → panel operasional · <strong>Owner</strong> → bos.html (read-only) · <strong>Staff</strong> → tanpa akses</div>
     <div id="userList"><div class="empty">Memuat…</div></div>`;
 }
 
 async function loadUsersList(){
   const el = $('#userList'); if(!el) return;
-  el.innerHTML = '<div class="empty">Memuat pengguna…</div>';
+  el.innerHTML = '<div class="empty">Memuat…</div>';
   try {
     const data = await callAdminUsers('list');
     const users = data.users || [];
@@ -591,12 +489,12 @@ async function loadUsersList(){
     const myEmail = session?.user?.email || '';
     el.innerHTML = `<div class="card"><div class="table-scroll"><table><thead><tr><th>Email</th><th>Nama</th><th>Role</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${
       users.map(u => {
-        const roleBadge = u.role === 'admin' ? badge('Admin') : u.role === 'owner' ? badge('Owner') : badge('Staff');
+        const rb = u.role === 'admin' ? badge('Admin') : u.role === 'owner' ? badge('Owner') : badge('Staff');
         const isSelf = u.email === myEmail;
         return `<tr>
           <td><strong>${esc(u.email)}</strong>${isSelf?' <span style="font-size:10px;color:#64748b">(Anda)</span>':''}</td>
           <td>${esc(u.fullName||'—')}</td>
-          <td>${roleBadge}</td>
+          <td>${rb}</td>
           <td>${u.emailConfirmedAt ? badge('Aktif') : badge('Belum')}</td>
           <td>
             <button class="btn btn-sm" onclick="modalChangeRole('${esc(u.id)}','${esc(u.role)}','${esc(u.email)}')">Role</button>
@@ -607,70 +505,86 @@ async function loadUsersList(){
       }).join('')
     }</tbody></table></div></div>`;
   } catch(e){
-    el.innerHTML = `<div class="banner danger" style="white-space:pre-wrap;font-family:ui-monospace,monospace;font-size:11px">${esc(e.message)}</div>`;
+    el.innerHTML = `<div class="banner danger">${esc(e.message)}</div>`;
   }
 }
 
-async function testAdminConnection(){
+async function testConnection(){
   busy(true, 'Test koneksi…');
   try {
     const data = await callAdminUsers('list');
-    toast('✓ Koneksi OK! ' + (data.users?.length || 0) + ' pengguna ditemukan.');
+    alert('✓ Koneksi OK!\n\n' + (data.users?.length || 0) + ' pengguna ditemukan.');
   } catch(e){
     alert('❌ Test gagal:\n\n' + e.message);
   } finally { busy(false); }
 }
 
+/* ============ MODAL ============ */
+let modalContext = {};
+function openModal(title, sub, body, formId, ctx){
+  modalContext = ctx || {};
+  const footer = formId
+    ? `<button class="btn" onclick="closeModal()">Batal</button><button class="btn btn-primary" type="submit" form="${formId}">Simpan</button>`
+    : `<button class="btn" onclick="closeModal()">Tutup</button>`;
+  $('#modalRoot').innerHTML = `<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">
+    <div class="modal-head"><div><h2>${esc(title)}</h2><p>${esc(sub)}</p></div><button class="btn btn-sm" onclick="closeModal()">✕</button></div>
+    <div class="modal-body">${body}</div>
+    <div class="modal-foot">${footer}</div>
+  </div></div>`;
+  $('#modalRoot').hidden = false;
+}
+function closeModal(){
+  $('#modalRoot').hidden = true;
+  $('#modalRoot').innerHTML = '';
+  modalContext = {};
+}
+
 function modalAddUser(){
-  openModal('Tambah Pengguna', 'Buat akun baru dengan role.', `
+  openModal('Tambah Pengguna', 'Buat akun dengan role.', `
     <form id="addUserForm" class="grid">
       <div class="field full"><label>Email *</label><input class="input" type="email" name="email" required placeholder="owner@puguh-jogja.test"></div>
-      <div class="field full"><label>Password * (min 6 karakter)</label><input class="input" type="password" name="password" required minlength="6"></div>
-      <div class="field full"><label>Nama Lengkap</label><input class="input" type="text" name="fullName" placeholder="Nama pemilik/user"></div>
+      <div class="field full"><label>Password * (min 6)</label><input class="input" type="password" name="password" required minlength="6"></div>
+      <div class="field full"><label>Nama Lengkap</label><input class="input" type="text" name="fullName" placeholder="Opsional"></div>
       <div class="field full"><label>Role *</label>
         <select class="input" name="role" required>
-          <option value="admin">Admin — Panel Operasional (index.html)</option>
-          <option value="owner">Owner — Dashboard Pemilik (bos.html)</option>
+          <option value="admin">Admin — Panel Operasional</option>
+          <option value="owner">Owner — Dashboard Pemilik</option>
           <option value="staff">Staff — Tanpa akses</option>
         </select>
       </div>
-    </form>
-  `, 'addUserForm');
+    </form>`, 'addUserForm');
 }
-
 function modalChangeRole(id, role, email){
   openModal('Ubah Role', email, `
     <form id="changeRoleForm" class="grid">
       <div class="field full"><label>Role Baru *</label>
         <select class="input" name="role" required>
-          <option value="admin" ${role==='admin'?'selected':''}>Admin — Panel Operasional</option>
-          <option value="owner" ${role==='owner'?'selected':''}>Owner — Dashboard Pemilik</option>
-          <option value="staff" ${role==='staff'?'selected':''}>Staff — Tanpa akses</option>
+          <option value="admin" ${role==='admin'?'selected':''}>Admin</option>
+          <option value="owner" ${role==='owner'?'selected':''}>Owner</option>
+          <option value="staff" ${role==='staff'?'selected':''}>Staff</option>
         </select>
       </div>
       <div class="hint full">User harus logout & login ulang setelah role diubah.</div>
-    </form>
-  `, 'changeRoleForm', {userId:id});
+    </form>`, 'changeRoleForm', {userId:id});
 }
-
 function modalResetPassword(id, email){
   openModal('Reset Password', email, `
     <form id="resetPasswordForm" class="grid">
       <div class="field full"><label>Password Baru * (min 6)</label><input class="input" type="password" name="newPassword" required minlength="6"></div>
       <div class="field full"><label>Konfirmasi *</label><input class="input" type="password" name="confirmPassword" required minlength="6"></div>
-    </form>
-  `, 'resetPasswordForm', {userId:id});
+    </form>`, 'resetPasswordForm', {userId:id});
 }
-
 function modalDeleteUser(id, email){
-  openModal('Hapus Pengguna?', email, `
-    <p>Akun akan dihapus permanen.</p>
-    <p style="margin-top:12px;color:#b72f55;font-weight:600">Tindakan ini tidak dapat dibatalkan.</p>
-  `, null, {userId:id}, '<button class="btn btn-danger" onclick="confirmDeleteUser()">Ya, Hapus</button>');
+  modalContext = {userId:id};
+  $('#modalRoot').innerHTML = `<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">
+    <div class="modal-head"><div><h2>Hapus Pengguna?</h2><p>${esc(email)}</p></div><button class="btn btn-sm" onclick="closeModal()">✕</button></div>
+    <div class="modal-body"><p>Akun akan dihapus permanen. Tidak dapat dibatalkan.</p></div>
+    <div class="modal-foot"><button class="btn" onclick="closeModal()">Batal</button><button class="btn btn-danger" onclick="confirmDeleteUser()">Ya, Hapus</button></div>
+  </div></div>`;
+  $('#modalRoot').hidden = false;
 }
-
 async function confirmDeleteUser(){
-  const { userId } = currentModal;
+  const { userId } = modalContext;
   if(!userId) return;
   closeModal();
   busy(true, 'Menghapus…');
@@ -678,95 +592,148 @@ async function confirmDeleteUser(){
     await callAdminUsers('delete', { userId });
     toast('✓ Pengguna dihapus');
     await loadUsersList();
-  } catch(e){ alert('❌ Gagal hapus:\n\n' + e.message); }
+  } catch(e){ alert('Gagal: ' + e.message); }
   finally { busy(false); }
 }
 
-/* ============================================================
- * MODAL SYSTEM
- * ============================================================ */
-let currentModal = {};
-function openModal(title, subtitle, body, formId, context={}, customFooter=''){
-  currentModal = context;
-  const footer = customFooter || (formId
-    ? `<button class="btn" onclick="closeModal()">Batal</button><button class="btn btn-primary" type="submit" form="${formId}">Simpan</button>`
-    : `<button class="btn" onclick="closeModal()">Tutup</button>`);
-  $('#modalRoot').innerHTML = `
-    <div class="modal-bg" onclick="if(event.target===this)closeModal()">
-      <div class="modal">
-        <div class="modal-head"><div><h2>${esc(title)}</h2><p>${esc(subtitle)}</p></div><button class="btn btn-sm" onclick="closeModal()">✕</button></div>
-        <div class="modal-body">${body}</div>
-        <div class="modal-foot">${footer}</div>
-      </div>
-    </div>`;
+function modalAddEmployee(id){
+  const e = id ? employees.find(x => x.id === id) : null;
+  const data = e || {name:'', role:'', department:'Front Office', shift:'Pagi', time:'08:00-17:00', status:'Aktif', email:'', phone:'', salary:4500000, allowance:500000};
+  const depts = ['Front Office','Housekeeping','Engineering','Revenue','Finance','Human Resource','Management','Food & Beverage'];
+  openModal(id ? 'Ubah Karyawan' : 'Tambah Karyawan', '', `
+    <form id="employeeForm" class="grid">
+      <div class="field"><label>Nama *</label><input class="input" name="name" required value="${esc(data.name)}"></div>
+      <div class="field"><label>Jabatan *</label><input class="input" name="role" required value="${esc(data.role)}"></div>
+      <div class="field"><label>Departemen</label><select class="input" name="department">${depts.map(d => `<option ${data.department===d?'selected':''}>${esc(d)}</option>`).join('')}</select></div>
+      <div class="field"><label>Status</label><select class="input" name="status">${['Aktif','Cuti','Nonaktif'].map(s => `<option ${data.status===s?'selected':''}>${esc(s)}</option>`).join('')}</select></div>
+      <div class="field"><label>Shift</label><select class="input" name="shift">${['Pagi','Siang','Malam'].map(s => `<option ${data.shift===s?'selected':''}>${esc(s)}</option>`).join('')}</select></div>
+      <div class="field"><label>Jam</label><input class="input" name="time" value="${esc(data.time)}"></div>
+      <div class="field"><label>Email</label><input class="input" type="email" name="email" value="${esc(data.email||'')}"></div>
+      <div class="field"><label>Telepon</label><input class="input" name="phone" value="${esc(data.phone||'')}"></div>
+      <div class="field"><label>Gaji Pokok</label><input class="input" type="number" name="salary" min="0" required value="${data.salary}"></div>
+      <div class="field"><label>Tunjangan</label><input class="input" type="number" name="allowance" min="0" required value="${data.allowance}"></div>
+    </form>`, 'employeeForm', {employeeId:id});
 }
-function closeModal(){ $('#modalRoot').innerHTML = ''; currentModal = {}; }
 
-/* ============================================================
- * FORM SUBMISSIONS
- * ============================================================ */
+/* ============ FORM SUBMIT (delegated) ============ */
 document.addEventListener('submit', async e => {
-  e.preventDefault();
   const form = e.target;
   if(!form.id) return;
+  e.preventDefault();
   
+  // LOGIN
+  if(form.id === 'loginForm'){
+    const data = new FormData(form);
+    const btn = $('#loginBtn');
+    btn.disabled = true; btn.textContent = 'Memeriksa…';
+    try {
+      const { data: { session: s }, error } = await supa.auth.signInWithPassword({
+        email: String(data.get('email')).trim(),
+        password: String(data.get('password'))
+      });
+      if(error) throw error;
+      if(!s) throw new Error('Sesi tidak terbentuk');
+      location.reload();
+    } catch(err){
+      btn.disabled = false; btn.textContent = 'Masuk';
+      const msg = err.message?.toLowerCase().includes('invalid') ? 'Email atau password salah.' : err.message;
+      showLogin(msg);
+    }
+    return;
+  }
+  
+  // ADD USER
   if(form.id === 'addUserForm'){
     const f = Object.fromEntries(new FormData(form));
-    if(f.password.length < 6){ toast('Password minimal 6 karakter', true); return; }
+    if(f.password.length < 6){ alert('Password minimal 6 karakter'); return; }
     closeModal();
     busy(true, 'Membuat pengguna…');
     try {
       await callAdminUsers('create', { email:f.email.trim(), password:f.password, role:f.role, fullName:(f.fullName||'').trim() });
-      toast('✓ Pengguna ' + f.email + ' berhasil dibuat');
+      toast('✓ Pengguna berhasil dibuat');
       await loadUsersList();
     } catch(err){
-      alert('❌ Gagal membuat pengguna:\n\n' + err.message);
+      alert('Gagal membuat pengguna:\n\n' + err.message);
     } finally { busy(false); }
+    return;
   }
   
-  else if(form.id === 'changeRoleForm'){
+  // CHANGE ROLE
+  if(form.id === 'changeRoleForm'){
     const f = Object.fromEntries(new FormData(form));
-    const { userId } = currentModal;
+    const { userId } = modalContext;
     closeModal();
     busy(true, 'Mengubah role…');
     try {
       await callAdminUsers('update-role', { userId, role: f.role });
-      toast('✓ Role diperbarui. User harus logout & login ulang.');
+      toast('✓ Role diubah. User harus logout & login ulang.');
       await loadUsersList();
-    } catch(err){ alert('❌ Gagal ubah role:\n\n' + err.message); }
+    } catch(err){ alert('Gagal ubah role:\n\n' + err.message); }
     finally { busy(false); }
+    return;
   }
   
-  else if(form.id === 'resetPasswordForm'){
+  // RESET PASSWORD
+  if(form.id === 'resetPasswordForm'){
     const f = Object.fromEntries(new FormData(form));
-    if(f.newPassword !== f.confirmPassword){ toast('Konfirmasi tidak cocok', true); return; }
-    if(f.newPassword.length < 6){ toast('Password minimal 6', true); return; }
-    const { userId } = currentModal;
+    if(f.newPassword !== f.confirmPassword){ alert('Konfirmasi tidak cocok'); return; }
+    if(f.newPassword.length < 6){ alert('Password minimal 6'); return; }
+    const { userId } = modalContext;
     closeModal();
     busy(true, 'Reset password…');
     try {
       await callAdminUsers('reset-password', { userId, newPassword: f.newPassword });
       toast('✓ Password direset');
-    } catch(err){ alert('❌ Gagal reset:\n\n' + err.message); }
+    } catch(err){ alert('Gagal reset:\n\n' + err.message); }
     finally { busy(false); }
+    return;
+  }
+  
+  // EMPLOYEE
+  if(form.id === 'employeeForm'){
+    const f = Object.fromEntries(new FormData(form));
+    const id = modalContext.employeeId;
+    const rec = {
+      id: id || uid('EMP'),
+      name: f.name.trim(), role: f.role.trim(), department: f.department,
+      shift: f.shift, time: f.time, status: f.status,
+      email: f.email||'', phone: f.phone||'',
+      salary: Number(f.salary), allowance: Number(f.allowance)
+    };
+    closeModal();
+    busy(true, 'Menyimpan…');
+    try {
+      const saved = id ? await dbUpdate('employees', id, rec) : await dbInsert('employees', rec);
+      const idx = employees.findIndex(x => x.id === saved.id);
+      if(idx >= 0) employees[idx] = saved; else employees.push(saved);
+      render(); toast('✓ Disimpan');
+    } catch(err){ alert('Gagal: ' + err.message); }
+    finally { busy(false); }
+    return;
   }
 });
 
-/* ============================================================
- * NAVIGATION
- * ============================================================ */
+/* ============ NAV & AUTH LISTENER ============ */
 window.addEventListener('hashchange', () => {
   state.route = (location.hash||'').replace(/^#/,'')||'dashboard';
-  render();
+  if(session && !$('#app').hidden) render();
 });
 
-/* ============================================================
- * BOOT
- * ============================================================ */
+$('#logoutBtn').addEventListener('click', logout);
+
+supa.auth.onAuthStateChange((event) => {
+  if(event === 'SIGNED_OUT' && !$('#app').hidden){
+    location.reload();
+  }
+});
+
+/* ============ BOOT ============ */
 async function boot(){
   busy(true, 'Memeriksa sesi…');
   try {
-    const { data: { session: s } } = await supa.auth.getSession();
+    const { data: { session: s }, error } = await supa.auth.getSession();
+    if(error) throw error;
+    
     if(!s){
       busy(false);
       showLogin();
@@ -780,12 +747,18 @@ async function boot(){
     if(role !== 'admin'){
       busy(false);
       await supa.auth.signOut();
-      showLogin('Akun Anda bukan admin (role: ' + (role || 'kosong') + '). Hubungi administrator atau jalankan SQL:\n\nUPDATE auth.users SET raw_app_meta_data = coalesce(raw_app_meta_data, \'{}\'::jsonb) || \'{"role":"admin"}\'::jsonb WHERE email = \'' + s.user.email + '\';');
+      showLogin(
+        'Akun Anda bukan admin (role: "' + (role||'kosong') + '").\n\n' +
+        'Untuk jadi admin, jalankan SQL di Supabase:\n\n' +
+        'UPDATE auth.users\nSET raw_app_meta_data = coalesce(raw_app_meta_data, \'{}\'::jsonb) || \'{"role":"admin"}\'::jsonb\nWHERE email = \'' + s.user.email + '\';\n\n' +
+        'Kemudian LOGIN ULANG di sini.'
+      );
       return;
     }
     
     await loadData();
     busy(false);
+    showApp();
     render();
   } catch(err){
     busy(false);
@@ -794,24 +767,7 @@ async function boot(){
   }
 }
 
-// Auth state listener
-supa.auth.onAuthStateChange((event, s) => {
-  if(event === 'SIGNED_OUT'){
-    session = null;
-    location.reload();
-  }
-  if(event === 'SIGNED_IN' && !session){
-    session = s;
-    location.reload();
-  }
-});
-
-// Start
 boot();
 </script>
-
-<div class="toast-wrap" id="toasts"></div>
-<div class="busy" id="busy" hidden><div>Memuat…</div></div>
-<div id="modalRoot"></div>
 </body>
 </html>
