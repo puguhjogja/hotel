@@ -1,13 +1,20 @@
 // ============================================================
-// PUGUH-JOGJA - KONFIGURASI
+// PUGUH-JOGJA — Konfigurasi
 // ============================================================
-// EDIT HANYA DUA BARIS DI BAWAH (SUPABASE_URL dan SUPABASE_ANON_KEY)
-// Ambil dari: https://supabase.com/dashboard -> Settings -> API
+// EDIT HANYA DUA NILAI DI BAWAH INI
+//
+// Ambil dari: https://supabase.com/dashboard → Settings → API
+//   • "Project URL"  → SUPABASE_URL
+//   • "anon public"  → SUPABASE_ANON_KEY
 // ============================================================
 
 window.PUGUH_CONFIG = {
-  SUPABASE_URL: 'https://hywsckrfrnsdwiblukia.supabase.co',
-  SUPABASE_ANON_KEY: 'sb_publishable_342l75zmYg1p0USTCPH4xA_15U-HEzm',
+  // Contoh: 'https://mfhivjlkabesyddtevky.supabase.co'
+  SUPABASE_URL: 'https://YOUR-PROJECT.supabase.co',
+  
+  // Contoh: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...' (panjang)
+  SUPABASE_ANON_KEY: 'sb_publishable_sajxG48-xb7wfQll7j6zVQ_mboxSoUB',
+  
   APP_NAME: 'PUGUH-JOGJA',
   HOTEL_NAME: 'Puguh Jogja Resort',
   HOTEL_LOCATION: 'Yogyakarta'
