@@ -1,151 +1,1162 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="data:,">
-<title>JOGJA-FREEDOM</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<html lang="id" data-theme="light" class="cloud-locked">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Arunika Hotel Management: reservasi, operasional, gaji, absensi, dan kasbon karyawan.">
+<title>Arunika — Hotel Management</title>
 <style>
-:root{--ink:#1d2350;--mut:#6b73a0;--pri:#4457e8;--pri2:#8a5cf0;--ok:#16a34a;--bad:#e11d48;--glass:rgba(255,255,255,.62)}
-*{box-sizing:border-box}html,body{margin:0}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);min-height:100vh;background:radial-gradient(1000px 600px at 10% 0,#c7d7f5,transparent),radial-gradient(900px 600px at 100% 100%,#d9c9f7,transparent),#e8edf7}
-.glass{background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.75);border-radius:20px;box-shadow:0 10px 30px rgba(68,87,232,.12)}
-.hide{display:none!important}
-button,input,select,textarea{font:inherit;color:inherit}
-input,select,textarea{width:100%;padding:11px 13px;border-radius:12px;border:1px solid #cfd6f0;background:rgba(255,255,255,.85);outline:none}
-input:focus,select:focus,textarea:focus{border-color:var(--pri);box-shadow:0 0 0 3px rgba(68,87,232,.15)}
-.btn{border:0;border-radius:12px;padding:10px 16px;cursor:pointer;font-weight:600;color:#fff;background:linear-gradient(135deg,var(--pri),var(--pri2));box-shadow:0 6px 16px rgba(68,87,232,.28)}
-.btn.s{background:#fff;color:var(--pri);box-shadow:none;border:1px solid #cfd6f0}.btn.g{background:linear-gradient(135deg,#22c55e,#15803d)}.btn.d{background:var(--bad)}.btn.sm{padding:6px 11px;font-size:.85rem}
-.btn:active{transform:scale(.97)}
-#login{min-height:100vh;display:grid;place-items:center;padding:20px}
-#login .glass{width:100%;max-width:400px;padding:32px;display:grid;gap:14px}
-.logo{font-weight:800;font-size:1.5rem;background:linear-gradient(135deg,var(--pri),var(--pri2));-webkit-background-clip:text;background-clip:text;color:transparent}
-#app{display:grid;grid-template-columns:230px 1fr;gap:18px;padding:18px;min-height:100vh}
-#side{padding:20px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:18px;height:calc(100vh - 36px)}
-#side a{display:flex;gap:10px;align-items:center;padding:11px 14px;border-radius:12px;cursor:pointer;color:var(--mut);font-weight:600}
-#side a.on{background:#fff;color:var(--pri);box-shadow:0 4px 12px rgba(68,87,232,.12)}
-main{min-width:0;display:grid;gap:16px;align-content:start}
-.top{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;gap:10px;flex-wrap:wrap}
-.card{padding:18px}.card h3{margin:0 0 12px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
-.stat{padding:16px}.stat small{color:var(--mut)}.stat b{display:block;font-size:1.7rem;margin-top:4px}
-.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.bar input{flex:1;min-width:160px}
-.tw{overflow:auto;max-height:55vh;border-radius:12px}
-table{width:100%;border-collapse:collapse;font-size:.92rem}
-th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #e3e8f8;white-space:nowrap}
-th{position:sticky;top:0;background:#eef1fc;color:var(--mut)}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.form{display:grid;gap:10px}
-.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{padding:8px 14px;border-radius:99px;border:1px solid #cfd6f0;background:#fff;cursor:pointer;font-weight:600}.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
-.prev{width:100%;max-height:220px;object-fit:cover;border-radius:14px;background:#e3e8f8}
-.bubble{background:#dcf8c6;padding:12px 14px;border-radius:14px 14px 4px 14px;white-space:pre-wrap;word-break:break-word}
-#modal,#rm{position:fixed;inset:0;background:rgba(20,24,60,.4);display:grid;place-items:center;padding:16px;z-index:9}
-#modal .glass,#rm .glass{background:#fff;width:100%;max-width:440px;padding:18px;display:grid;gap:10px}
-#mlist{max-height:50vh;overflow:auto;display:grid;gap:6px}
-#mlist div{padding:10px 12px;border-radius:10px;cursor:pointer;background:#f3f5ff}#mlist div:hover{background:#e0e6ff}
-#toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;z-index:99}
-@media(max-width:820px){
- #app{grid-template-columns:1fr;padding:10px 10px 80px}
- #side{position:fixed;top:auto;bottom:8px;left:8px;right:8px;height:auto;flex-direction:row;overflow:auto;padding:8px;z-index:5;gap:2px}
- #side .logo{display:none}#side a{flex-direction:column;gap:2px;font-size:.7rem;padding:8px 10px}
- .grid2{grid-template-columns:1fr}}
-</style></head><body>
-<section id="login"><form class="glass" id="lf">
- <div class="logo">JOGJA-FREEDOM</div><small style="color:var(--mut)">Masuk untuk melanjutkan</small>
- <input id="lu" placeholder="Username" autocomplete="username" required>
- <input id="lp" type="password" placeholder="Password" autocomplete="current-password" required>
- <button class="btn">Masuk</button><small id="le" style="color:var(--bad)"></small>
-</form></section>
-<div id="app" class="hide">
- <nav id="side" class="glass"></nav>
- <main><header class="top glass"><div><small style="color:var(--mut)">Selamat datang,</small><div><b id="who"></b> <small id="exp" style="color:var(--mut)"></small></div></div><button class="btn s sm" onclick="logout()">Keluar</button></header>
- <div id="view"></div></main>
-</div>
-<div id="modal" class="hide"><div class="glass"><b>Pilih Nomor Tujuan</b><input id="ms" placeholder="Cari nama / nomor"><div id="mlist"></div><button class="btn s" onclick="$('#modal').classList.add('hide')">Tutup</button></div></div>
-<div id="rm" class="hide"><div class="glass" id="rb"></div></div>
+:root{color-scheme:light;--canvas:radial-gradient(at 10% 10%,#eff6ff,transparent 48%),radial-gradient(at 88% 12%,#ddd6fe,transparent 48%),linear-gradient(135deg,#e7eefb,#dbe7f6 55%,#d9d5f3);--shell:linear-gradient(135deg,#f5f8ffb8,#e2e9f9a8 55%,#e4ddf7b0);--surface:#ffffffb8;--solid:#fff;--soft:#f0f4fcbd;--text:#16233e;--secondary:#344465;--muted:#536583;--border:#8093b52b;--primary:#2b62da;--primary-soft:#2b62da14;--success:#087c55;--success-soft:#0c9c6e14;--danger:#b72f55;--danger-soft:#e6498014;--warning:#985600;--warning-soft:#d7891017;--shadow:0 10px 35px #22346e0b;--sidebar-text:#2f4164;--sidebar-muted:#52627f;--active:#ffffff80;--rim:#ffffffa6}
+[data-theme=dark]{color-scheme:dark;--canvas:radial-gradient(at 15% 10%,#152a46,transparent 48%),radial-gradient(at 90% 15%,#30214b,transparent 48%),linear-gradient(135deg,#0a1121,#121b33 55%,#201832);--shell:linear-gradient(135deg,#162139b8,#171d36c4 55%,#231e3bb8);--surface:#202c48b0;--solid:#18233c;--soft:#28365285;--text:#f1f5ff;--secondary:#d0dcf4;--muted:#aabbd9;--border:#9bb3e62b;--primary:#91b9ff;--primary-soft:#7ba9ff1c;--success:#74e5bc;--success-soft:#34d3991a;--danger:#ffa6bb;--danger-soft:#fb71851a;--warning:#ffcf7a;--warning-soft:#fbbf241a;--shadow:0 10px 35px #0002;--sidebar-text:#dde7fb;--sidebar-muted:#b6c6e2;--active:#99baff15;--rim:#99b3ed30}
+*{box-sizing:border-box}body{margin:0;padding:20px;background:var(--canvas);background-attachment:fixed;color:var(--text);font:14px/1.5 "Segoe UI",system-ui,sans-serif}button,input,select,textarea{font:inherit}button,a,input,select{-webkit-tap-highlight-color:transparent}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}a{color:inherit;text-decoration:none}h1,h2,h3,p{margin:0}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--primary);outline-offset:3px}.app-frame{display:flex;max-width:1580px;margin:auto;min-height:calc(100vh - 40px);border:1px solid var(--rim);border-radius:26px;background:var(--shell);box-shadow:0 24px 80px #17245221;overflow:clip}
+.sidebar{width:238px;flex:0 0 auto;align-self:stretch;min-width:0;background:transparent;color:var(--sidebar-text);border-right:1px solid var(--border)}.sidebar-panel{position:sticky;top:20px;display:flex;flex-direction:column;height:calc(100vh - 40px);height:calc(100dvh - 40px);min-height:0;overflow:hidden}.sidebar .brand,.sidebar-footer{flex-shrink:0}.brand{display:flex;gap:10px;align-items:center;padding:25px 23px 21px}.brand-mark{font-size:37px;font-weight:900;line-height:1;background:linear-gradient(150deg,#22b8ed,#3568ef,#8f46de);background-clip:text;-webkit-background-clip:text;color:transparent}.brand-name{font-size:18px;letter-spacing:.1em;font-weight:800;color:var(--text)}.brand-subtitle{color:var(--sidebar-muted);font-size:9px;letter-spacing:.15em;text-transform:uppercase}.nav-scroll{padding:4px 13px 18px;flex:1 1 0;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--border) transparent;-webkit-overflow-scrolling:touch}.nav-label{padding:19px 13px 7px;color:var(--sidebar-muted);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}.nav-item{position:relative;display:flex;align-items:center;gap:11px;width:100%;min-height:41px;margin:3px 0;padding:9px 12px;border:1px solid transparent;border-radius:11px;background:transparent;color:var(--sidebar-text);font-size:12px;font-weight:550;text-align:left;transition:.18s}.nav-item:hover{background:var(--primary-soft);color:var(--text)}.nav-item.active{background:var(--active);color:var(--text);border-color:var(--rim);font-weight:700;box-shadow:0 4px 14px #243f7a08}.nav-item>span:not(.nav-badge){white-space:nowrap}.nav-item.active:before{content:"";position:absolute;left:-1px;top:12px;bottom:12px;width:3px;background:var(--primary);border-radius:4px}.nav-item .ico{color:inherit}.nav-item.active .ico{color:var(--primary)}.nav-badge{margin-left:auto;background:var(--primary-soft);color:var(--primary);padding:2px 6px;border-radius:6px;font-size:9px}.new{font-size:8px;letter-spacing:.03em}.sidebar-footer{padding:16px;border-top:1px solid var(--border)}.property{display:flex;gap:10px;align-items:center;font-size:11px;color:var(--text)}.property small{display:block;color:var(--muted);font-size:10px}.property-symbol{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--primary-soft);color:var(--primary)}.main-shell{flex:1;min-width:0}.topbar{display:flex;align-items:center;gap:12px;min-height:84px;padding:16px 28px;border-bottom:1px solid var(--border)}.avatar{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#cddcff;color:#234180;font-weight:750;flex-shrink:0}.avatar.small{width:32px;height:32px;font-size:10px}.welcome{font-size:11px;color:var(--muted)}.welcome strong{display:block;color:var(--text);font-size:17px}.topbar-actions{display:flex;align-items:center;gap:8px;margin-left:auto}.local-label{font-size:10px;color:var(--success);display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface)}.dot{width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block}.icon-btn{display:grid;place-items:center;width:37px;height:37px;border:1px solid var(--border);border-radius:11px;background:var(--surface);color:var(--secondary)}.ico{display:inline-block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;flex-shrink:0}.content{padding:25px 28px 32px}.eyebrow{font-size:9px;text-transform:uppercase;letter-spacing:.13em;font-weight:750;color:var(--primary);margin-bottom:7px}.page-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:22px}h1{font-size:27px;line-height:1.25;letter-spacing:-.04em}h2{font-size:14px;letter-spacing:-.02em}h3{font-size:12px}.subtitle{color:var(--muted);font-size:11px;margin-top:6px}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:37px;border:1px solid var(--border);border-radius:10px;padding:8px 13px;background:var(--surface);color:var(--secondary);font-size:11px;font-weight:650}.btn:hover{filter:brightness(.98);border-color:var(--primary)}.btn.primary{background:linear-gradient(135deg,#2b6ef2,#5952df);color:white;border-color:transparent;box-shadow:0 6px 16px #2b6ef224}.btn.danger{color:var(--danger);background:var(--danger-soft)}.btn.sm{min-height:29px;font-size:10px;padding:5px 9px;border-radius:8px}.btn .ico{width:15px;height:15px}.card{background:var(--surface);border:1px solid var(--rim);border-radius:17px;box-shadow:var(--shadow);min-width:0}.card-head{display:flex;justify-content:space-between;gap:15px;align-items:center;padding:19px 20px 15px}.card-head p{font-size:10px;color:var(--muted);margin-top:4px}.card-body{padding:0 20px 20px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:19px}.stat{padding:17px 19px;position:relative}.stat-label{font-size:11px;color:var(--secondary);font-weight:600;display:flex;justify-content:space-between;align-items:center}.stat-label .ico{width:16px;height:16px;color:var(--primary)}.stat-value{font-size:26px;letter-spacing:-.045em;font-weight:750;margin-top:10px;line-height:1.15}.stat-note{font-size:9px;color:var(--muted);margin-top:8px}.positive{color:var(--success)}.negative{color:var(--danger)}.split{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,1fr);gap:17px;margin-bottom:18px}.banner{display:flex;align-items:flex-start;gap:10px;font-size:11px;padding:12px 15px;background:var(--primary-soft);color:var(--secondary);border:1px solid var(--border);border-radius:12px;margin-bottom:17px}.banner .ico{color:var(--primary);margin-top:1px}.demo-note{margin:0 0 20px;color:var(--muted);font-size:10px;display:flex;gap:6px;align-items:center}.filters{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 16px;margin-bottom:18px}.filters label{font-size:10px;font-weight:600;color:var(--muted);display:flex;gap:8px;align-items:center}.input,select,textarea{background:var(--solid);color:var(--text);border:1px solid var(--border);border-radius:9px;min-height:36px;padding:8px 10px;font-size:11px;max-width:100%}.input::placeholder,textarea::placeholder{color:var(--muted)}.search{margin-left:auto;width:220px}.table-scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left}th{padding:11px 16px;background:var(--soft);color:var(--muted);border-top:1px solid var(--border);border-bottom:1px solid var(--border);font-size:9px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}td{padding:13px 16px;border-bottom:1px solid var(--border);font-size:11px;color:var(--secondary);white-space:nowrap}tr:last-child td{border-bottom:0}tbody tr:hover{background:var(--soft)}.employee-cell{display:flex;align-items:center;gap:9px}.cell-title{color:var(--text);font-weight:650;font-size:11px}.cell-sub{color:var(--muted);font-size:9px;margin-top:2px;max-width:230px;overflow:hidden;text-overflow:ellipsis}.amount{font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}.badge{display:inline-flex;align-items:center;gap:5px;line-height:1.5;padding:4px 8px;font-size:9px;font-weight:650;border-radius:7px;color:var(--muted);background:var(--soft)}.badge.success{background:var(--success-soft);color:var(--success)}.badge.info{background:var(--primary-soft);color:var(--primary)}.badge.warning{background:var(--warning-soft);color:var(--warning)}.badge.danger{background:var(--danger-soft);color:var(--danger)}.table-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;border-top:1px solid var(--border);font-size:10px;color:var(--muted)}.empty{padding:35px 20px;text-align:center;color:var(--muted);font-size:11px}.list-item{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid var(--border)}.list-item:last-child{border:0}.list-item .meta{flex:1;min-width:0}.list-item strong{font-size:11px;display:block}.list-item small{color:var(--muted);font-size:10px}.progress{height:5px;background:var(--border);border-radius:20px;overflow:hidden}.progress span{height:100%;display:block;background:linear-gradient(90deg,#22b8cf,#396ce8,#8e57e2);border-radius:20px}.small-note{font-size:10px;color:var(--muted)}.room-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.room{padding:15px;border:1px solid var(--border);border-radius:12px;background:var(--soft);text-align:left;color:var(--text)}.room strong{font-size:20px}.room p{font-size:10px;color:var(--muted);margin:6px 0 12px}.promos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.promo{padding:22px}.promo-code{font-family:monospace;letter-spacing:.1em;color:var(--primary);border:1px dashed var(--border);border-radius:6px;padding:4px 8px;display:inline-block;margin:15px 0}.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.board-column{padding:14px;border:1px solid var(--border);border-radius:16px;background:var(--soft)}.task{padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--solid);margin-top:12px}.task p{font-size:11px;margin:10px 0}.task small{color:var(--muted);font-size:10px}.chart{padding:5px 12px 14px}.chart svg{width:100%;height:215px;display:block}.chart text{fill:var(--muted);font-size:10px}.legend{font-size:10px;color:var(--muted);display:flex;gap:14px}.legend i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px}.modal-overlay{position:fixed;inset:0;z-index:100;background:#0c122a80;backdrop-filter:blur(8px);display:grid;place-items:center;padding:20px}.modal{width:min(620px,100%);background:var(--solid);border:1px solid var(--rim);border-radius:20px;box-shadow:0 25px 80px #0004;max-height:92vh;overflow:auto}.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:21px 23px;border-bottom:1px solid var(--border)}.modal-head h2{font-size:18px}.modal-head p{color:var(--muted);font-size:10px;margin-top:4px}.modal-body{padding:22px 23px}.modal-foot{display:flex;justify-content:flex-end;gap:8px;padding:15px 23px;background:var(--soft);border-top:1px solid var(--border)}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.field{display:flex;flex-direction:column;gap:6px;min-width:0}.field label{color:var(--secondary);font-size:11px;font-weight:650}.field .input,.field select{width:100%}.full{grid-column:1/-1}.field-hint{font-size:10px;color:var(--muted)}.estimate{padding:15px;background:var(--primary-soft);border-radius:12px;font-size:11px;color:var(--secondary)}.estimate strong{display:block;font-size:23px;color:var(--primary);margin-top:4px}.detail-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:11px}.detail-row strong{text-align:right}.total-row{font-size:15px;font-weight:700}.toast-container{position:fixed;bottom:22px;right:22px;z-index:200;display:grid;gap:8px}.toast{max-width:360px;padding:14px 18px;border:1px solid var(--border);border-radius:12px;background:var(--solid);box-shadow:0 12px 35px #0002;color:var(--text);font-size:11px;display:flex;gap:10px}.toast .ico{color:var(--success)}.toast.error .ico{color:var(--danger)}.mobile-menu{display:none}.sidebar-backdrop{display:none}.hidden{display:none!important}.payroll-footnote{font-size:10px;color:var(--muted);margin-top:14px}.section-gap{margin-top:18px}.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs a,.tabs button{padding:6px 11px;border-radius:8px;color:var(--muted);font-size:10px;font-weight:600;border:0;background:transparent;cursor:pointer}.tabs a.active,.tabs button.active{color:var(--primary);background:var(--primary-soft)}.export-note{font-size:9px;color:var(--muted);margin-top:8px}
+@media(max-width:1250px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:1fr}.sidebar{width:214px}.content,.topbar{padding-left:21px;padding-right:21px}.page-heading{align-items:flex-start}.promos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){body{padding:0}.app-frame{min-height:100vh;border:0;border-radius:0;overflow:visible}.sidebar{position:fixed;inset:0 auto auto 0;z-index:60;width:min(280px,calc(100vw - 40px));height:100vh;height:100dvh;transform:translateX(-105%);transition:transform .2s;overflow:hidden;background:var(--shell);backdrop-filter:blur(32px);-webkit-backdrop-filter:blur(32px);box-shadow:12px 0 40px #10172f26}.sidebar-panel{position:relative;top:auto;height:100%;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}.sidebar.open{transform:translateX(0)}html.sidebar-is-open,html.sidebar-is-open body{overflow:hidden}.sidebar-backdrop.visible{display:block;position:fixed;inset:0;z-index:55;background:#10172f88;backdrop-filter:blur(10px)}.mobile-menu{display:grid}.topbar{min-height:70px;padding:13px 16px}.welcome strong{font-size:15px}.content{padding:20px 16px}.local-label{display:none}.page-heading{flex-direction:column;gap:13px}h1{font-size:25px}.board{grid-template-columns:1fr}.room-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.topbar .booking-top{display:none}.sidebar-footer{margin-top:0}}
+@media(max-width:520px){.stats{gap:10px}.stat{padding:15px 13px}.stat-value{font-size:22px}.stat-label{font-size:10px}.stat-note{font-size:9px}.stat-label .ico{display:none}.room-grid,.promos{grid-template-columns:repeat(2,minmax(0,1fr))}.form-grid{grid-template-columns:1fr}.filters{gap:9px}.search{width:100%;margin-left:0}.filters label{flex:1}.filters .input,.filters select{min-width:0}.table-foot{flex-wrap:wrap}.full{grid-column:1}.modal-overlay{padding:10px}.modal-body,.modal-head,.modal-foot{padding:17px}.toast-container{left:12px;right:12px;bottom:12px}.toast{max-width:none}.promos{grid-template-columns:1fr}.card-head{flex-wrap:wrap}.demo-note{align-items:flex-start}}
+@media print{body{background:white;padding:0;color:#16233e}.app-frame,.toast-container{display:none}.modal-overlay{position:static;background:none;display:block;padding:0}.modal{border:0;box-shadow:none;width:100%;max-height:none;background:white}.modal-head .icon-btn,.modal-foot{display:none}.modal *{color:#16233e!important}.modal-head{padding-top:0}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+html.cloud-locked .app-frame{display:none}#cloudGate[hidden],#cloudBusy[hidden]{display:none!important}
+#cloudGate{min-height:calc(100dvh - 40px);display:grid;place-items:center;padding:22px 0}.cloud-card{width:min(480px,100%);border:1px solid var(--rim);border-radius:23px;background:var(--surface);box-shadow:var(--shadow);padding:30px}.cloud-brand{display:flex;gap:12px;align-items:center;margin-bottom:28px}.cloud-card h1{font-size:24px}.cloud-card form{display:grid;gap:17px;margin-top:23px}.cloud-card form .btn{width:100%;min-height:43px}.cloud-message{white-space:pre-line;padding:13px 15px;background:var(--warning-soft);border:1px solid var(--border);color:var(--text);font-size:12px;border-radius:11px;margin-top:20px}.cloud-foot{font-size:10px;color:var(--muted);margin-top:24px}#cloudBusy{position:fixed;inset:0;z-index:300;display:grid;align-items:end;justify-content:center;padding:24px;background:#17245212;cursor:wait}#cloudBusy span{background:var(--solid);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:13px 20px;font-size:12px;box-shadow:var(--shadow)}
+@media(max-width:800px){#cloudGate{min-height:100dvh;padding:16px}.cloud-card{padding:24px 20px}}
+@media print{#cloudGate,#cloudBusy{display:none!important}}
+</style>
+</head>
+<body>
+<div class="app-frame">
+<aside class="sidebar" id="sidebar" aria-label="Menu utama"><div class="sidebar-panel"><div class="brand"><div class="brand-mark" aria-hidden="true">Λ</div><div><div class="brand-name">ARUNIKA</div><div class="brand-subtitle">Hotel Enterprise</div></div></div><nav class="nav-scroll" id="nav"></nav><div class="sidebar-footer"><div class="property"><div class="property-symbol" id="propertyIcon"></div><div><strong>Arunika Resort & Villas</strong><small>Uluwatu, Bali · Cloud</small></div></div></div></div></aside>
+<div class="sidebar-backdrop" id="sidebarBackdrop" data-action="close-sidebar"></div>
+<div class="main-shell"><header class="topbar"><button class="icon-btn mobile-menu" data-action="open-sidebar" aria-label="Buka menu" aria-expanded="false" aria-controls="sidebar" id="menuButton"></button><div class="avatar">RK</div><div class="welcome"><span id="breadcrumb">Selamat datang,</span><strong id="currentTitle">Rani Kusuma</strong></div><div class="topbar-actions"><span class="local-label" id="storageLabel"><span class="dot"></span>Belum login</span><button class="icon-btn" data-action="theme" aria-label="Ganti tema" id="themeButton"></button><button class="btn sm" data-cloud-action="logout">Keluar</button><button class="btn primary booking-top" data-action="new-booking" id="topBooking"></button></div></header>
+<main class="content" id="content"></main></div></div>
+<div id="cloudGate"></div><div id="cloudBusy" hidden><span>Menghubungi server… Jangan tutup halaman.</span></div><div id="modalRoot"></div><div class="toast-container" id="toasts" role="status" aria-live="polite"></div>
+
+<!-- Supabase JS (UMD) -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.js"></script>
 <script>
-// === GANTI dengan URL Web App Apps Script Anda ===
-const API='https://script.google.com/macros/s/AKfycbyaqgZxecSUf43rjH80Z4YFXNMShN6FhHkATaj7gW1v0ct2Z74SksVLrgbUOxy0I6prfw/exec';
-const $=s=>document.querySelector(s);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let ST={info_enabled:false},pickCb=null,S=JSON.parse(localStorage.jf||'null'),R=[],A=[],target=null,curApp=null,cur='home';
-const NAV=[['home','🏠','Dashboard'],['send','💬','Kirim'],['data','🗂️','Data'],['apps','📱','Apps',1],['users','👥','User',1],['log','🧾','Log',1],['set','⚙️','Pengaturan',1],['backup','💾','Backup',1]];
-function toast(m){const t=document.createElement('div');t.id='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2500)}
-async function api(a,d={}){if(API.indexOf('PASTE_')===0)throw new Error('API belum diisi: ganti konstanta API di index.html dengan URL Web App Apps Script');const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:a,token:S&&S.token,...d})});const j=await r.json();if(j.auth===false)logout();if(!j.ok)throw new Error(j.error||'Gagal');return j}
-$('#lf').onsubmit=async e=>{e.preventDefault();$('#le').textContent='';try{S=await api('login',{u:$('#lu').value,p:$('#lp').value});localStorage.jf=JSON.stringify(S);boot()}catch(x){$('#le').textContent=x.message}};
-function logout(){S=null;localStorage.removeItem('jf');$('#app').classList.add('hide');$('#login').classList.remove('hide')}
-function boot(){if(!S)return;$('#login').classList.add('hide');$('#app').classList.remove('hide');$('#who').textContent=S.user+(S.role==='admin'?' (admin)':'');$('#exp').textContent=S.exp?'· akses s/d '+S.exp:'';
- $('#side').innerHTML='<div class="logo" style="padding:6px 14px 14px">JOGJA-FREEDOM</div>'+NAV.filter(n=>!n[3]||S.role==='admin').map(n=>`<a data-v="${n[0]}"><span>${n[1]}</span>${n[2]}</a>`).join('');
- document.querySelectorAll('#side a').forEach(a=>a.onclick=()=>go(a.dataset.v));go('home')}
-async function go(v){cur=v;document.querySelectorAll('#side a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));$('#view').innerHTML='<div class="glass card">Memuat…</div>';try{await V[v]()}catch(e){$('#view').innerHTML=`<div class="glass card" style="color:var(--bad)">${esc(e.message)}</div>`}}
-const table=(h,r)=>`<div class="tw"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${r}</tbody></table></div>`;
-const V={
-async home(){R=(await api('results')).rows;
- $('#view').innerHTML=`<div class="stats"><div class="glass stat"><small>Kontak WhatsApp valid</small><b>${R.length}</b></div><div class="glass stat"><small>Peran</small><b style="font-size:1.3rem">${S.role}</b></div><div class="glass stat"><small>Tujuan aktif</small><b style="font-size:1.1rem" id="tg">${target?esc(target.name):'-'}</b></div></div>
- <div class="glass card"><h3>Hasil Pencarian</h3><div class="bar"><input id="q" placeholder="Cari…"><button class="btn s sm" onclick="dl('xlsx')">Excel</button><button class="btn s sm" onclick="dl('csv')">CSV</button><button class="btn s sm" onclick="dl('pdf')">PDF</button><button class="btn s sm" onclick="dl('gcsv')">CSV Google Kontak</button>${S.role==='admin'?'<button class="btn s sm" id="gc">Upload ke Google Kontak</button>':''}<button class="btn g sm" onclick="report()">Kirim Laporan WA</button></div><div id="tb" style="margin-top:12px"></div></div>`;
- if($('#gc'))$('#gc').onclick=async()=>{if(!confirm(`Upload ${R.length} kontak ke Google Kontak?`))return;toast('Mengunggah kontak… mohon tunggu');try{const j=(await api('contacts_upload')).res;alert(`Selesai.\nBaru ditambahkan: ${j.added}\nSudah ada (dilewati): ${j.skipped}\nTotal: ${j.total}`)}catch(e){alert(e.message)}};
- const draw=()=>{const q=$('#q').value.toLowerCase();$('#tb').innerHTML=table(['Name','Phone_Number',''],R.filter(r=>(r.name+r.phone).toLowerCase().includes(q)).map((r,i)=>`<tr><td>${esc(r.name)}</td><td>${r.phone}</td><td><button class="btn g sm" data-p="${r.phone}">WA</button></td></tr>`).join(''));
-  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{target=R.find(r=>r.phone===b.dataset.p);go('send')})};$('#q').oninput=draw;draw()},
-async send(){if(!R.length)R=(await api('results')).rows;A=(await api('apps')).rows;ST=(await api('settings')).s;if(!target)target=R[0]||null;if(curApp&&!A.find(a=>a.name===curApp.name))curApp=null;
- $('#view').innerHTML=`<div class="grid2"><div class="glass card form"><h3>Kirim Pesan WhatsApp</h3>
- <div class="bar"><div style="flex:1"><small style="color:var(--mut)">Tujuan</small><div><b id="tn"></b></div></div><button class="btn s sm" onclick="pick()">Ganti Nomor</button></div>
- <small style="color:var(--mut)">Pilih Apps</small><div class="chips" id="ch">${A.map((a,i)=>`<span class="chip" data-i="${i}">${esc(a.name)}</span>`).join('')||'<small>Belum ada Apps</small>'}</div>
- <img id="pi" class="prev hide"><div id="pl"></div>
- <textarea id="msg" rows="5" placeholder="Tulis isi pesan…"></textarea><button class="btn g" onclick="sendWA()">Kirim ke WhatsApp</button></div>
- <div class="glass card"><h3>Pratinjau Pesan</h3><div class="bubble" id="bb"></div></div></div>`;
- const upd=()=>{$('#tn').textContent=target?`${target.name} (+${target.phone})`:'Belum dipilih';$('#bb').textContent=compose();
-  if(curApp){if(curApp.img)$('#pi').src=curApp.img;else $('#pi').removeAttribute('src');$('#pi').classList.toggle('hide',!curApp.img);$('#pl').innerHTML=curApp.link?`<a href="${esc(curApp.link)}" target="_blank" rel="noopener">🔗 Link demo</a>`:''}else{$('#pi').classList.add('hide');$('#pl').innerHTML=''}
-  document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',curApp&&A[c.dataset.i].name===curApp.name))};
- window.upd=upd;$('#msg').oninput=upd;document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{curApp=A[c.dataset.i];upd()});upd()},
-async data(){const v=(await api('data')).value;
- $('#view').innerHTML=`<div class="glass card form" style="max-width:560px"><h3>CariMarket</h3><small style="color:var(--mut)">Masukan link Google Maps setelah pencarian target...!</small><textarea id="dv" rows="4"></textarea><button class="btn" id="ds">Cari Data Sekarang</button></div>`;
- $('#dv').value=v;$('#ds').onclick=async()=>{try{await api('data_save',{value:$('#dv').value});toast('CariMarket tersimpan')}catch(e){toast(e.message)}}},
-async apps(){const r=(await api('apps')).rows;
- $('#view').innerHTML=`<div class="grid2"><div class="glass card form"><h3>Apps (B2, C2 … berdasarkan NamaApps)</h3><input id="an" placeholder="NamaApps"><input id="ai" placeholder="URL gambar pratinjau (kolom B)"><div class="bar"><label class="btn s sm">📁 Pilih dari Perangkat<input type="file" id="fg" accept="image/*" hidden></label><label class="btn s sm">📷 Ambil dari Kamera<input type="file" id="fc" accept="image/*" capture="environment" hidden></label></div><img id="ap" class="prev hide" alt=""><input id="al" placeholder="Link demo (kolom C)"><div class="bar"><button class="btn" id="as">Simpan</button><button class="btn s" onclick="go('apps')">Baru</button></div></div>
- <div class="glass card">${table(['NamaApps','Gambar','Link',''],r.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.img)}</td><td>${esc(x.link)}</td><td><button class="btn s sm" data-e='${esc(JSON.stringify(x))}'>Edit</button> <button class="btn d sm" data-x="${esc(x.name)}">Hapus</button></td></tr>`).join(''))}</div></div>`;
- crud('apps',{name:'#an',img:'#ai',link:'#al'},'as','apps_save','apps_delete',x=>({name:x}));
- const sp=()=>{const u=$('#ai').value.trim();if(u)$('#ap').src=u;else $('#ap').removeAttribute('src');$('#ap').classList.toggle('hide',!u)};
- $('#ai').oninput=sp;document.querySelectorAll('[data-e]').forEach(b=>b.addEventListener('click',sp));
- ['fg','fc'].forEach(id=>$('#'+id).onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;toast('Mengunggah gambar…');try{const j=await api('upload',{data:await shrink(f)});$('#ai').value=j.url;sp();toast('Gambar terunggah, klik Simpan')}catch(x){toast(x.message)}})},
-async users(){const r=(await api('users')).rows;
- $('#view').innerHTML=`<div class="grid2"><div class="glass card form"><h3>User Akses</h3><input id="uu" placeholder="Username"><input id="up" placeholder="Password (kosongkan jika tidak diubah)"><div class="bar"><input id="ua" type="number" min="1" placeholder="Durasi" style="flex:1"><select id="ut" style="flex:1"><option value="hari">Hari</option><option value="bulan">Bulan</option><option value="tahun">Tahun</option></select></div><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="uc" checked style="width:auto"> Akun aktif</label><input id="ap" placeholder="Apps diizinkan (pisah koma, kosong = semua)"><div class="bar"><button class="btn" id="us">Simpan</button><button class="btn s" onclick="go('users')">Baru</button></div></div>
- <div class="glass card">${table(['User','Expire','Apps',''],r.map(x=>`<tr><td>${esc(x.u)}</td><td>${x.exp}</td><td>${esc(x.apps||'semua')}</td><td><button class="btn s sm" data-e='${esc(JSON.stringify(x))}'>Edit</button> <button class="btn d sm" data-x="${esc(x.u)}">Hapus</button></td></tr>`).join(''))}</div></div>`;
- $('#us').onclick=async()=>{try{await api('users_save',{u:$('#uu').value.trim(),pass:$('#up').value,amount:$('#ua').value,unit:$('#ut').value,apps:$('#ap').value,active:$('#uc').checked});toast('Tersimpan');go('users')}catch(e){toast(e.message)}};
- document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const x=JSON.parse(b.dataset.e);$('#uu').value=x.u;$('#ap').value=x.apps||'';$('#uc').checked=x.active!==false;scrollTo(0,0)});
- document.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{if(confirm('Hapus user?')){await api('users_delete',{u:b.dataset.x});go('users')}})},
-async set(){ST=(await api('settings')).s;
- $('#view').innerHTML=`<div class="glass card form" style="max-width:560px"><h3>Tombol "Info lebih lanjut" di Pesan WhatsApp</h3><small style="color:var(--mut)">Saat aktif, pesan berisi tautan yang membuka chat WhatsApp ke nomor di bawah ini.</small>
- <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="se" style="width:auto"> Aktifkan tombol info</label>
- <input id="sp" placeholder="Nomor WhatsApp penerima respon (08xx / 628xx)"><input id="sl" placeholder="Teks tombol, mis. Info lebih lanjut"><textarea id="st" rows="3" placeholder="Pesan otomatis saat tombol diklik"></textarea><button class="btn" id="ss">Simpan Pengaturan</button></div>`;
- $('#se').checked=ST.info_enabled;$('#sp').value=ST.info_phone;$('#sl').value=ST.info_label;$('#st').value=ST.info_text;
- $('#ss').onclick=async()=>{try{await api('settings_save',{info_enabled:$('#se').checked,info_phone:$('#sp').value.trim(),info_label:$('#sl').value.trim(),info_text:$('#st').value.trim()});toast('Pengaturan tersimpan');go('set')}catch(e){toast(e.message)}}},
-async log(){const r=(await api('log_list')).rows;$('#view').innerHTML=`<div class="glass card"><h3>Log Login & Aktivitas</h3>${table(['Waktu','User','Event'],r.map(x=>`<tr>${x.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join(''))}</div>`},
-async backup(){$('#view').innerHTML=`<div class="grid2"><div class="glass card form"><h3>Backup</h3><small>Data, Apps, Users & Log → file JSON</small><button class="btn" id="bk">Unduh Backup</button></div><div class="glass card form"><h3>Restore</h3><small>Menimpa seluruh data dengan isi file backup.</small><input type="file" id="rf" accept=".json"><button class="btn d" id="rs">Restore</button></div></div>`;
- $('#bk').onclick=async()=>{const j=await api('backup');save(new Blob([JSON.stringify(j.backup)],{type:'application/json'}),`jogja-freedom-backup-${new Date().toISOString().slice(0,10)}.json`)};
- $('#rs').onclick=async()=>{const f=$('#rf').files[0];if(!f)return toast('Pilih file');if(!confirm('Timpa semua data?'))return;try{await api('restore',{backup:JSON.parse(await f.text())});toast('Restore berhasil')}catch(e){toast(e.message)}}}};
-function crud(v,f,sb,sa,da,dk){const g=()=>Object.fromEntries(Object.entries(f).map(([k,s])=>[k,$(s).value.trim()]));
- $('#'+sb).onclick=async()=>{try{await api(sa,g());toast('Tersimpan');go(v)}catch(e){toast(e.message)}};
- document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const x=JSON.parse(b.dataset.e);Object.entries(f).forEach(([k,s])=>$(s).value=x[k]??'');scrollTo(0,0)});
- document.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{if(confirm('Hapus?')){await api(da,dk(b.dataset.x));go(v)}})}
-function pick(cb){pickCb=cb||null;$('#modal').classList.remove('hide');const d=()=>{const q=$('#ms').value.toLowerCase();$('#mlist').innerHTML=R.filter(r=>(r.name+r.phone).toLowerCase().includes(q)).map(r=>`<div data-p="${r.phone}"><b>${esc(r.name)}</b><br><small>+${r.phone}</small></div>`).join('');document.querySelectorAll('#mlist div').forEach(x=>x.onclick=()=>{target=R.find(r=>r.phone===x.dataset.p);$('#modal').classList.add('hide');(pickCb||window.upd)()})};$('#ms').oninput=d;d()}
-const compose=()=>{const m=($('#msg')?.value||'').trim();const a=curApp?`\n\n📱 ${curApp.name}${curApp.link?'\nDemo: '+curApp.link:''}${curApp.img?'\nGambar: '+curApp.img:''}`:'';const i=ST.info_enabled&&ST.info_phone?`\n\n👉 ${ST.info_label||'Info lebih lanjut'}:\nhttps://wa.me/${ST.info_phone}?text=${encodeURIComponent((ST.info_text||'Halo, saya ingin info lebih lanjut.')+(curApp?' ('+curApp.name+')':''))}`:'';return `Halo ${target?target.name:'…'},\n\n${m}${a}${i}`};
-function sendWA(){if(!target)return toast('Pilih nomor tujuan');if(!($('#msg').value.trim()||curApp))return toast('Isi pesan dulu');api('log',{event:'kirim WA ke '+target.phone}).catch(()=>{});window.open(`https://wa.me/${target.phone}?text=${encodeURIComponent(compose())}`,'_blank')}
-function reportParts(){const head=`*Laporan JOGJA-FREEDOM*\n${new Date().toLocaleString('id-ID')}\nTotal kontak WhatsApp valid: ${R.length}\n`;const p=[];let c=head;R.forEach((x,i)=>{const l=`\n${i+1}. ${x.name} - ${x.phone}`;if(c.length+l.length>1200){p.push(c);c='*Laporan JOGJA-FREEDOM (lanjutan)*\n'}c+=l});p.push(c);return p.map((t,i)=>t+(p.length>1?`\n\n_Bagian ${i+1}/${p.length}_`:''))}
-function report(){if(!R.length)return toast('Tidak ada data kontak');const p=reportParts(),box=$('#rb');
- box.innerHTML=`<b>Kirim Laporan Seluruh Kontak (${R.length})</b><div>Tujuan: <b>${target?esc(target.name)+' (+'+target.phone+')':'pilih di WhatsApp'}</b> <button class="btn s sm" id="rc">Ganti Nomor</button></div><small style="color:var(--mut)">Laporan dibagi ${p.length} pesan agar muat di WhatsApp. Kirim berurutan.</small><div id="rp" class="chips"></div><button class="btn g" id="rsf">Bagikan File CSV ke WhatsApp</button><button class="btn s" id="rcp">Salin Semua Teks</button><button class="btn s" id="rx">Tutup</button>`;
- $('#rp').innerHTML=p.map((_,i)=>`<button class="btn g sm" data-i="${i}">Kirim bagian ${i+1}/${p.length}</button>`).join('');
- $('#rm').classList.remove('hide');$('#rx').onclick=()=>$('#rm').classList.add('hide');
- $('#rc').onclick=()=>{$('#rm').classList.add('hide');pick(()=>{$('#modal').classList.add('hide');report()})};
- document.querySelectorAll('#rp button').forEach(b=>b.onclick=()=>{api('log',{event:`kirim laporan WA bagian ${+b.dataset.i+1}/${p.length}`}).catch(()=>{});window.open(`https://wa.me/${target?target.phone:''}?text=${encodeURIComponent(p[b.dataset.i])}`,'_blank')});
- $('#rcp').onclick=()=>navigator.clipboard.writeText(p.join('\n\n')).then(()=>toast('Teks tersalin'),()=>toast('Gagal menyalin'));
- $('#rsf').onclick=async()=>{const f=new File([csvText()],'jogja-freedom.csv',{type:'text/csv'});try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'Data Kontak JOGJA-FREEDOM'});else toast('Perangkat belum mendukung; gunakan tombol kirim bagian')}catch(e){}}}
-const csvText=()=>'\ufeffName,Phone_Number\n'+R.map(r=>`"${r.name.replace(/"/g,'""')}","${r.phone}"`).join('\n');
-function save(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),999)}
-function dl(t){const rows=R.map(r=>({Name:r.name,Phone_Number:r.phone}));api('log',{event:'unduh '+t}).catch(()=>{});
- if(t==='csv')return save(new Blob([csvText()],{type:'text/csv'}),'jogja-freedom.csv');
- if(t==='gcsv')return save(new Blob(['\ufeffFirst Name,Mobile Phone\n'+R.map(r=>`"${r.name.replace(/"/g,'""')}","+${r.phone}"`).join('\n')],{type:'text/csv'}),'google-kontak.csv');
- if(t==='xlsx'){const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Hasil');return XLSX.writeFile(wb,'jogja-freedom.xlsx')}
- const d=new jspdf.jsPDF();d.text('JOGJA-FREEDOM - Data Kontak WhatsApp',14,15);d.autoTable({startY:22,head:[['No','Name','Phone_Number']],body:rows.map((r,i)=>[i+1,r.Name,r.Phone_Number]),headStyles:{fillColor:[68,87,232]}});d.save('jogja-freedom.pdf')}
-boot();
-</script></body></html>
+'use strict';
+
+/* ============================================================================
+ * KONFIGURASI — GANTI DUA NILAI DI BAWAH INI
+ * ============================================================================ */
+const SUPABASE_URL = 'https://kahlagwcvwbtdqvodapt.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_Wr-rKz3dLZPxTAS5JRODkw_TVogf8q2';
+
+const supa = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+/* ============================================================================
+ * UTILITAS
+ * ============================================================================ */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const paths = {grid:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4m8-4v4M3 10h18m-13 4h2m4 0h2m-8 4h2"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a17 17 0 010 18 17 17 0 010-18"/>',tag:'<path d="M20 13l-7 7a2 2 0 01-3 0l-7-7V3h10l7 7a2 2 0 010 3Z"/><circle cx="8" cy="8" r="1"/>',bed:'<path d="M3 5v16m18 0V11a3 3 0 00-3-3h-7v9M3 17h18M3 8h5v5H3"/>',users:'<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0114 0v2m1-17a4 4 0 010 7m2 4a5 5 0 013 5v1"/>',user:'<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0116 0v2"/>',sparkles:'<path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/>',wrench:'<path d="M14 6a5 5 0 006 6L9 23l-4-4L16 8a5 5 0 00-2-6l-3 3 3 3 3-3" transform="translate(-1 -1)"/>',wallet:'<path d="M20 7H4a2 2 0 010-4h13v4M3 5v15h18V7m0 5h-6v5h6"/><path d="M17 14.5h1"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',loan:'<path d="M3 15h4l3-3h5a2 2 0 010 4h-3m3 0 5-4a2 2 0 012 3l-7 6H8l-5-2m0-7v9M7 4h10m-3-3 3 3-3 3"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="m10 2-1 3-3 1-3 4v4l3 4 3 1 1 3h4l1-3 3-1 3-4v-4l-3-4-3-1-1-3Z"/>',building:'<path d="M4 21V3h12v18m0-12h5v12M2 21h21M8 7h4m-4 4h4m-4 4h4"/>',plus:'<path d="M12 5v14M5 12h14"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M4 18v3h16v-3"/>',moon:'<path d="M21 13A9 9 0 1111 3a7 7 0 0010 10Z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',x:'<path d="m6 6 12 12M6 18 18 6"/>',check:'<path d="m4 12 5 5L20 6"/>',chart:'<path d="M3 21h19M6 17v-7m6 7V3m6 14v-5"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',shield:'<path d="m12 2 8 3v7c0 5-8 10-8 10S4 17 4 12V5l8-3Z"/><path d="m8 12 3 3 5-6"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 10v6m0-9v.1"/>',coins:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.66 3.58 3 8 3s8-1.34 8-3V6M4 12v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/>',receipt:'<path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2Z"/><path d="M9 7h6M9 11h6M9 15h4"/>'};
+const icon = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${paths[n]||paths.grid}</svg>`;
+const esc = v => String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const escAttr = v => esc(v).replace(/`/g,'&#96;').replace(/\\/g,'&#92;');
+const idr = n => new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n||0);
+const compact = n => Math.abs(n)>=1e6 ? 'Rp '+(n/1e6).toLocaleString('id-ID',{maximumFractionDigits:1})+' jt' : idr(n);
+const iso = (d=new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today = iso(), thisMonth = today.slice(0,7);
+const fmt = d => new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'short',year:'numeric'}).format(new Date(d+'T00:00:00'));
+const plusDays = (s,n) => { const d = new Date(s+'T12:00:00'); d.setDate(d.getDate()+n); return iso(d); };
+const uid = p => p+'-'+(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2,8));
+
+try { document.documentElement.dataset.theme = localStorage.getItem('arunika_theme') || (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'); } catch(_) {}
+
+/* ============================================================================
+ * STATE
+ * ============================================================================ */
+let employees=[], bookings=[], maintenance=[], housekeeping=[], promos=[];
+let hr = { attendance:[], loans:[], payroll:[], adjustments:{} };
+let finance = { expenses:[], incomes:[], vehicles:[], budgets:{} };
+let session = null;
+
+const roomTypes = [['Deluxe Garden',1450000],['Deluxe Ocean',1850000],['Premier Suite',2750000],['Arunika Villa',4500000]];
+const statuses = {confirmed:'Terkonfirmasi','in-house':'Menginap','checked-out':'Check-out',pending:'Menunggu',cancelled:'Dibatalkan'};
+const routes = [
+  ['dashboard','Dashboard','grid'],['bookings','Reservasi','calendar'],['online','Booking Online','globe'],
+  ['promos','Promo Booking','tag'],['rooms','Kamar & Tarif','bed'],['guests','Data Tamu','users'],
+  ['employees','Karyawan','user','hr'],['payroll','Manajemen Gaji','wallet','new'],
+  ['attendance','Absensi Karyawan','clock','new'],['loans','Kasbon Karyawan','loan','new'],
+  ['housekeeping','Housekeeping','sparkles','ops'],['maintenance','Perawatan','wrench'],
+  ['finance','Manajemen Keuangan','coins','fin'],['settings','Pengaturan','settings']
+];
+const state = {
+  route: location.hash.slice(1)||'dashboard', month:thisMonth, date:today, search:'',
+  department:'all', loanStatus:'all', finTab:'summary', finMonth:thisMonth,
+  finSearch:'', finStatus:'all', finSub:'all', finSource:'all'
+};
+
+/* ============================================================================
+ * SUPABASE AUTH + DATA
+ * ============================================================================ */
+function cloudSetStatus(text, cls=''){
+  $('#storageLabel').innerHTML = '<span class="dot"></span>'+esc(text);
+  $('#storageLabel').className = 'local-label '+cls;
+}
+function cloudShowGate(message=''){
+  $('#cloudGate').innerHTML = `<div class="cloud-card">
+    <div class="cloud-brand"><div class="brand-mark">Λ</div><div><div class="brand-name">ARUNIKA</div><div class="brand-subtitle">Hotel Enterprise</div></div></div>
+    <h1>Masuk ke Arunika</h1>
+    <p class="subtitle">Gunakan email dan password akun admin Supabase.</p>
+    ${message?`<div class="cloud-message">${esc(message)}</div>`:''}
+    <form id="cloudLogin">
+      <div class="field"><label for="cu">Email</label><input class="input" id="cu" name="email" type="email" autocomplete="email" required></div>
+      <div class="field"><label for="cp">Password</label><input class="input" id="cp" name="password" type="password" autocomplete="current-password" required minlength="6"></div>
+      <button class="btn primary" type="submit">${icon('shield')}Masuk</button>
+    </form>
+    <p class="cloud-foot">Tidak ada data bisnis yang disimpan di browser. Sesi dikelola Supabase Auth.</p>
+  </div>`;
+  document.documentElement.classList.add('cloud-locked');
+}
+function cloudHideGate(){ document.documentElement.classList.remove('cloud-locked'); $('#cloudGate').innerHTML = ''; }
+function cloudBusy(on, text){ const el = $('#cloudBusy'); el.hidden = !on; if(on && text) el.firstElementChild.textContent = text; }
+
+async function supaInit(){
+  const { data: { session: s } } = await supa.auth.getSession();
+  if(s){ session = s; try { await supaLoadData(); cloudHideGate(); render(); } catch(e){ cloudShowGate('Gagal memuat data: '+e.message); } }
+  else { cloudShowGate(); }
+  supa.auth.onAuthStateChange((_ev, s) => { session = s; });
+}
+
+async function supaLogin(email, password){
+  cloudBusy(true, 'Memeriksa kredensial…');
+  try {
+    const { error } = await supa.auth.signInWithPassword({ email, password });
+    if(error) throw error;
+    await supaLoadData();
+    cloudHideGate(); render();
+    toast('Login berhasil.');
+  } catch(e){
+    cloudShowGate(e.message || 'Login gagal.');
+  } finally { cloudBusy(false); }
+}
+
+async function supaLogout(){
+  await supa.auth.signOut();
+  employees=[]; bookings=[]; maintenance=[]; housekeeping=[]; promos=[];
+  hr = {attendance:[],loans:[],payroll:[],adjustments:{}};
+  finance = {expenses:[],incomes:[],vehicles:[],budgets:{}};
+  cloudShowGate('Anda telah keluar.');
+}
+
+async function supaLoadData(){
+  const results = await Promise.all([
+    supa.from('employees').select('*').order('id'),
+    supa.from('bookings').select('*').order('checkIn'),
+    supa.from('maintenance').select('*').order('id'),
+    supa.from('housekeeping').select('*').order('id'),
+    supa.from('promos').select('*').order('id'),
+    supa.from('attendance').select('*').order('date'),
+    supa.from('loans').select('*').order('date'),
+    supa.from('payroll').select('*').order('paidAt'),
+    supa.from('hr_adjustments').select('*'),
+    supa.from('expenses').select('*').order('date'),
+    supa.from('incomes').select('*').order('date'),
+    supa.from('vehicles').select('*').order('plate'),
+    supa.from('budgets').select('*')
+  ]);
+  const err = results.find(r => r.error);
+  if(err) throw err.error;
+  const [emps, bks, mts, hks, prs, atts, lns, pays, adjs, exps, incs, vhs, bgs] = results.map(r => r.data || []);
+  employees = emps; bookings = bks; maintenance = mts; housekeeping = hks; promos = prs;
+  hr = {
+    attendance: atts,
+    loans: lns.map(l => ({...l, payments: l.payments || []})),
+    payroll: pays,
+    adjustments: {}
+  };
+  adjs.forEach(a => { hr.adjustments[a.employeeId + '|' + a.month] = a; });
+  finance = {
+    expenses: exps,
+    incomes: incs,
+    vehicles: vhs,
+    budgets: {}
+  };
+  bgs.forEach(b => {
+    if(!finance.budgets[b.month]) finance.budgets[b.month] = {};
+    finance.budgets[b.month][b.category] = Number(b.amount);
+  });
+}
+
+/* ---------- DB helpers ---------- */
+async function dbInsert(table, row){
+  const { data, error } = await supa.from(table).insert(row).select().single();
+  if(error) throw error;
+  return data;
+}
+async function dbUpdate(table, id, patch){
+  const { data, error } = await supa.from(table).update(patch).eq('id', id).select().single();
+  if(error) throw error;
+  return data;
+}
+async function dbUpsert(table, row, onConflict){
+  const q = onConflict
+    ? supa.from(table).upsert(row, { onConflict }).select().single()
+    : supa.from(table).insert(row).select().single();
+  const { data, error } = await q;
+  if(error) throw error;
+  return data;
+}
+
+/* ---------- Toast ---------- */
+function toast(text, error=false){
+  const e = document.createElement('div');
+  e.className = 'toast' + (error?' error':'');
+  e.innerHTML = icon(error?'info':'check') + '<span>'+esc(text)+'</span>';
+  $('#toasts').append(e);
+  setTimeout(() => e.remove(), 4500);
+}
+
+/* ============================================================================
+ * HELPER UMUM
+ * ============================================================================ */
+const employee = id => employees.find(e => e.id === id);
+const nameOf = id => employee(id)?.name || 'Karyawan tidak ditemukan';
+const initials = n => String(n).split(' ').slice(0,2).map(s => s[0]||'').join('');
+const employeeCell = e => `<div class="employee-cell"><span class="avatar small">${esc(initials(e.name))}</span><div><div class="cell-title">${esc(e.name)}</div><div class="cell-sub">${esc(e.id)} · ${esc(e.department||'')}</div></div></div>`;
+function badge(text){
+  const type = ['Aktif','Hadir','Disetujui','Lunas','Dibayar','Selesai','Menginap','Paid','Tersedia'].includes(text)?'success'
+    : ['Menunggu','Belum dibayar','Draft','Izin','Cuti','Deposit'].includes(text)?'warning'
+    : ['Ditolak','Alpa','Dibatalkan','Perawatan','Nonaktif','Batal'].includes(text)?'danger':'info';
+  return `<span class="badge ${type}">${esc(text)}</span>`;
+}
+const btn = (text, action, primary=false, extra='') =>
+  `<button class="btn${primary?' primary':''}" data-action="${escAttr(action)}" ${extra}>${icon(action.startsWith('export')?'download':'plus')}${esc(text)}</button>`;
+function heading(title, desc, actions=''){
+  return `<div class="page-heading"><div><div class="eyebrow">Arunika / ${['payroll','attendance','loans','employees'].includes(state.route)?'Human Resource':state.route==='finance'?'Keuangan Hotel':'Hotel Management'}</div><h1>${esc(title)}</h1><p class="subtitle">${esc(desc)}</p></div><div class="actions">${actions}</div></div>`;
+}
+function stats(items){
+  return `<div class="stats">${items.map(([label,value,note,ic='chart'])=>`<article class="card stat"><div class="stat-label">${esc(label)}${icon(ic)}</div><div class="stat-value">${value}</div><div class="stat-note">${esc(note)}</div></article>`).join('')}</div>`;
+}
+function table(title, sub, headers, rows, foot=''){
+  return `<article class="card"><div class="card-head"><div><h2>${esc(title)}</h2><p>${esc(sub)}</p></div></div><div class="table-scroll"><table><thead><tr>${headers.map(h=>`<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join(''):`<tr><td colspan="${headers.length}"><div class="empty">Belum ada data yang sesuai.</div></td></tr>`}</tbody></table></div><div class="table-foot"><span>${rows.length} baris ditampilkan</span><span>${esc(foot||'Arunika Hotel Management')}</span></div></article>`;
+}
+function hrTabs(){
+  return `<div class="tabs">${routes.filter(r=>['employees','payroll','attendance','loans'].includes(r[0])).map(r=>`<a href="#${escAttr(r[0])}" class="${state.route===r[0]?'active':''}">${esc(r[1])}</a>`).join('')}</div>`;
+}
+function hrFilters(dateType='month', extra=''){
+  return `<div class="card filters">${hrTabs()}<div style="flex:1"></div><label>${dateType==='date'?'Tanggal':'Periode'}<input class="input" type="${dateType}" id="periodFilter" value="${escAttr(dateType==='date'?state.date:state.month)}" required></label>${extra}</div>`;
+}
+function visibleEmployees(){
+  return employees.filter(e => (state.department==='all'||e.department===state.department) && (!state.search || [e.name,e.id,e.department,e.role].join(' ').toLowerCase().includes(state.search.toLowerCase())));
+}
+function employeeFilters(){
+  return `<div class="card filters">${hrTabs()}<div style="flex:1"></div><select id="departmentFilter" aria-label="Departemen"><option value="all">Semua departemen</option>${[...new Set(employees.map(e=>e.department))].map(d=>`<option ${state.department===d?'selected':''}>${esc(d)}</option>`).join('')}</select><input class="input search" id="employeeSearch" type="search" placeholder="Cari karyawan…" value="${escAttr(state.search)}"></div>`;
+}
+
+/* ============================================================================
+ * RENDER
+ * ============================================================================ */
+function render(){
+  if(!routes.some(r => r[0] === state.route)) state.route = 'dashboard';
+  $('#nav').innerHTML = routes.map(r =>
+    (r[3]==='hr'?'<div class="nav-label">Karyawan & Keuangan</div>':r[3]==='ops'?'<div class="nav-label">Operasional</div>':r[3]==='fin'?'<div class="nav-label">Keuangan Hotel</div>':'') +
+    `<a class="nav-item ${state.route===r[0]?'active':''}" href="#${escAttr(r[0])}" ${state.route===r[0]?'aria-current="page"':''} title="${escAttr(r[1])}">${icon(r[2])}<span>${esc(r[1])}</span>${r[3]==='new'?'<span class="nav-badge new">HR</span>':''}</a>`
+  ).join('');
+  $('#breadcrumb').textContent = state.route==='dashboard'?'Selamat datang,':'Arunika / '+(['payroll','attendance','loans','employees'].includes(state.route)?'Human Resource':state.route==='finance'?'Keuangan Hotel':'Manajemen');
+  $('#currentTitle').textContent = state.route==='dashboard' ? (session?.user?.email || 'Rani Kusuma') : routes.find(r => r[0]===state.route)[1];
+  $('#themeButton').innerHTML = icon(document.documentElement.dataset.theme==='dark'?'sun':'moon');
+  $('#propertyIcon').innerHTML = icon('building');
+  document.title = $('#currentTitle').textContent + ' — Arunika';
+  const views = {finance:financeView,dashboard:dashboardView,employees:employeesView,attendance:attendanceView,payroll:payrollView,loans:loansView,bookings:bookingsView,rooms:roomsView,guests:guestsView,online:onlineView,promos:promosView,housekeeping:housekeepingView,maintenance:maintenanceView,settings:settingsView};
+  $('#content').innerHTML = views[state.route]();
+}
+
+/* ---------- Dashboard ---------- */
+function dashboardView(){
+  const valid = bookings.filter(b => b.status !== 'cancelled');
+  const occupied = bookings.filter(b => b.checkIn <= today && b.checkOut > today && b.status !== 'cancelled').length;
+  const rev = valid.reduce((s,b) => s + Number(b.total||0), 0);
+  const att = hr.attendance.filter(a => a.date === today && a.status === 'Hadir');
+  return heading('Ringkasan hotel','Satu pandangan untuk pengalaman tamu dan produktivitas tim.',`<span class="small-note">${fmt(today)}</span>`)
+    + stats([
+      ['Reservasi aktif', valid.filter(b=>b.status!=='checked-out').length, 'Dari data reservasi yang tercatat', 'calendar'],
+      ['Okupansi hari ini', Math.round(occupied/60*100)+'%', occupied+' dari 60 kamar', 'bed'],
+      ['Total pendapatan', compact(rev), 'Total nilai reservasi nonbatal', 'wallet'],
+      ['Karyawan hadir', att.length, employees.length+' karyawan terdaftar', 'users']
+    ])
+    + `<div class="split"><article class="card"><div class="card-head"><div><h2>Pendapatan berdasarkan check-in</h2><p>Nilai reservasi · 7 hari terakhir</p></div><span class="badge info">${compact(rev)}</span></div>${revenueChart()}</article>
+      <article class="card"><div class="card-head"><div><h2>Tugas & Tenggat Mendesak</h2><p>Prioritas perawatan hotel</p></div><a class="btn sm" href="#maintenance">Lihat semua</a></div><div class="card-body">${maintenance.filter(m=>m.status!=='Selesai').slice(0,3).map(m=>`<div class="list-item"><span style="width:3px;height:32px;background:${m.priority==='Tinggi'?'var(--danger)':'var(--warning)'};border-radius:4px"></span><div class="meta"><strong>${esc(m.room)} · ${esc(m.asset||'')}</strong><small>${fmt(m.due||today)}</small></div>${badge(m.priority)}</div>`).join('')||'<div class="empty">Semua pekerjaan selesai.</div>'}</div></article></div>`
+    + bookingTable(bookings.slice(0,5),'Reservasi Terbaru');
+}
+function revenueChart(){
+  const vals = Array.from({length:7}, (_,i) => {
+    const date = plusDays(today, i-6);
+    return {date, value: bookings.filter(b => b.checkIn === date && b.status !== 'cancelled').reduce((s,b) => s + Number(b.total||0), 0)};
+  });
+  const max = Math.max(...vals.map(v => v.value), 1);
+  const pts = vals.map((v,i) => [58+i*76, 168 - v.value/max*138]);
+  const line = pts.map(p => p.join(',')).join(' ');
+  return `<div class="chart"><svg viewBox="0 0 570 210" role="img"><defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3288ec" stop-opacity=".26"/><stop offset="1" stop-color="#3288ec" stop-opacity="0"/></linearGradient></defs>${[0,.5,1].map(n=>`<line x1="58" y1="${168-n*138}" x2="514" y2="${168-n*138}" stroke="var(--border)"/>`).join('')}<polygon points="58,168 ${line} 514,168" fill="url(#area)"/><polyline points="${line}" fill="none" stroke="#3288ec" stroke-width="2.5"/>${vals.map((v,i)=>`<circle cx="${pts[i][0]}" cy="${pts[i][1]}" r="3.5" fill="var(--solid)" stroke="#3288ec" stroke-width="2"><title>${esc(fmt(v.date))}: ${esc(idr(v.value))}</title></circle><text x="${pts[i][0]}" y="195" text-anchor="middle">${esc(v.date.slice(8))}/${esc(v.date.slice(5,7))}</text>`).join('')}</svg></div>`;
+}
+
+/* ---------- Employees ---------- */
+function employeesView(){
+  return heading('Manajemen Karyawan','Data induk karyawan terhubung langsung ke absensi, gaji, dan kasbon.',btn('Ekspor data','export-employees')+btn('Tambah karyawan','new-employee',true))
+    + stats([
+      ['Total karyawan', employees.length, 'Data induk karyawan', 'users'],
+      ['Karyawan aktif', employees.filter(e=>e.status==='Aktif').length, 'Status kepegawaian', 'user'],
+      ['Departemen', new Set(employees.map(e=>e.department)).size, 'Departemen terdaftar', 'building'],
+      ['Gaji pokok / bulan', compact(employees.filter(e=>e.status!=='Nonaktif').reduce((s,e)=>s+Number(e.salary||0),0)), 'Tidak termasuk tunjangan', 'wallet']
+    ])
+    + employeeFilters()
+    + table('Direktori Karyawan','Klik Ubah untuk mengatur identitas dan komponen gaji.',['Karyawan','Jabatan','Shift','Status','Gaji pokok','Tunjangan','Aksi'],
+      visibleEmployees().map(e => [
+        employeeCell(e), esc(e.role), esc(e.shift)+`<div class="cell-sub">${esc(e.time||'')}</div>`,
+        badge(e.status), `<span class="amount">${idr(e.salary)}</span>`, idr(e.allowance),
+        `<button class="btn sm" data-action="edit-employee" data-id="${escAttr(e.id)}">Ubah</button>`
+      ]));
+}
+
+/* ---------- Attendance ---------- */
+function shiftStart(e){ const m = String(e.time||'').match(/\d{2}:\d{2}/); return m?.[0]||'08:00'; }
+const minutes = t => { const [a,b] = String(t).split(':').map(Number); return a*60+b; };
+function lateMinutes(a, e){ return a?.status==='Hadir' && a.checkIn ? Math.max(0, minutes(a.checkIn) - minutes(shiftStart(e))) : 0; }
+function attendanceView(){
+  const records = hr.attendance.filter(a => a.date === state.date);
+  const present = records.filter(a => a.status === 'Hadir');
+  return heading('Absensi Karyawan','Catat kehadiran, jam masuk–pulang, dan lembur setiap shift.',btn('Ekspor absensi','export-attendance')+btn('Catat absensi','new-attendance',true))
+    + hrFilters('date')
+    + stats([
+      ['Hadir', present.length, fmt(state.date), 'check'],
+      ['Terlambat', present.filter(a => lateMinutes(a, employee(a.employeeId)||{}) > 0).length, 'Dibandingkan jam mulai shift', 'clock'],
+      ['Izin / sakit / cuti', records.filter(a => ['Izin','Sakit','Cuti'].includes(a.status)).length, 'Catatan tanggal terpilih', 'calendar'],
+      ['Belum dicatat', employees.filter(e => e.status !== 'Nonaktif' && !records.some(a => a.employeeId === e.id)).length, 'Belum dicatat ≠ alpa', 'users']
+    ])
+    + table('Daftar Kehadiran','Satu catatan per karyawan per tanggal.',
+      ['Karyawan','Shift','Status','Masuk','Pulang','Terlambat','Lembur','Aksi'],
+      employees.filter(e => e.status !== 'Nonaktif' || records.some(a => a.employeeId === e.id)).map(e => {
+        const a = records.find(x => x.employeeId === e.id);
+        const late = lateMinutes(a, e);
+        return [
+          employeeCell(e), esc(e.shift)+`<div class="cell-sub">${esc(e.time||'')}</div>`,
+          a ? badge(a.status) : '<span class="badge">Belum dicatat</span>',
+          esc(a?.checkIn||'—'), esc(a?.checkOut||'—'),
+          late ? `<span class="negative">${late} menit</span>` : '—',
+          a?.overtime ? esc(Number(a.overtime))+' jam' : '—',
+          `<button class="btn sm" data-action="employee-attendance" data-id="${escAttr(e.id)}">${a?'Ubah':'Catat'}</button>`
+        ];
+      }));
+}
+
+/* ---------- Payroll ---------- */
+function loanRemaining(l){ return Math.max(0, Number(l.amount) - (l.payments||[]).reduce((s,p) => s + Number(p.amount||0), 0)); }
+function monthEnd(m){ const [y,mo] = m.split('-').map(Number); return iso(new Date(y,mo,0,12)); }
+function loanDeductions(employeeId, month){
+  return hr.loans.filter(l =>
+    l.employeeId === employeeId && l.status === 'Disetujui' &&
+    l.date <= monthEnd(month) && loanRemaining(l) > 0 &&
+    !(l.payments||[]).some(p => p.month === month)
+  ).map(l => ({loanId:l.id, amount: Math.min(Number(l.installment), loanRemaining(l))}));
+}
+function payrollFor(e, month){
+  const saved = hr.payroll.find(p => p.employeeId === e.id && p.month === month);
+  if(saved) return saved;
+  const a = hr.adjustments[e.id+'|'+month] || {};
+  const base = e.status === 'Nonaktif' ? 0 : Number(e.salary||0);
+  const allowance = e.status === 'Nonaktif' ? 0 : Number(e.allowance||0);
+  const overtime = Number(a.overtime||0);
+  const deduction = Number(a.deduction||0);
+  const loans = loanDeductions(e.id, month);
+  const loanTotal = loans.reduce((s,l) => s + l.amount, 0);
+  return {employeeId:e.id, name:e.name, department:e.department, month, base, allowance, overtime, deduction, loans, loanTotal,
+    net: base+allowance+overtime-deduction-loanTotal, status:'Belum dibayar', notes:a.notes||''};
+}
+function payrollView(){
+  const list = employees.filter(e => e.status !== 'Nonaktif' || hr.payroll.some(p => p.employeeId === e.id && p.month === state.month))
+    .map(e => payrollFor(e, state.month));
+  const total = k => list.reduce((s,p) => s + Number(p[k]||0), 0);
+  return heading('Manajemen Gaji','Hitung gaji bersih, cicilan kasbon, dan simpan slip pembayaran bulanan.',btn('Ekspor gaji','export-payroll'))
+    + hrFilters()
+    + stats([
+      ['Total gaji bersih', compact(total('net')), 'Periode '+state.month, 'wallet'],
+      ['Sudah dibayar', list.filter(p=>p.status==='Dibayar').length+' / '+list.length, 'Pembayaran dicatat manual', 'check'],
+      ['Potongan kasbon', compact(total('loanTotal')), 'Cicilan kasbon disetujui', 'loan'],
+      ['Belum dibayar', compact(list.filter(p=>p.status!=='Dibayar').reduce((s,p)=>s+Number(p.net||0),0)), 'Menunggu pencatatan', 'clock']
+    ])
+    + `<div class="banner">${icon('shield')}<span><strong>Gaji bersih = pokok + tunjangan + lembur − potongan lain − cicilan kasbon.</strong><br>Tombol “Catat dibayar” memanggil RPC <code>pay_payroll</code> di Supabase yang bersifat atomik.</span></div>`
+    + table('Daftar Penggajian','Slip dibayar dikunci agar tidak berubah saat data karyawan diperbarui.',
+      ['Karyawan','Pokok + tunjangan','Lembur','Potongan lain','Kasbon','Gaji bersih','Status','Aksi'],
+      list.map(p => [
+        employeeCell(employee(p.employeeId)||{name:p.name,id:p.employeeId,department:p.department||''}),
+        `<span class="amount">${idr(p.base)}</span><div class="cell-sub">+ ${idr(p.allowance)}</div>`,
+        idr(p.overtime), idr(p.deduction), idr(p.loanTotal),
+        `<span class="amount ${p.net<0?'negative':''}">${idr(p.net)}</span>`,
+        badge(p.status),
+        `<div class="actions"><button class="btn sm" data-action="${p.status==='Dibayar'?'payslip':'adjust-payroll'}" data-id="${escAttr(p.employeeId)}">${p.status==='Dibayar'?'Slip gaji':'Penyesuaian'}</button>${p.status!=='Dibayar'?`<button class="btn primary sm" data-action="confirm-payroll" data-id="${escAttr(p.employeeId)}" ${p.net<0?'disabled':''}>Catat dibayar</button>`:''}</div>`
+      ]));
+}
+
+/* ---------- Loans ---------- */
+function loansView(){
+  const approved = hr.loans.filter(l => l.status === 'Disetujui');
+  const pending = hr.loans.filter(l => l.status === 'Menunggu');
+  const list = hr.loans.filter(l => state.loanStatus === 'all' || l.status === state.loanStatus).slice().sort((a,b) => b.date.localeCompare(a.date));
+  return heading('Kasbon Karyawan','Kelola pengajuan, persetujuan, dan cicilan melalui penggajian.',btn('Ekspor kasbon','export-loans')+btn('Ajukan kasbon','new-loan',true))
+    + `<div class="card filters">${hrTabs()}<div style="flex:1"></div><label>Status<select id="loanFilter"><option value="all">Semua status</option>${['Menunggu','Disetujui','Lunas','Ditolak'].map(s=>`<option ${state.loanStatus===s?'selected':''}>${esc(s)}</option>`).join('')}</select></label></div>`
+    + stats([
+      ['Sisa kasbon', compact(approved.reduce((s,l)=>s+loanRemaining(l),0)), 'Hanya pengajuan disetujui', 'loan'],
+      ['Menunggu persetujuan', pending.length, compact(pending.reduce((s,l)=>s+Number(l.amount||0),0))+' diajukan', 'clock'],
+      ['Cicilan / bulan', compact(approved.reduce((s,l)=>s+Math.min(Number(l.installment),loanRemaining(l)),0)), 'Sesuai saldo aktif', 'wallet'],
+      ['Kasbon lunas', hr.loans.filter(l=>l.status==='Lunas').length, 'Lunas melalui pemotongan gaji', 'check']
+    ])
+    + table('Daftar Kasbon','Pengajuan menunggu tidak memengaruhi penggajian.',
+      ['Karyawan','Tanggal','Pengajuan','Cicilan / bulan','Sisa saldo','Status','Aksi'],
+      list.map(l => [
+        employeeCell(employee(l.employeeId)||{name:nameOf(l.employeeId),id:l.employeeId,department:'—'}),
+        fmt(l.date), `<span class="amount">${idr(l.amount)}</span><div class="cell-sub">${esc(l.id)}</div>`,
+        idr(l.installment), l.status==='Ditolak'?'—':idr(loanRemaining(l)), badge(l.status),
+        `<div class="actions"><button class="btn sm" data-action="loan-detail" data-id="${escAttr(l.id)}">Detail</button>${l.status==='Menunggu'?`<button class="btn primary sm" data-action="approve-loan" data-id="${escAttr(l.id)}">Setujui</button><button class="btn sm danger" data-action="reject-loan" data-id="${escAttr(l.id)}">Tolak</button>`:''}</div>`
+      ]));
+}
+
+/* ---------- Bookings ---------- */
+function bookingTable(list, title='Semua Reservasi'){
+  return table(title,'Kelola status kedatangan dan informasi reservasi.',
+    ['ID Booking','Tamu','Kamar','Check-in','Check-out','Channel','Total','Status','Aksi'],
+    list.map(b => [
+      `<span class="cell-title" style="color:var(--primary)">${esc(b.id)}</span>`,
+      `<div class="cell-title">${esc(b.guest)}</div><div class="cell-sub">${esc(b.email||'')}</div>`,
+      esc(b.roomType), fmt(b.checkIn), fmt(b.checkOut), esc(b.channel||''),
+      `<span class="amount">${compact(b.total)}</span>`, badge(statuses[b.status]||b.status),
+      `<button class="btn sm" data-action="booking-detail" data-id="${escAttr(b.id)}">Detail</button>`
+    ]));
+}
+function bookingsView(){
+  return heading('Manajemen Reservasi','Kelola kedatangan, keberangkatan, dan informasi tamu.',btn('Ekspor reservasi','export-bookings')+btn('Reservasi baru','new-booking',true))
+    + bookingTable(bookings);
+}
+function guestsView(){
+  const map = new Map();
+  bookings.filter(b => b.status !== 'cancelled').forEach(b => {
+    const g = map.get(b.email||b.guest) || {name:b.guest, email:b.email||'', stays:0, spend:0};
+    g.stays++; g.spend += Number(b.total||0);
+    map.set(b.email||b.guest, g);
+  });
+  return heading('Data Tamu','Ringkasan tamu berdasarkan reservasi tercatat.',btn('Ekspor tamu','export-guests'))
+    + table('Direktori Tamu','Profil dikelompokkan menurut alamat email.',
+      ['Tamu','Email','Reservasi','Total belanja'],
+      [...map.values()].map(g => [esc(g.name),esc(g.email||'—'),g.stays,idr(g.spend)]));
+}
+
+/* ---------- Rooms & Online ---------- */
+function roomsView(){
+  const occupied = bookings.filter(b => b.status === 'in-house').map(b => b.roomNumber);
+  return heading('Kamar & Tarif','Pratinjau 24 unit contoh dari properti 60 kamar.',btn('Lapor kerusakan','new-maintenance',true))
+    + `<div class="card"><div class="card-head"><div><h2>Status Kamar</h2><p>Tarif contoh per malam · belum termasuk pajak & service 21%</p></div></div><div class="card-body room-grid">${Array.from({length:24}, (_,i) => {
+      const n = String(101+i), type = roomTypes[Math.floor(i/6)];
+      const status = occupied.includes(n) ? 'Terisi' : 'Tersedia';
+      return `<button class="room" data-action="room-booking" data-type="${escAttr(type[0])}" aria-label="Reservasi kamar ${escAttr(n)}"><div class="actions" style="justify-content:space-between"><strong>${esc(n)}</strong>${badge(status)}</div><p>${esc(type[0])}</p><span style="font-size:10px">${compact(type[1])} / malam</span></button>`;
+    }).join('')}</div></div>`;
+}
+function onlineView(){
+  return heading('Booking Online','Simulator ketersediaan kamar dari reservasi tercatat.')
+    + `<div class="banner">${icon('info')}<span>Belum tersambung ke OTA. Hasil simulator tidak mengunci inventaris.</span></div>
+       <article class="card"><div class="card-head"><div><h2>Cek Ketersediaan</h2><p>Hitung sisa unit per hari.</p></div></div><div class="card-body">
+       <form id="availabilityForm" class="form-grid">
+         ${field('Check-in','checkIn','date',plusDays(today,1))}
+         ${field('Check-out','checkOut','date',plusDays(today,3))}
+         ${selectField('Tipe kamar','roomType',roomTypes.map(t=>t[0]))}
+         <div style="align-self:end"><button class="btn primary" type="submit">${icon('eye')}Cek ketersediaan</button></div>
+       </form><div id="availabilityResult" class="section-gap"></div></div></article>`;
+}
+function availability(checkIn, checkOut, roomType){
+  if(!isDay(checkIn) || !isDay(checkOut) || checkOut <= checkIn) return '<div class="empty">Tanggal tidak valid.</div>';
+  const days = Math.round((new Date(checkOut+'T12:00:00') - new Date(checkIn+'T12:00:00'))/864e5);
+  const total = roomType==='Arunika Villa'?6:roomType==='Premier Suite'?10:roomType==='Deluxe Ocean'?18:26;
+  const rows = [];
+  for(let i=0;i<days;i++){
+    const d = plusDays(checkIn, i);
+    const used = bookings.filter(b => b.roomType===roomType && b.status!=='cancelled' && b.checkIn<=d && b.checkOut>d).length;
+    rows.push(`<div class="detail-row"><span>${fmt(d)}</span><strong>${Math.max(0,total-used)} / ${total} tersedia</strong></div>`);
+  }
+  return rows.join('');
+}
+
+/* ---------- Promos ---------- */
+function promosView(){
+  return heading('Promo Booking','Daftar kampanye, kuota, dan status aktif.',btn('Buat promo','new-promo',true))
+    + `<div class="promos">${promos.map(p => `<article class="card promo"><div class="actions" style="justify-content:space-between">${icon('tag')}${badge(p.active?'Aktif':'Nonaktif')}</div><span class="promo-code">${esc(p.code)}</span><h2>${esc(p.name)}</h2><p class="subtitle">${esc(p.description||'')}</p><div class="list-item"><div class="meta"><strong>${esc(p.discount)}% off</strong><small>Minimal ${esc(p.minNights)} malam</small></div><span class="small-note">${esc(p.used)} / ${esc(p.quota)}</span></div><div class="progress"><span style="width:${Math.min(100, p.quota ? p.used/p.quota*100 : 0)}%"></span></div><button class="btn sm section-gap" data-action="toggle-promo" data-id="${escAttr(p.id)}">${p.active?'Nonaktifkan':'Aktifkan'}</button></article>`).join('')}</div>`;
+}
+
+/* ---------- Housekeeping / Maintenance ---------- */
+function housekeepingView(){
+  return heading('Housekeeping','Pantau pekerjaan kebersihan dan kesiapan kamar.',btn('Tambah tugas','new-housekeeping',true))
+    + `<div class="board">${['Menunggu','Dalam proses','Selesai'].map(status => `<div class="board-column"><div class="actions" style="justify-content:space-between"><h3>${esc(status)}</h3><span class="badge">${housekeeping.filter(t=>t.status===status).length}</span></div>${housekeeping.filter(t=>t.status===status).map(t => `<article class="task"><div class="actions" style="justify-content:space-between"><strong>Kamar ${esc(t.room)}</strong><span class="badge">${esc(t.time||'')}</span></div><p>${esc(t.task)}</p><small>${esc(t.assignee||'')}</small>${status!=='Selesai'?`<div class="section-gap"><button class="btn primary sm" data-action="advance-housekeeping" data-id="${escAttr(t.id)}">${status==='Menunggu'?'Mulai':'Selesaikan'}</button></div>`:''}</article>`).join('')}</div>`).join('')}</div>`;
+}
+function maintenanceView(){
+  return heading('Perawatan Hotel','Prioritaskan perbaikan aset dan fasilitas hotel.',btn('Buat tiket','new-maintenance',true))
+    + table('Tiket Perawatan','Tiket terbuka dan riwayat penyelesaian.',
+      ['Tiket / Lokasi','Aset / Masalah','Prioritas','Teknisi','Tenggat','Status','Aksi'],
+      maintenance.map(t => [
+        `<span class="cell-title">${esc(t.id)}</span><div class="cell-sub">${esc(t.room)}</div>`,
+        `<span class="cell-title">${esc(t.asset||'')}</span><div class="cell-sub" style="white-space:normal;min-width:180px">${esc(t.issue||'')}</div>`,
+        badge(t.priority), esc(t.assignee||''), fmt(t.due||today), badge(t.status),
+        t.status==='Selesai'?'—':`<button class="btn sm" data-action="advance-maintenance" data-id="${escAttr(t.id)}">${t.status==='Dalam proses'?'Selesaikan':'Mulai'}</button>`
+      ]));
+}
+
+/* ---------- Settings ---------- */
+function settingsView(){
+  return heading('Pengaturan','Penyimpanan, privasi, dan batasan versi cloud.')
+    + `<div class="card"><div class="card-head"><div><h2>Mode cloud · Supabase</h2><p>Data tersimpan di Postgres dengan Row Level Security.</p></div>${badge('Cloud')}</div><div class="card-body">
+       <div class="banner">${icon('shield')}<span>Sesi login dikelola Supabase Auth. RLS memastikan hanya user terautentikasi yang dapat membaca/menulis. Logout menghapus sesi di klien.</span></div>
+       <div class="detail-row"><span>Endpoint</span><strong>${esc(SUPABASE_URL)}</strong></div>
+       <div class="detail-row"><span>Login sebagai</span><strong>${esc(session?.user?.email || '—')}</strong></div>
+       <div class="detail-row"><span>Karyawan / Reservasi</span><strong>${employees.length} / ${bookings.length}</strong></div>
+       <div class="section-gap"><button class="btn primary" data-action="backup">${icon('download')}Unduh cadangan JSON</button><p class="export-note">Cadangan berisi seluruh data termasuk gaji dan kontak.</p></div>
+     </div></div>`;
+}
+
+/* ============================================================================
+ * FIELD BUILDERS
+ * ============================================================================ */
+function field(label, name, type='text', value='', extra=''){
+  return `<div class="field"><label for="f-${escAttr(name)}">${esc(label)}</label><input class="input" id="f-${escAttr(name)}" name="${escAttr(name)}" type="${escAttr(type)}" value="${escAttr(value)}" ${extra}></div>`;
+}
+function selectField(label, name, options, value=''){
+  return `<div class="field"><label for="f-${escAttr(name)}">${esc(label)}</label><select id="f-${escAttr(name)}" name="${escAttr(name)}">${options.map(o => { const [v,l] = Array.isArray(o)?o:[o,o]; return `<option value="${escAttr(v)}" ${String(v)===String(value)?'selected':''}>${esc(l)}</option>`; }).join('')}</select></div>`;
+}
+const employeeOptions = () => employees.filter(e => e.status !== 'Nonaktif').map(e => [e.id, e.name+' · '+e.id]);
+
+/* ============================================================================
+ * MODAL
+ * ============================================================================ */
+let previousFocus = null, modalContext = {};
+function modal(title, subtitle, body, footer='', formId=''){
+  previousFocus = document.activeElement;
+  $('#modalRoot').innerHTML = `<div class="modal-overlay" data-action="modal-backdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1"><div class="modal-head"><div><h2 id="modalTitle">${esc(title)}</h2><p>${esc(subtitle)}</p></div><button class="icon-btn" data-action="close-modal" aria-label="Tutup dialog">${icon('x')}</button></div><div class="modal-body">${body}</div><div class="modal-foot"><button class="btn" data-action="close-modal">${formId?'Batal':'Tutup'}</button>${formId?`<button class="btn primary" type="submit" form="${escAttr(formId)}">${icon('check')}Simpan</button>`:footer}</div></section></div>`;
+  const modalBody = $('.modal-body');
+  if(modalBody) ($('input:not([type=hidden]):not(:disabled),select:not(:disabled),textarea:not(:disabled)', modalBody) || $('.modal')).focus();
+}
+function closeModal(){ $('#modalRoot').innerHTML = ''; previousFocus?.isConnected && previousFocus.focus(); }
+
+/* ---------- Employee modal ---------- */
+function employeeModal(id){
+  const e = employee(id) || {name:'', role:'', department:'Front Office', shift:'Pagi', time:'08:00-17:00', status:'Aktif', email:'', phone:'', salary:4500000, allowance:500000};
+  modalContext = {employeeId:id};
+  const depts = [...new Set(['Front Office','Housekeeping','Engineering','Revenue','Finance','Human Resource','Management','Food & Beverage', ...employees.map(x => x.department)])];
+  modal(id?'Ubah karyawan':'Tambah karyawan','Gaji pokok dan tunjangan digunakan pada penggajian yang belum dibayar.',
+    `<form id="employeeForm" class="form-grid">
+      ${field('Nama lengkap *','name','text',e.name,'required maxlength="100"')}
+      ${field('Jabatan *','role','text',e.role,'required maxlength="100"')}
+      ${selectField('Departemen','department',depts,e.department)}
+      ${selectField('Status','status',['Aktif','Cuti','Nonaktif'],e.status)}
+      ${selectField('Shift','shift',['Pagi','Siang','Malam'],e.shift)}
+      ${field('Jam kerja *','time','text',e.time,'required pattern="(?:[01][0-9]|2[0-3]):[0-5][0-9](?:–|-)(?:[01][0-9]|2[0-3]):[0-5][0-9]" title="Format 08:00-17:00"')}
+      ${field('Email','email','email',e.email||'')}
+      ${field('Nomor telepon','phone','tel',e.phone||'')}
+      ${field('Gaji pokok (Rp) *','salary','number',e.salary,'min="0" max="1000000000" step="1" required')}
+      ${field('Tunjangan tetap (Rp) *','allowance','number',e.allowance,'min="0" max="1000000000" step="1" required')}
+      <p class="field-hint full">Status Nonaktif tidak menghapus catatan lama. Slip yang sudah dibayar tidak berubah.</p>
+    </form>`,'','employeeForm');
+}
+
+/* ---------- Attendance modal ---------- */
+function attendanceModal(id=''){
+  const a = hr.attendance.find(x => x.employeeId === id && x.date === state.date);
+  const e = employee(id) || employees.find(x => x.status !== 'Nonaktif');
+  if(!e){ toast('Tambahkan karyawan aktif terlebih dahulu.', true); return; }
+  modalContext = {attendanceId: a?.id};
+  modal('Catat absensi','Catatan yang sudah ada pada tanggal dan karyawan yang sama akan diperbarui.',
+    `<form id="attendanceForm" class="form-grid">
+      ${selectField('Karyawan *','employeeId',employeeOptions(),id||e.id)}
+      ${field('Tanggal mulai shift *','date','date',state.date,'required')}
+      ${selectField('Status kehadiran','status',['Hadir','Izin','Sakit','Cuti','Alpa'],a?.status||'Hadir')}
+      ${field('Lembur (jam)','overtime','number',a?.overtime||0,'min="0" max="16" step="0.25"')}
+      ${field('Jam masuk','checkIn','time',a?.checkIn ?? shiftStart(e))}
+      ${field('Jam pulang','checkOut','time',a?.checkOut||'')}
+      ${field('Catatan','notes','text',a?.notes||'','maxlength="300"')}
+      <p class="field-hint full">Untuk Hadir, jam masuk wajib. Status lain mengosongkan jam masuk, jam pulang, dan lembur.</p>
+    </form>`,'','attendanceForm');
+  updateAttendanceFields();
+}
+function updateAttendanceFields(){
+  const form = $('#attendanceForm'); if(!form) return;
+  const present = form.elements.status.value === 'Hadir';
+  ['checkIn','checkOut','overtime'].forEach(n => { form.elements[n].disabled = !present; });
+  form.elements.checkIn.required = present;
+}
+
+/* ---------- Adjustment ---------- */
+function adjustmentModal(id){
+  const e = employee(id); if(!e) return;
+  const p = payrollFor(e, state.month);
+  if(p.status === 'Dibayar') return payslip(id);
+  const records = hr.attendance.filter(a => a.employeeId === id && a.date.startsWith(state.month));
+  const hours = records.reduce((s,a) => s + Number(a.overtime||0), 0);
+  const late = records.reduce((s,a) => s + lateMinutes(a, e), 0);
+  modalContext = {employeeId:id, month:state.month};
+  modal('Penyesuaian gaji', e.name+' · '+state.month,
+    `<form id="adjustmentForm" class="form-grid">
+      <div class="banner full" style="margin:0">${icon('calendar')}<span>Acuan absensi: ${records.filter(a=>a.status==='Hadir').length} hadir · ${records.filter(a=>a.status==='Alpa').length} alpa · ${late} menit terlambat · ${hours} jam lembur. Tidak otomatis dikonversi.</span></div>
+      ${field('Upah lembur total (Rp)','overtime','number',p.overtime,'min="0" max="1000000000" step="1" required')}
+      ${field('Potongan lain total (Rp)','deduction','number',p.deduction,'min="0" max="1000000000" step="1" required')}
+      <div class="full">${field('Rincian / catatan','notes','text',p.notes||'','maxlength="300"')}</div>
+      <div class="estimate full" id="payrollEstimate"></div>
+    </form>`,'','adjustmentForm');
+  updatePayrollEstimate();
+}
+function updatePayrollEstimate(){
+  const f = $('#adjustmentForm'); if(!f) return;
+  const p = payrollFor(employee(modalContext.employeeId), modalContext.month);
+  const overtime = Number(f.elements.overtime.value) || 0;
+  const deduction = Number(f.elements.deduction.value) || 0;
+  $('#payrollEstimate').innerHTML = `Perkiraan gaji bersih<strong>${idr(p.base+p.allowance+overtime-deduction-p.loanTotal)}</strong><div class="field-hint">Pokok ${idr(p.base)} + tunjangan ${idr(p.allowance)} − kasbon ${idr(p.loanTotal)}</div>`;
+}
+
+/* ---------- Payroll confirm ---------- */
+function confirmPayroll(id){
+  const e = employee(id); if(!e) return;
+  const p = payrollFor(e, state.month);
+  if(p.status === 'Dibayar') return payslip(id);
+  if(p.net < 0){ toast('Gaji bersih negatif. Periksa potongan.', true); return; }
+  modalContext = {employeeId:id, month:state.month};
+  modal('Catat pembayaran gaji', e.name+' · '+state.month,
+    `<div class="estimate">Gaji bersih<strong>${idr(p.net)}</strong></div>
+     <div class="detail-row"><span>Cicilan kasbon</span><strong>${idr(p.loanTotal)}</strong></div>
+     <p class="small-note section-gap">Pastikan pembayaran sudah dilakukan. Aksi ini menyimpan slip tetap dan mengurangi saldo kasbon secara atomik melalui RPC <code>pay_payroll</code>. Tidak ada transfer otomatis.</p>`,
+    `<button class="btn primary" data-action="pay-payroll">${icon('check')}Ya, sudah dibayar</button>`);
+}
+async function payPayroll(){
+  const {employeeId, month} = modalContext;
+  const e = employee(employeeId); if(!e || !month) return;
+  const p = payrollFor(e, month);
+  if(p.status === 'Dibayar'){ toast('Gaji periode ini sudah tercatat dibayar.', true); return; }
+  if(p.net < 0){ toast('Gaji bersih tidak boleh negatif.', true); return; }
+  closeModal();
+  cloudBusy(true, 'Menyimpan slip & memotong kasbon…');
+  try {
+    const payrollPayload = {
+      base: p.base, allowance: p.allowance, overtime: p.overtime,
+      deduction: p.deduction, loanTotal: p.loanTotal, net: p.net, notes: p.notes || ''
+    };
+    const { data, error } = await supa.rpc('pay_payroll', {
+      p_employee_id: p.employeeId,
+      p_month: p.month,
+      p_payroll: payrollPayload,
+      p_loan_deductions: p.loans
+    });
+    if(error) throw error;
+    // Refresh loans and payroll from server (source of truth)
+    const [loansRes, payRes] = await Promise.all([
+      supa.from('loans').select('*').order('date'),
+      supa.from('payroll').select('*').order('paidAt')
+    ]);
+    if(loansRes.error) throw loansRes.error;
+    if(payRes.error) throw payRes.error;
+    hr.loans = loansRes.data.map(l => ({...l, payments: l.payments || []}));
+    hr.payroll = payRes.data;
+    render();
+    toast('Pembayaran dicatat. Slip dikunci dan saldo kasbon diperbarui.');
+  } catch(err){
+    toast('Gagal menyimpan gaji: '+err.message, true);
+  } finally { cloudBusy(false); }
+}
+function payslip(id){
+  const e = employee(id); if(!e) return;
+  const p = payrollFor(e, state.month);
+  modalContext = {employeeId:id, month:state.month};
+  const rows = [
+    ['Karyawan', p.name], ['ID Karyawan', p.employeeId], ['Departemen', p.department||''],
+    ['Periode', p.month], ['Status', p.status],
+    ['Gaji pokok', idr(p.base)], ['Tunjangan tetap', idr(p.allowance)],
+    ['Upah lembur', idr(p.overtime)], ['Potongan lain', '− '+idr(p.deduction)],
+    ['Potongan kasbon', '− '+idr(p.loanTotal)]
+  ];
+  modal('Slip Gaji · ARUNIKA','Arunika Resort & Villas · Uluwatu, Bali',
+    `${rows.map(([k,v]) => `<div class="detail-row"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join('')}
+     <div class="detail-row total-row"><span>Gaji bersih</span><strong>${idr(p.net)}</strong></div>
+     <p class="small-note section-gap">${p.paidAt?'Dicatat dibayar pada '+esc(new Date(p.paidAt).toLocaleString('id-ID')):'Belum dibayar'}${p.notes?'<br>Catatan: '+esc(p.notes):''}</p>
+     <p class="small-note section-gap">Slip ini adalah catatan administrasi, bukan bukti transfer bank.</p>`,
+    `<button class="btn primary" data-action="print">${icon('download')}Cetak / PDF</button>`);
+}
+
+/* ---------- Loan modals ---------- */
+function loanModal(){
+  if(!employees.some(e => e.status !== 'Nonaktif')){ toast('Tambahkan karyawan aktif.', true); return; }
+  modal('Pengajuan kasbon','Pengajuan baru menunggu persetujuan admin.',
+    `<form id="loanForm" class="form-grid">
+      ${selectField('Karyawan *','employeeId',employeeOptions())}
+      ${field('Tanggal pengajuan *','date','date',today,'required')}
+      ${field('Jumlah kasbon (Rp) *','amount','number','','min="1" max="1000000000" step="1" required')}
+      ${field('Cicilan per bulan (Rp) *','installment','number','','min="1" max="1000000000" step="1" required')}
+      <div class="full">${field('Keperluan *','reason','text','','required maxlength="300"')}</div>
+    </form>`,'','loanForm');
+}
+function loanDetail(id){
+  const l = hr.loans.find(x => x.id === id); if(!l) return;
+  modal('Rincian kasbon', l.id,
+    `<div class="detail-row"><span>Karyawan</span><strong>${esc(nameOf(l.employeeId))}</strong></div>
+     <div class="detail-row"><span>Tanggal</span><strong>${fmt(l.date)}</strong></div>
+     <div class="detail-row"><span>Pengajuan / cicilan</span><strong>${idr(l.amount)} / ${idr(l.installment)}</strong></div>
+     <div class="detail-row"><span>Keperluan</span><strong style="white-space:normal">${esc(l.reason||'')}</strong></div>
+     <div class="detail-row"><span>Status</span>${badge(l.status)}</div>
+     <div class="detail-row total-row"><span>Sisa saldo</span><strong>${l.status==='Ditolak'?'—':idr(loanRemaining(l))}</strong></div>
+     <h3 class="section-gap">Riwayat cicilan</h3>
+     ${(l.payments||[]).map(p => `<div class="detail-row"><span>Gaji ${esc(p.month)}</span><strong>${idr(p.amount)}</strong></div>`).join('') || '<p class="small-note section-gap">Belum ada cicilan tercatat.</p>'}`);
+}
+function loanDecision(id, status){
+  const l = hr.loans.find(x => x.id === id);
+  if(!l || l.status !== 'Menunggu') return;
+  modalContext = {loanId:id, loanStatus:status};
+  modal(status==='Disetujui'?'Setujui kasbon?':'Tolak pengajuan?', nameOf(l.employeeId),
+    `<div class="estimate">Jumlah pengajuan<strong>${idr(l.amount)}</strong></div>
+     <p class="small-note section-gap">${status==='Disetujui'?'Cicilan '+idr(l.installment)+' akan dihitung pada gaji berikutnya yang belum dibayar.':'Pengajuan ditolak tidak akan dipotong dari gaji.'}</p>`,
+    `<button class="btn ${status==='Disetujui'?'primary':'danger'}" data-action="decide-loan">${status==='Disetujui'?'Ya, setujui':'Ya, tolak'}</button>`);
+}
+
+/* ---------- Booking ---------- */
+function bookingModal(type=''){
+  modal('Reservasi baru','Harga contoh: tarif × malam + pajak & service 21%.',
+    `<form id="bookingForm" class="form-grid">
+      ${field('Nama tamu *','guest','text','','required maxlength="100"')}
+      ${field('Email *','email','email','','required')}
+      ${field('Check-in *','checkIn','date',plusDays(today,1),'required')}
+      ${field('Check-out *','checkOut','date',plusDays(today,3),'required')}
+      ${selectField('Tipe kamar','roomType',roomTypes.map(t=>t[0]),type)}
+      ${selectField('Channel','channel',['Direct','Traveloka','Booking.com','Agoda','Corporate','Walk-in'])}
+      <div class="estimate full" id="bookingEstimate"></div>
+    </form>`,'','bookingForm');
+  updateBookingEstimate();
+}
+function updateBookingEstimate(){
+  const f = $('#bookingForm'); if(!f) return;
+  const inD = new Date(f.elements.checkIn.value+'T12:00:00');
+  const outD = new Date(f.elements.checkOut.value+'T12:00:00');
+  const nights = Math.max(0, Math.round((outD-inD)/864e5)) || 0;
+  const rate = (roomTypes.find(t => t[0] === f.elements.roomType.value) || roomTypes[0])[1];
+  $('#bookingEstimate').innerHTML = `Estimasi ${nights} malam<strong>${idr(Math.round(rate*nights*1.21))}</strong>`;
+}
+function bookingDetail(id){
+  const b = bookings.find(x => x.id === id); if(!b) return;
+  modal('Detail reservasi', b.id,
+    `<div class="detail-row"><span>Tamu</span><strong>${esc(b.guest)}</strong></div>
+     <div class="detail-row"><span>Email</span><strong>${esc(b.email||'—')}</strong></div>
+     <div class="detail-row"><span>Kamar</span><strong>${esc(b.roomType)}</strong></div>
+     <div class="detail-row"><span>Menginap</span><strong>${fmt(b.checkIn)} — ${fmt(b.checkOut)}</strong></div>
+     <div class="detail-row"><span>Status</span>${badge(statuses[b.status]||b.status)}</div>
+     <div class="detail-row total-row"><span>Total</span><strong>${idr(b.total)}</strong></div>`,
+    ['confirmed','pending','in-house'].includes(b.status) ? `<button class="btn primary" data-action="booking-next" data-id="${escAttr(b.id)}">${b.status==='in-house'?'Check-out':'Check-in'}</button>` : '');
+}
+
+/* ---------- Hotel tasks ---------- */
+function hotelTaskModal(type){
+  const maint = type === 'maintenance';
+  modal(maint?'Buat tiket perawatan':'Tambah tugas housekeeping','Catat penugasan tim operasional.',
+    `<form id="${escAttr(type)}Form" class="form-grid">
+      ${field('Lokasi / kamar *','room','text','','required maxlength="100"')}
+      ${maint
+        ? selectField('Aset / kategori','asset',['AC / Pendingin','Plumbing','Pencahayaan','Kelistrikan','Furniture','Lainnya'])
+        : selectField('Tipe kamar','type',roomTypes.map(t=>t[0]))}
+      ${field(maint?'Deskripsi masalah *':'Jenis tugas *', maint?'issue':'task','text','','required maxlength="300"')}
+      ${field('Penanggung jawab *','assignee','text',maint?'Wayan Sudarma':'Komang Ayu','required maxlength="100"')}
+      ${maint
+        ? selectField('Prioritas','priority',['Rendah','Sedang','Tinggi'],'Sedang') + field('Tenggat *','due','date',plusDays(today,1),'required')
+        : field('Target waktu *','time','time','13:00','required')}
+    </form>`,'',type+'Form');
+}
+
+/* ============================================================================
+ * FINANCE (simplified — direct CRUD)
+ * ============================================================================ */
+const FUEL='BBM / bahan bakar', TRANSFER='Transfer / antar-jemput', FB='F&B / Restoran', REKAP='Kamar (rekap manual)';
+const finCats = {
+  opex:{label:'Biaya operasional', subs:['Listrik (PLN)','Air (PDAM)','Internet & telepon','Pemeliharaan & perbaikan','Kebersihan & amenities','Laundry','Pemasaran & komisi OTA','Administrasi & umum','Pajak, retribusi & izin','Asuransi','Lainnya']},
+  transport:{label:'Transportasi', subs:[FUEL,'Servis & suku cadang','Honor sopir lepas','Tol & parkir','Pajak, STNK & KIR','Sewa kendaraan','Lainnya']},
+  kitchen:{label:'Dapur (Kitchen)', subs:['Bahan makanan','Bahan minuman','Gas & energi dapur','Peralatan & perlengkapan','Kebersihan & sanitasi dapur','Susut / waste','Lainnya']}
+};
+const finIncomeSources = [FB, TRANSFER, REKAP, 'Lainnya'];
+const finMethods = ['Transfer bank','Tunai','Kartu kredit / debit','Lainnya'];
+const finBudgetKeys = [['opex','Biaya operasional'],['transport','Transportasi'],['kitchen','Dapur (Kitchen)'],['payroll','Gaji dibayar']];
+const finTabs = [['summary','Ringkasan'],['opex','Biaya Operasional'],['transport','Transportasi'],['kitchen','Dapur (Kitchen)'],['income','Pemasukan']];
+const addMonths = (m,n) => { const [y,mo] = m.split('-').map(Number); const d = new Date(y,mo-1+n,1); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); };
+const monthName = m => { const [y,mo] = m.split('-').map(Number); return new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric'}).format(new Date(y,mo-1,1)); };
+const monthShort = m => { const [y,mo] = m.split('-').map(Number); return new Intl.DateTimeFormat('id-ID',{month:'short',year:'2-digit'}).format(new Date(y,mo-1,1)); };
+const inMonth = (date,m) => String(date||'').slice(0,7) === m;
+const isDay = s => { if(!/^\d{4}-\d{2}-\d{2}$/.test(String(s||''))) return false; const d = new Date(s+'T12:00:00'); return Number.isFinite(d.getTime()) && iso(d) === s; };
+const sumOf = (arr, fn) => arr.reduce((s,x) => s + (Number(fn(x))||0), 0);
+const progressBar = (real, b) => { const r = b ? real/b*100 : 0; return `<div class="progress${r>100?' over':''}" style="width:140px"><span style="width:${Math.min(100,Math.round(r))}%"></span></div><div class="cell-sub">${Math.round(r)}% dari anggaran</div>`; };
+
+function financeMonthTotals(m){
+  const out = sumOf(finance.expenses.filter(x => inMonth(x.date, m)), x => x.amount);
+  const inc = sumOf(finance.incomes.filter(x => inMonth(x.date, m)), x => x.amount);
+  const opex = sumOf(finance.expenses.filter(x => inMonth(x.date,m) && x.category==='opex'), x => x.amount);
+  const transport = sumOf(finance.expenses.filter(x => inMonth(x.date,m) && x.category==='transport'), x => x.amount);
+  const kitchen = sumOf(finance.expenses.filter(x => inMonth(x.date,m) && x.category==='kitchen'), x => x.amount);
+  const payroll = sumOf(hr.payroll.filter(p => inMonth(p.paidAt, m)), p => p.net);
+  return {out, inc, opex, transport, kitchen, payroll, net: inc - out - payroll};
+}
+function financeView(){
+  const t = financeMonthTotals(state.finMonth);
+  const tab = finTabs.map(([id,label]) => `<button class="${state.finTab===id?'active':''}" data-action="fin-tab" data-tab="${escAttr(id)}">${esc(label)}</button>`).join('');
+  const filters = `<div class="card filters"><div class="tabs">${tab}</div><div style="flex:1"></div><label>Bulan<input class="input" type="month" id="finMonthFilter" value="${escAttr(state.finMonth)}"></label><input class="input search" id="finSearch" type="search" placeholder="Cari keterangan…" value="${escAttr(state.finSearch)}"></div>`;
+  const head = `<div class="stats">
+    ${[['Pemasukan',compact(t.inc),monthName(state.finMonth),'wallet'],
+       ['Pengeluaran',compact(t.out),'Biaya operasional + transport + dapur','receipt'],
+       ['Payroll dibayar',compact(t.payroll),'Dari slip Dibayar','users'],
+       ['Laba bersih',compact(t.net),'Pemasukan − pengeluaran − payroll','chart']]
+      .map(([l,v,n,ic]) => `<article class="card stat"><div class="stat-label">${esc(l)}${icon(ic)}</div><div class="stat-value ${l==='Laba bersih'&&t.net<0?'negative':''}">${v}</div><div class="stat-note">${esc(n)}</div></article>`).join('')}
+  </div>`;
+  return heading('Manajemen Keuangan','Kelola biaya operasional, transportasi, dapur, pemasukan, dan anggaran.',btn('Ekspor biaya','export-expenses')+btn('Tambah biaya','new-expense',true))
+    + filters + head + financeTabContent();
+}
+function financeTabContent(){
+  if(state.finTab === 'summary') return financeSummary();
+  if(state.finTab === 'income') return financeIncome();
+  const cat = state.finTab;
+  const q = state.finSearch.toLowerCase();
+  const list = finance.expenses.filter(x => x.category===cat && inMonth(x.date, state.finMonth) && (!q || [x.description,x.vendor,x.sub].join(' ').toLowerCase().includes(q)));
+  const total = sumOf(list, x => x.amount);
+  return table(finCats[cat].label, 'Total '+monthName(state.finMonth)+': '+idr(total),
+    ['Tanggal','Sub-kategori','Keterangan','Armada','Vendor','Status','Jumlah','Aksi'],
+    list.map(x => [
+      fmt(x.date), esc(x.sub), esc(x.description),
+      esc((finance.vehicles.find(v => v.id === x.vehicleId)||{}).plate || '—'),
+      esc(x.vendor||'—'), badge(x.status==='lunas'?'Lunas':'Belum dibayar'),
+      `<span class="amount">${idr(x.amount)}</span>`,
+      `<button class="btn sm" data-action="edit-expense" data-id="${escAttr(x.id)}">Ubah</button>`
+    ]));
+}
+function financeSummary(){
+  const months = Array.from({length:6}, (_,i) => addMonths(thisMonth, -5+i));
+  const series = months.map(m => ({m, ...financeMonthTotals(m)}));
+  const max = Math.max(...series.map(s => Math.max(s.inc, s.out)), 1);
+  const bars = series.map(s => `<div class="fin-col ${s.m===state.finMonth?'current':''}"><div class="fin-pair"><div class="fin-bar in" style="height:${s.inc/max*100}%" title="Masuk ${esc(idr(s.inc))}"></div><div class="fin-bar out" style="height:${s.out/max*100}%" title="Keluar ${esc(idr(s.out))}"></div></div><span>${esc(monthShort(s.m))}</span><small class="${s.net<0?'negative':''}">${compact(s.net)}</small></div>`).join('');
+  const b = finance.budgets[state.finMonth] || {};
+  const t = financeMonthTotals(state.finMonth);
+  const budgetRows = finBudgetKeys.map(([key,label]) => {
+    const bud = Number(b[key]||0);
+    const real = key==='payroll' ? t.payroll : (t[key]||0);
+    return `<div class="list-item"><div class="meta"><strong>${esc(label)}</strong><small>Realisasi ${esc(idr(real))} / anggaran ${esc(idr(bud))}</small></div>${progressBar(real,bud)}</div>`;
+  }).join('');
+  return `<div class="split"><article class="card"><div class="card-head"><div><h2>Tren 6 bulan</h2><p>Pemasukan vs pengeluaran</p></div><div class="legend"><span><i style="background:#2b62da"></i>Masuk</span><span><i style="background:#e6498a"></i>Keluar</span></div></div><div class="fin-trend">${bars}</div></article>
+    <article class="card"><div class="card-head"><div><h2>Anggaran ${esc(monthName(state.finMonth))}</h2><p>Realisasi vs batas</p></div><button class="btn sm" data-action="edit-budget">Atur</button></div><div class="card-body">${budgetRows}</div></article></div>`;
+}
+function financeIncome(){
+  const q = state.finSearch.toLowerCase();
+  const list = finance.incomes.filter(x => inMonth(x.date, state.finMonth) && (!q || [x.description,x.ref].join(' ').toLowerCase().includes(q)));
+  const total = sumOf(list, x => x.amount);
+  return table('Pemasukan','Total '+monthName(state.finMonth)+': '+idr(total),
+    ['Tanggal','Sumber','Keterangan','Armada','Referensi','Jumlah','Aksi'],
+    list.map(x => [
+      fmt(x.date), esc(x.source), esc(x.description),
+      esc((finance.vehicles.find(v => v.id === x.vehicleId)||{}).plate || '—'),
+      esc(x.ref||'—'), `<span class="amount">${idr(x.amount)}</span>`,
+      `<button class="btn sm" data-action="edit-income" data-id="${escAttr(x.id)}">Ubah</button>`
+    ]));
+}
+function expenseModal(id){
+  const x = finance.expenses.find(z => z.id === id) || {date:today, category:'opex', sub:finCats.opex.subs[0], vehicleId:'', vendor:'', description:'', ref:'', method:finMethods[0], status:'lunas', amount:0, liters:0};
+  modalContext = {expenseId:id};
+  const catOpts = Object.entries(finCats).map(([k,v]) => [k,v.label]);
+  modal(id?'Ubah biaya':'Tambah biaya','Biaya operasional, transportasi, dan dapur.',
+    `<form id="expenseForm" class="form-grid">
+      ${field('Tanggal *','date','date',x.date,'required')}
+      ${selectField('Kategori *','category',catOpts,x.category)}
+      ${selectField('Sub-kategori *','sub',finCats[x.category].subs,x.sub)}
+      ${selectField('Armada','vehicleId',[['','—'],...finance.vehicles.map(v=>[v.id,v.plate+' · '+v.name])],x.vehicleId)}
+      ${field('Vendor','vendor','text',x.vendor||'','maxlength="120"')}
+      ${field('Referensi','ref','text',x.ref||'','maxlength="60"')}
+      ${selectField('Metode','method',finMethods,x.method)}
+      ${selectField('Status','status',[['lunas','Lunas'],['belum','Belum dibayar']],x.status)}
+      ${field('Jumlah (Rp) *','amount','number',x.amount,'min="1" step="1" required')}
+      ${field('Liter (transport BBM)','liters','number',x.liters||0,'min="0" step="0.1"')}
+      <div class="full">${field('Keterangan *','description','text',x.description,'required maxlength="300"')}</div>
+    </form>`,'','expenseForm');
+}
+function incomeModal(id){
+  const x = finance.incomes.find(z => z.id === id) || {date:today, source:FB, vehicleId:'', description:'', ref:'', method:finMethods[0], amount:0};
+  modalContext = {incomeId:id};
+  modal(id?'Ubah pemasukan':'Tambah pemasukan','Pemasukan di luar rekap kamar otomatis.',
+    `<form id="incomeForm" class="form-grid">
+      ${field('Tanggal *','date','date',x.date,'required')}
+      ${selectField('Sumber *','source',finIncomeSources,x.source)}
+      ${selectField('Armada','vehicleId',[['','—'],...finance.vehicles.map(v=>[v.id,v.plate+' · '+v.name])],x.vehicleId)}
+      ${selectField('Metode','method',finMethods,x.method)}
+      ${field('Referensi','ref','text',x.ref||'','maxlength="60"')}
+      ${field('Jumlah (Rp) *','amount','number',x.amount,'min="1" step="1" required')}
+      <div class="full">${field('Keterangan *','description','text',x.description,'required maxlength="300"')}</div>
+    </form>`,'','incomeForm');
+}
+function budgetModal(){
+  const b = finance.budgets[state.finMonth] || {};
+  modal('Atur anggaran', monthName(state.finMonth),
+    `<form id="budgetForm" class="form-grid">${finBudgetKeys.map(([k,label]) => field(label+' (Rp) *',k,'number',b[k]||0,'min="0" step="1" required')).join('')}</form>`,'','budgetForm');
+}
+
+/* ============================================================================
+ * ACTION HANDLERS
+ * ============================================================================ */
+const actions = {
+  'open-sidebar': () => setSidebar(true),
+  'close-sidebar': () => setSidebar(false),
+  'theme': () => { const n = document.documentElement.dataset.theme==='dark'?'light':'dark'; document.documentElement.dataset.theme = n; try { localStorage.setItem('arunika_theme', n); } catch(_) {} render(); },
+  'close-modal': () => closeModal(),
+  'modal-backdrop': (el, event) => { if(event.target === el) closeModal(); },
+  'new-booking': () => bookingModal(),
+  'new-employee': () => employeeModal(),
+  'new-attendance': () => attendanceModal(),
+  'new-loan': () => loanModal(),
+  'new-maintenance': () => hotelTaskModal('maintenance'),
+  'new-housekeeping': () => hotelTaskModal('housekeeping'),
+  'new-promo': () => toast('Form promo belum tersedia.'),
+  'new-expense': () => expenseModal(),
+  'edit-expense': id => expenseModal(id),
+  'edit-income': id => incomeModal(id),
+  'edit-budget': () => budgetModal(),
+  'edit-employee': id => employeeModal(id),
+  'employee-attendance': id => attendanceModal(id),
+  'adjust-payroll': id => adjustmentModal(id),
+  'confirm-payroll': id => confirmPayroll(id),
+  'payslip': id => payslip(id),
+  'pay-payroll': () => payPayroll(),
+  'loan-detail': id => loanDetail(id),
+  'approve-loan': id => loanDecision(id, 'Disetujui'),
+  'reject-loan': id => loanDecision(id, 'Ditolak'),
+  'decide-loan': async () => {
+    const {loanId, loanStatus} = modalContext;
+    const l = hr.loans.find(z => z.id === loanId);
+    if(!l || l.status !== 'Menunggu') return;
+    closeModal(); cloudBusy(true, 'Memperbarui status kasbon…');
+    try {
+      const updated = await dbUpdate('loans', loanId, {status: loanStatus});
+      Object.assign(l, updated);
+      render();
+      toast('Pengajuan kasbon ' + loanStatus.toLowerCase() + '.');
+    } catch(e){ toast(e.message, true); }
+    finally { cloudBusy(false); }
+  },
+  'booking-detail': id => bookingDetail(id),
+  'booking-next': async id => {
+    const b = bookings.find(z => z.id === id); if(!b) return;
+    const next = b.status === 'in-house' ? 'checked-out' : 'in-house';
+    closeModal(); cloudBusy(true, 'Memperbarui reservasi…');
+    try {
+      const updated = await dbUpdate('bookings', id, {status: next});
+      Object.assign(b, updated);
+      render();
+      toast('Status reservasi diperbarui.');
+    } catch(e){ toast(e.message, true); }
+    finally { cloudBusy(false); }
+  },
+  'room-booking': el => bookingModal(el.dataset.type || ''),
+  'advance-housekeeping': async id => {
+    const t = housekeeping.find(z => z.id === id); if(!t) return;
+    const next = t.status === 'Menunggu' ? 'Dalam proses' : 'Selesai';
+    try {
+      const updated = await dbUpdate('housekeeping', id, {status: next});
+      Object.assign(t, updated);
+      render();
+      toast('Tugas housekeeping diperbarui.');
+    } catch(e){ toast(e.message, true); }
+  },
+  'advance-maintenance': async id => {
+    const t = maintenance.find(z => z.id === id); if(!t) return;
+    const next = t.status === 'Menunggu' ? 'Dalam proses' : 'Selesai';
+    try {
+      const updated = await dbUpdate('maintenance', id, {status: next});
+      Object.assign(t, updated);
+      render();
+      toast('Tiket perawatan diperbarui.');
+    } catch(e){ toast(e.message, true); }
+  },
+  'toggle-promo': async id => {
+    const p = promos.find(z => z.id === id); if(!p) return;
+    try {
+      const updated = await dbUpdate('promos', id, {active: !p.active});
+      Object.assign(p, updated);
+      render();
+    } catch(e){ toast(e.message, true); }
+  },
+  'fin-tab': el => { state.finTab = el.dataset.tab; render(); },
+  'export-employees': () => exportData('employees'),
+  'export-attendance': () => exportData('attendance'),
+  'export-payroll': () => exportData('payroll'),
+  'export-loans': () => exportData('loans'),
+  'export-bookings': () => exportData('bookings'),
+  'export-guests': () => exportData('guests'),
+  'export-expenses': () => csv('biaya-'+state.finMonth+'.csv',
+    ['Tanggal','Kategori','Sub','Keterangan','Armada','Vendor','Status','Jumlah'],
+    finance.expenses.filter(x => inMonth(x.date, state.finMonth)).map(x => [x.date,x.category,x.sub,x.description,x.vehicleId,x.vendor,x.status,x.amount])),
+  'backup': () => download('arunika-backup-'+today+'.json',
+    JSON.stringify({employees, bookings, maintenance, housekeeping, promos, hr, finance}, null, 2), 'application/json'),
+  'print': () => window.print()
+};
+
+/* ============================================================================
+ * EVENT DELEGATION
+ * ============================================================================ */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-action],[data-cloud-action]');
+  if(!el) return;
+  if(el.dataset.cloudAction === 'logout'){ e.preventDefault(); supaLogout(); return; }
+  const action = el.dataset.action;
+  if(action === 'modal-backdrop' && e.target !== el) return;
+  const handler = actions[action];
+  if(handler){ e.preventDefault(); handler(el, e); }
+});
+document.addEventListener('input', e => {
+  const el = e.target;
+  if(el.id === 'periodFilter'){ if(el.type==='date') state.date = el.value||today; else state.month = el.value||thisMonth; render(); }
+  else if(el.id === 'finMonthFilter'){ state.finMonth = el.value||thisMonth; render(); }
+  else if(el.id === 'finSearch'){ state.finSearch = el.value; render(); }
+  else if(el.id === 'employeeSearch'){ state.search = el.value; render(); }
+  else if(el.closest('#attendanceForm')) updateAttendanceFields();
+  else if(el.closest('#adjustmentForm')) updatePayrollEstimate();
+  else if(el.closest('#bookingForm')) updateBookingEstimate();
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if(el.id === 'loanFilter'){ state.loanStatus = el.value; render(); }
+  if(el.id === 'departmentFilter'){ state.department = el.value; render(); }
+  if(el.id === 'finMonthFilter'){ state.finMonth = el.value||thisMonth; render(); }
+});
+document.addEventListener('submit', async e => {
+  e.preventDefault();
+  const form = e.target;
+  try {
+    if(form.id === 'cloudLogin'){
+      const email = form.email.value.trim(), password = form.password.value;
+      form.reset();
+      await supaLogin(email, password);
+      return;
+    }
+    if(form.id === 'employeeForm'){
+      const f = Object.fromEntries(new FormData(form));
+      const id = modalContext.employeeId;
+      const rec = { id: id||uid('EMP'), name:f.name.trim(), role:f.role.trim(), department:f.department, shift:f.shift, time:f.time, status:f.status, email:f.email.trim(), phone:f.phone.trim(), salary:Number(f.salary), allowance:Number(f.allowance) };
+      const saved = id ? await dbUpdate('employees', id, rec) : await dbInsert('employees', rec);
+      const idx = employees.findIndex(x => x.id === saved.id);
+      if(idx >= 0) employees[idx] = saved; else employees.push(saved);
+      closeModal(); render(); toast('Data karyawan disimpan.');
+    }
+    else if(form.id === 'attendanceForm'){
+      const f = Object.fromEntries(new FormData(form));
+      const existing = modalContext.attendanceId ? hr.attendance.find(a => a.id === modalContext.attendanceId) : hr.attendance.find(a => a.employeeId === f.employeeId && a.date === f.date);
+      const rec = { id: existing?.id || uid('ATT'), employeeId:f.employeeId, date:f.date, status:f.status, checkIn:f.status==='Hadir'?(f.checkIn||''):'', checkOut:f.status==='Hadir'?(f.checkOut||''):'', overtime:f.status==='Hadir'?Number(f.overtime||0):0, notes:f.notes||'' };
+      const saved = existing ? await dbUpdate('attendance', existing.id, rec) : await dbInsert('attendance', rec);
+      const idx = hr.attendance.findIndex(a => a.id === saved.id);
+      if(idx >= 0) hr.attendance[idx] = saved; else hr.attendance.push(saved);
+      closeModal(); render(); toast('Absensi disimpan.');
+    }
+    else if(form.id === 'adjustmentForm'){
+      const f = Object.fromEntries(new FormData(form));
+      const rec = { employeeId:modalContext.employeeId, month:modalContext.month, overtime:Number(f.overtime), deduction:Number(f.deduction), notes:f.notes||'' };
+      const saved = await dbUpsert('hr_adjustments', rec, 'employeeId,month');
+      hr.adjustments[modalContext.employeeId+'|'+modalContext.month] = saved;
+      closeModal(); render(); toast('Penyesuaian gaji disimpan.');
+    }
+    else if(form.id === 'loanForm'){
+      const f = Object.fromEntries(new FormData(form));
+      const amount = Number(f.amount), installment = Number(f.installment);
+      if(installment > amount){ toast('Cicilan tidak boleh melebihi jumlah kasbon.', true); return; }
+      const rec = { id:uid('KB'), employeeId:f.employeeId, date:f.date, amount, installment, reason:f.reason, status:'Menunggu', payments:[] };
+      const saved = await dbInsert('loans', rec);
+      hr.loans.push(saved);
+      closeModal(); render(); toast('Pengajuan kasbon dibuat.');
+    }
+    else if(form.id === 'bookingForm'){
+      const f = Object.fromEntries(new FormData(form));
+      const nights = Math.max(0, Math.round((new Date(f.checkOut+'T12:00:00') - new Date(f.checkIn+'T12:00:00'))/864e5));
+      if(!nights){ toast('Check-out harus setelah check-in.', true); return; }
+      const rate = (roomTypes.find(t => t[0] === f.roomType) || roomTypes[0])[1];
+      const rec = { id:'AR-'+(7600+bookings.length), guest:f.guest.trim(), email:f.email.trim(), roomType:f.roomType, roomNumber:String(101+bookings.length), checkIn:f.checkIn, checkOut:f.checkOut, nights, channel:f.channel, status:'confirmed', total:Math.round(rate*nights*1.21), payment:'Unpaid' };
+      const saved = await dbInsert('bookings', rec);
+      bookings.push(saved);
+      closeModal(); render(); toast('Reservasi dibuat.');
+    }
+    else if(form.id === 'maintenanceForm'){
+      const f = Object.fromEntries(new FormData(form));
+      const rec = { id:'MT-'+(1049+maintenance.length), room:f.room, asset:f.asset, issue:f.issue, priority:f.priority, status:'Menunggu', assignee:f.assignee, due:f.due };
+      const saved = await dbInsert('maintenance', rec);
+      maintenance.push(saved);
+      closeModal(); render(); toast('Tiket perawatan dibuat.');
+    }
+    else if(form.id === 'housekeepingForm'){
+      const f = Object.fromEntries(new FormData(form));
+      const rec = { id:'HK-'+(204+housekeeping.length), room:f.room, type:f.type, task:f.task, assignee:f.assignee, status:'Menunggu', time:f.time };
+      const saved = await dbInsert('housekeeping', rec);
+      housekeeping.push(saved);
+      closeModal(); render(); toast('Tugas housekeeping dibuat.');
+    }
+    else if(form.id === 'availabilityForm'){
+      const f = Object.fromEntries(new FormData(form));
+      $('#availabilityResult').innerHTML = availability(f.checkIn, f.checkOut, f.roomType);
+    }
+    else if(form.id === 'expenseForm'){
+      const f = Object.fromEntries(new FormData(form));
+      const id = modalContext.expenseId;
+      const rec = { id:id||uid('EXP'), date:f.date, category:f.category, sub:f.sub, vehicleId:f.vehicleId||null, vendor:f.vendor||'', description:f.description, ref:f.ref||'', method:f.method, status:f.status, paidDate:f.status==='lunas'?f.date:null, amount:Number(f.amount), liters:Number(f.liters||0) };
+      const saved = id ? await dbUpdate('expenses', id, rec) : await dbInsert('expenses', rec);
+      const idx = finance.expenses.findIndex(x => x.id === saved.id);
+      if(idx >= 0) finance.expenses[idx] = saved; else finance.expenses.push(saved);
+      closeModal(); render(); toast('Biaya disimpan.');
+    }
+    else if(form.id === 'incomeForm'){
+      const f = Object.fromEntries(new FormData(form));
+      const id = modalContext.incomeId;
+      const rec = { id:id||uid('INC'), date:f.date, source:f.source, vehicleId:f.vehicleId||null, description:f.description, ref:f.ref||'', method:f.method, amount:Number(f.amount) };
+      const saved = id ? await dbUpdate('incomes', id, rec) : await dbInsert('incomes', rec);
+      const idx = finance.incomes.findIndex(x => x.id === saved.id);
+      if(idx >= 0) finance.incomes[idx] = saved; else finance.incomes.push(saved);
+      closeModal(); render(); toast('Pemasukan disimpan.');
+    }
+    else if(form.id === 'budgetForm'){
+      const f = Object.fromEntries(new FormData(form));
+      if(!finance.budgets[state.finMonth]) finance.budgets[state.finMonth] = {};
+      for(const [k] of finBudgetKeys){
+        const rec = { month:state.finMonth, category:k, amount:Number(f[k]||0) };
+        await dbUpsert('budgets', rec, 'month,category');
+        finance.budgets[state.finMonth][k] = rec.amount;
+      }
+      closeModal(); render(); toast('Anggaran disimpan.');
+    }
+  } catch(err){ toast(err.message || 'Gagal menyimpan.', true); }
+});
+
+function setSidebar(open){ open = Boolean(open) && window.matchMedia('(max-width:800px)').matches; document.documentElement.classList.toggle('sidebar-is-open', open); $('#sidebar').classList.toggle('open', open); $('#sidebarBackdrop').classList.toggle('visible', open); $('#menuButton').setAttribute('aria-expanded', String(open)); }
+
+/* ============================================================================
+ * EXPORT / DOWNLOAD
+ * ============================================================================ */
+function download(name, text, type='text/plain'){
+  const u = URL.createObjectURL(new Blob([text], {type}));
+  const a = document.createElement('a'); a.href = u; a.download = name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 2000);
+}
+function csv(name, headers, rows){
+  const cell = v => '"' + String(v??'').replace(/^[=+@\-\t\r]/, "'$&").replace(/"/g, '""') + '"';
+  download(name, '\ufeff' + [headers, ...rows].map(r => r.map(cell).join(',')).join('\r\n'), 'text/csv;charset=utf-8');
+  toast('Ekspor berhasil: ' + rows.length + ' baris.');
+}
+function exportData(type){
+  if(type === 'employees') csv('karyawan-arunika.csv',
+    ['ID','Nama','Departemen','Jabatan','Shift','Jam','Status','Email','Telepon','Gaji Pokok','Tunjangan'],
+    employees.map(e => [e.id,e.name,e.department,e.role,e.shift,e.time,e.status,e.email,e.phone,e.salary,e.allowance]));
+  if(type === 'attendance') csv('absensi-'+state.date+'.csv',
+    ['Tanggal','ID Karyawan','Nama','Status','Jam Masuk','Jam Pulang','Terlambat (menit)','Lembur (jam)','Catatan'],
+    hr.attendance.filter(a => a.date === state.date).map(a => [a.date, a.employeeId, nameOf(a.employeeId), a.status, a.checkIn, a.checkOut, lateMinutes(a, employee(a.employeeId)||{}), a.overtime, a.notes]));
+  if(type === 'payroll') csv('gaji-'+state.month+'.csv',
+    ['Periode','ID','Nama','Pokok','Tunjangan','Lembur','Potongan Lain','Potongan Kasbon','Gaji Bersih','Status','Dicatat Dibayar'],
+    employees.filter(e => e.status !== 'Nonaktif' || hr.payroll.some(p => p.employeeId === e.id && p.month === state.month)).map(e => {
+      const p = payrollFor(e, state.month);
+      return [p.month,p.employeeId,p.name,p.base,p.allowance,p.overtime,p.deduction,p.loanTotal,p.net,p.status,p.paidAt||''];
+    }));
+  if(type === 'loans') csv('kasbon-arunika.csv',
+    ['ID','ID Karyawan','Nama','Tanggal','Jumlah','Cicilan','Sisa Saldo','Status','Keperluan'],
+    hr.loans.map(l => [l.id,l.employeeId,nameOf(l.employeeId),l.date,l.amount,l.installment,l.status==='Ditolak'?'':loanRemaining(l),l.status,l.reason]));
+  if(type === 'bookings') csv('reservasi-arunika.csv',
+    ['ID','Tamu','Email','Kamar','Check-in','Check-out','Channel','Status','Total'],
+    bookings.map(b => [b.id,b.guest,b.email,b.roomType,b.checkIn,b.checkOut,b.channel,statuses[b.status]||b.status,b.total]));
+  if(type === 'guests') csv('tamu-arunika.csv', ['Nama','Email'],
+    [...new Map(bookings.map(b => [b.email||b.guest, [b.guest, b.email]])).values()]);
+}
+
+/* ============================================================================
+ * BOOT
+ * ============================================================================ */
+$('#menuButton').innerHTML = icon('menu');
+$('#topBooking').innerHTML = icon('plus') + 'Reservasi';
+supaInit();
+</script>
+</body>
+</html>
