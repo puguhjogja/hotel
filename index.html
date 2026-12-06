@@ -1,773 +1,770 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PUGUH-JOGJA — Panel Operasional</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;padding:20px;background:linear-gradient(135deg,#e7eefb,#dbe7f6 55%,#d9d5f3);color:#16233e;font:14px/1.5 system-ui,sans-serif;min-height:100vh}
-button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.5}
-a{color:inherit;text-decoration:none}h1,h2,h3,p{margin:0}
-[hidden]{display:none!important}
-
-/* Login */
-#loginScreen{min-height:100vh;display:grid;place-items:center;padding:20px;margin:-20px}
-.loginCard{width:min(420px,100%);background:#fff;padding:32px;border-radius:16px;box-shadow:0 10px 40px #22346e20}
-.loginCard .brand{display:flex;align-items:center;gap:10px;margin-bottom:18px}
-.loginCard .mark{font-size:30px;font-weight:900;background:linear-gradient(150deg,#22b8ed,#3568ef,#8f46de);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1}
-.loginCard .name{font-size:14px;font-weight:800;letter-spacing:.05em}
-.loginCard .tag{font-size:10px;color:#64748b;letter-spacing:.1em}
-.loginCard h1{font-size:22px;margin-bottom:6px}
-.loginCard .sub{color:#64748b;font-size:13px;margin-bottom:20px}
-.loginCard form{display:flex;flex-direction:column;gap:14px}
-.loginCard label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:#475569}
-
-/* App */
-#app{max-width:1400px;margin:auto;background:#ffffffb8;border-radius:20px;border:1px solid #fff;box-shadow:0 20px 60px #22346e18;overflow:hidden}
-.header{padding:14px 22px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.brand{font-weight:800;font-size:16px;color:#2b62da;letter-spacing:.05em}
-.brand .sub{font-size:11px;font-weight:400;color:#64748b;letter-spacing:normal;margin-left:6px}
-.header-actions{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.user-info{font-size:11px;color:#10b981;font-weight:600}
-.nav{padding:10px 18px;border-bottom:1px solid #e2e8f0;display:flex;gap:4px;flex-wrap:wrap;overflow-x:auto}
-.nav a{padding:8px 12px;font-size:12px;border-radius:8px;color:#475569;white-space:nowrap;font-weight:500}
-.nav a:hover{background:#f1f5f9;color:#16233e}
-.nav a.active{background:#2b62da14;color:#2b62da;font-weight:700}
-.content{padding:20px 22px 28px;min-height:400px}
-.heading{display:flex;justify-content:space-between;gap:16px;align-items:flex-end;margin-bottom:20px;flex-wrap:wrap}
-.heading h1{font-size:24px;letter-spacing:-.02em}
-.heading p{color:#64748b;font-size:12px;margin-top:4px}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
-
-/* Common */
-.input{width:100%;padding:10px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:14px;background:#fff;color:#16233e}
-.input:focus{outline:2px solid #2b62da;border-color:transparent}
-.btn{padding:10px 16px;border:1px solid #e2e8f0;background:#fff;color:#334155;border-radius:8px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;justify-content:center;line-height:1}
-.btn:hover{border-color:#2b62da;color:#2b62da}
-.btn-primary{background:#2b62da;color:#fff;border-color:#2b62da}
-.btn-primary:hover{background:#1e4fc4;color:#fff}
-.btn-danger{color:#b72f55;background:#fee2e2;border-color:#fecaca}
-.btn-sm{padding:6px 10px;font-size:11px;border-radius:6px}
-
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:18px}
-.stat{background:#fff;padding:16px 18px;border-radius:12px;border:1px solid #e2e8f0}
-.stat-label{font-size:11px;color:#64748b;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
-.stat-value{font-size:24px;font-weight:800;margin-top:8px;font-variant-numeric:tabular-nums}
-.stat-note{font-size:11px;color:#94a3b8;margin-top:6px}
-
-.card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;margin-bottom:18px}
-.card-head{padding:16px 18px;border-bottom:1px solid #e2e8f0}
-.card-head h2{font-size:15px;font-weight:700}
-.card-head p{font-size:11px;color:#64748b;margin-top:2px}
-.card-body{padding:16px 18px}
-
-.table-scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th{padding:10px 14px;background:#f8fafc;color:#64748b;font-size:11px;text-align:left;font-weight:700;text-transform:uppercase;border-bottom:1px solid #e2e8f0;white-space:nowrap}
-td{padding:12px 14px;border-bottom:1px solid #f1f5f9;font-variant-numeric:tabular-nums}
-tr:last-child td{border-bottom:0}tbody tr:hover{background:#f8fafc}
-
-.badge{display:inline-block;padding:3px 8px;font-size:10px;font-weight:700;border-radius:5px;background:#f1f5f9;color:#475569}
-.badge.success{background:#d1fae5;color:#065f46}
-.badge.info{background:#dbeafe;color:#1e40af}
-.badge.warning{background:#fef3c7;color:#92400e}
-.badge.danger{background:#fee2e2;color:#991b1b}
-
-.banner{padding:12px 16px;background:#dbeafe;color:#1e3a8a;border-radius:10px;font-size:12px;margin-bottom:16px;line-height:1.6}
-.banner.danger{background:#fee2e2;color:#991b1b;white-space:pre-wrap;font-family:ui-monospace,monospace;font-size:11px}
-.banner.warning{background:#fef3c7;color:#78350f}
-
-.empty{padding:40px 20px;text-align:center;color:#94a3b8;font-size:13px}
-.filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 16px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:16px}
-.search{margin-left:auto;width:220px}
-
-/* Modal */
-#modalRoot{position:fixed;inset:0;z-index:100}
-.modal-bg{position:absolute;inset:0;background:#0f172a99;backdrop-filter:blur(4px);display:grid;place-items:center;padding:20px}
-.modal{width:min(600px,100%);background:#fff;border-radius:14px;max-height:90vh;overflow:auto;position:relative}
-.modal-head{padding:18px 22px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.modal-head h2{font-size:18px}
-.modal-head p{font-size:11px;color:#64748b;margin-top:4px}
-.modal-body{padding:20px 22px}
-.modal-foot{padding:14px 22px;background:#f8fafc;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:8px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.grid .full{grid-column:1/-1}
-.field{display:flex;flex-direction:column;gap:6px;min-width:0}
-.field label{font-size:12px;font-weight:600;color:#475569}
-.hint{font-size:10px;color:#94a3b8}
-
-/* Toast */
-#toasts{position:fixed;bottom:20px;right:20px;z-index:200;display:flex;flex-direction:column;gap:8px;pointer-events:none}
-.toast{padding:12px 18px;background:#fff;border-radius:10px;box-shadow:0 8px 30px #0003;font-size:13px;border-left:4px solid #10b981;max-width:400px}
-.toast.error{border-color:#ef4444}
-
-/* Busy */
-#busy{position:fixed;inset:0;background:#0f172a44;display:grid;place-items:center;z-index:150;backdrop-filter:blur(2px)}
-#busy div{padding:16px 24px;background:#fff;border-radius:12px;font-weight:600;font-size:13px;box-shadow:0 10px 40px #0003}
-
-@media(max-width:768px){.search{width:100%;margin:0}.content,.header,.nav{padding-left:16px;padding-right:16px}.heading{flex-direction:column;align-items:stretch}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PMS Hotel Bintang 5 — Front Office & Operasional</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; }
+        .font-luxury { font-family: 'Playfair Display', serif; }
+        @media print {
+            body * { visibility: hidden; }
+            #thermal-receipt, #thermal-receipt * { visibility: visible; }
+            #thermal-receipt {
+                position: absolute; left: 0; top: 0; width: 58mm;
+                font-family: monospace; font-size: 11px; color: #000; background: #fff; padding: 4px;
+            }
+        }
+    </style>
 </head>
-<body>
+<body class="text-slate-800">
 
-<!-- LOGIN SCREEN -->
-<div id="loginScreen" hidden>
-  <div class="loginCard">
-    <div class="brand">
-      <div class="mark">Λ</div>
-      <div><div class="name" id="loginBrandName">PUGUH-JOGJA</div><div class="tag">PANEL OPERASIONAL</div></div>
+    <!-- NAVBAR -->
+    <nav class="bg-slate-900 text-white border-b border-amber-500/30 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-amber-500/20 border border-amber-400 flex items-center justify-center text-amber-400">
+                    <i class="fa-solid fa-crown text-lg"></i>
+                </div>
+                <div>
+                    <h1 id="nav-hotel-name" class="font-luxury text-lg font-bold tracking-wide text-amber-400">THE GRAND ROYAL</h1>
+                    <p class="text-xs text-slate-400">5-Star Property Management System</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+                <span id="db-badge" class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                    <i class="fa-solid fa-database mr-1"></i> Mode Lokal Aktif
+                </span>
+                <button onclick="runNightAudit()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
+                    <i class="fa-solid fa-moon mr-1"></i> Night Audit
+                </button>
+                <a href="bos.html" class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold px-3.5 py-2 rounded-lg transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-chart-line"></i> Laporan Bos (P&L)
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+
+        <!-- KPI RINGKAS FRONT OFFICE -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                <p class="text-xs text-slate-500 font-medium">Okupansi Kamar</p>
+                <h3 id="kpi-occupancy" class="text-2xl font-bold text-slate-900 mt-1">0%</h3>
+                <p id="kpi-rooms-detail" class="text-xs text-emerald-600 mt-1">0 / 0 Kamar Terisi</p>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                <p class="text-xs text-slate-500 font-medium">Tamu In-House & VIP</p>
+                <h3 id="kpi-inhouse" class="text-2xl font-bold text-slate-900 mt-1">0 Tamu</h3>
+                <p id="kpi-vip" class="text-xs text-amber-600 mt-1">0 Tamu VVIP/Platinum</p>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                <p class="text-xs text-slate-500 font-medium">Pemasukan Hari Ini (Net)</p>
+                <h3 id="kpi-today-rev" class="text-2xl font-bold text-emerald-600 mt-1">Rp 0</h3>
+                <p class="text-xs text-slate-400 mt-1">Kamar, F&B, Spa & Laundry</p>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                <p class="text-xs text-slate-500 font-medium">Permintaan Butler/Eng</p>
+                <h3 id="kpi-requests" class="text-2xl font-bold text-rose-600 mt-1">0 Pending</h3>
+                <p class="text-xs text-slate-400 mt-1">SLA Respon Maks. 15 Menit</p>
+            </div>
+        </div>
+
+        <!-- TAB NAVIGASI -->
+        <div class="flex border-b border-slate-200 gap-2 overflow-x-auto">
+            <button onclick="switchTab('rooms')" id="tab-rooms" class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-amber-500 text-amber-600">
+                <i class="fa-solid fa-bed mr-1.5"></i> Status Kamar (Room Rack)
+            </button>
+            <button onclick="switchTab('reservations')" id="tab-reservations" class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800">
+                <i class="fa-solid fa-calendar-check mr-1.5"></i> Reservasi & Check-In
+            </button>
+            <button onclick="switchTab('folio')" id="tab-folio" class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800">
+                <i class="fa-solid fa-receipt mr-1.5"></i> POS & Guest Folio
+            </button>
+            <button onclick="switchTab('services')" id="tab-services" class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800">
+                <i class="fa-solid fa-bell-concierge mr-1.5"></i> Butler & Housekeeping
+            </button>
+        </div>
+
+        <!-- PANEL 1: ROOM RACK -->
+        <section id="panel-rooms" class="space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-3">
+                <h2 class="text-lg font-bold text-slate-800">Peta Status Kamar Real-Time</h2>
+                <button onclick="openModal('modal-booking')" class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-4 py-2 rounded-lg">
+                    <i class="fa-solid fa-plus mr-1.5"></i> Reservasi / Walk-In Baru
+                </button>
+            </div>
+            <div id="room-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+        </section>
+
+        <!-- PANEL 2: RESERVASI & CHECK-IN -->
+        <section id="panel-reservations" class="hidden space-y-4">
+            <div class="flex justify-between items-center">
+                <h2 class="text-lg font-bold text-slate-800">Daftar Reservasi & Tamu Menginap</h2>
+                <button onclick="openModal('modal-booking')" class="bg-slate-900 text-white text-sm font-semibold px-4 py-2 rounded-lg">
+                    + Buat Reservasi
+                </button>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                    <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                        <tr>
+                            <th class="px-4 py-3">Kode</th>
+                            <th class="px-4 py-3">Tamu & Tier VIP</th>
+                            <th class="px-4 py-3">Kamar</th>
+                            <th class="px-4 py-3">Check-In / Out</th>
+                            <th class="px-4 py-3">Tarif/Malam</th>
+                            <th class="px-4 py-3">Status</th>
+                            <th class="px-4 py-3 text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reservation-table" class="divide-y divide-slate-100"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- PANEL 3: POS & GUEST FOLIO -->
+        <section id="panel-folio" class="hidden space-y-4">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Form Tambah Transaksi POS ke Kamar -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 space-y-4 h-fit">
+                    <h3 class="font-bold text-slate-800 border-b pb-2">Posting Tagihan (F&B / Spa / Laundry)</h3>
+                    <form id="form-pos" onsubmit="addFolioCharge(event)" class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Tamu In-House</label>
+                            <select id="pos-res-id" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Departemen / Outlet</label>
+                            <select id="pos-dept" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                                <option value="FNB">Fine Dining & Room Service (F&B)</option>
+                                <option value="SPA">Royal Wellness & Spa</option>
+                                <option value="LAUNDRY">Valet Laundry & Dry Clean</option>
+                                <option value="BANQUET">Minibar & Butler Service</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Keterangan Item</label>
+                            <input type="text" id="pos-desc" required placeholder="Contoh: Wagyu Steak & Wine" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Nominal Dasar (Rp)</label>
+                            <input type="number" id="pos-amount" required min="1000" placeholder="850000" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                            <p class="text-[11px] text-slate-400 mt-1">*Otomatis ditambah Service 10% & Pajak PB1 11%</p>
+                        </div>
+                        <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-2.5 rounded-lg text-sm">
+                            Posting ke Tagihan Kamar
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Rincian Guest Folio & Cetak Struk 58mm -->
+                <div class="lg:col-span-2 bg-white p-5 rounded-xl border border-slate-200 space-y-4">
+                    <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-3">
+                        <h3 class="font-bold text-slate-800">Rincian Guest Folio & Cetak Struk 58mm</h3>
+                        <button onclick="printReceipt58mm()" class="bg-slate-900 text-white text-xs font-semibold px-3 py-2 rounded-lg">
+                            <i class="fa-solid fa-print mr-1"></i> Cetak Struk 58mm
+                        </button>
+                    </div>
+                    <div id="folio-list" class="space-y-3 max-h-[450px] overflow-y-auto"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PANEL 4: BUTLER & HOUSEKEEPING -->
+        <section id="panel-services" class="hidden space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white p-5 rounded-xl border border-slate-200 space-y-3 h-fit">
+                    <h3 class="font-bold text-slate-800 border-b pb-2">Buat Tiket Layanan Tamu</h3>
+                    <form onsubmit="addServiceRequest(event)" class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Nomor Kamar</label>
+                            <select id="srv-room-id" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Departemen</label>
+                            <select id="srv-dept" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                                <option value="Butler">VIP Butler Service</option>
+                                <option value="Housekeeping">Housekeeping / Turndown</option>
+                                <option value="Engineering">Engineering / Teknisi</option>
+                                <option value="Laundry">Express Laundry</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Prioritas</label>
+                            <select id="srv-priority" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                                <option value="VIP Urgent">VIP Urgent (SLA 10 Menit)</option>
+                                <option value="High">High</option>
+                                <option value="Normal">Normal</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Instruksi Layanan</label>
+                            <textarea id="srv-desc" required rows="2" placeholder="Contoh: Siapkan bantal bulu angsa & bunga mawar" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-slate-900 text-white font-semibold py-2 rounded-lg text-sm">Kirim Tugas</button>
+                    </form>
+                </div>
+                <div class="md:col-span-2 bg-white p-5 rounded-xl border border-slate-200">
+                    <h3 class="font-bold text-slate-800 border-b pb-2 mb-3">Antrean Tugas Butler, Housekeeping & Engineering</h3>
+                    <div id="service-list" class="space-y-2.5"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL BOOKING BARU -->
+    <div id="modal-booking" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 class="font-bold text-lg text-slate-900">Reservasi / Check-In Tamu VIP</h3>
+                <button onclick="closeModal('modal-booking')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="createReservation(event)" class="space-y-3">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Nama Lengkap Tamu</label>
+                        <input type="text" id="bk-name" required placeholder="Bpk. Wijaya Kusuma" class="w-full border rounded-lg px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">No. WhatsApp / HP</label>
+                        <input type="text" id="bk-phone" required placeholder="08123456789" class="w-full border rounded-lg px-3 py-2 text-sm">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Tier VIP / Loyalitas</label>
+                        <select id="bk-vip" class="w-full border rounded-lg px-3 py-2 text-sm">
+                            <option value="Regular">Regular Guest</option>
+                            <option value="Gold">Gold Member</option>
+                            <option value="Platinum">Platinum VIP</option>
+                            <option value="VVIP">VVIP / Royal Suite</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Channel Pemesanan</label>
+                        <select id="bk-source" class="w-full border rounded-lg px-3 py-2 text-sm">
+                            <option value="Direct">Direct Website / WA</option>
+                            <option value="OTA">OTA (Traveloka/Booking)</option>
+                            <option value="Corporate">Corporate Contract</option>
+                            <option value="Walk-in">Walk-in Front Desk</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Pilih Kamar Tersedia</label>
+                    <select id="bk-room" required class="w-full border rounded-lg px-3 py-2 text-sm"></select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Tanggal Check-In</label>
+                        <input type="date" id="bk-checkin" required class="w-full border rounded-lg px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Tanggal Check-Out</label>
+                        <input type="date" id="bk-checkout" required class="w-full border rounded-lg px-3 py-2 text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">Preferensi Khusus (Butler CRM)</label>
+                    <input type="text" id="bk-pref" placeholder="Contoh: Suhu AC 20°C, Alergi kacang, Jemput Bandara" class="w-full border rounded-lg px-3 py-2 text-sm">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-booking')" class="px-4 py-2 text-sm text-slate-600">Batal</button>
+                    <button type="submit" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-5 py-2 rounded-lg text-sm">Simpan Reservasi</button>
+                </div>
+            </form>
+        </div>
     </div>
-    <h1>Masuk</h1>
-    <p class="sub">Hanya admin. Owner buka <a href="./bos.html" style="color:#2b62da">bos.html</a>.</p>
-    <div id="loginMsg"></div>
-    <form id="loginForm">
-      <label>Email<input class="input" type="email" name="email" required autocomplete="email"></label>
-      <label>Password<input class="input" type="password" name="password" required autocomplete="current-password"></label>
-      <button type="submit" class="btn btn-primary" style="padding:12px" id="loginBtn">Masuk</button>
-    </form>
-  </div>
-</div>
 
-<!-- APP -->
-<div id="app" hidden>
-  <div class="header">
-    <div class="brand" id="appBrand">Λ PUGUH-JOGJA<span class="sub">· Panel Operasional</span></div>
-    <div class="header-actions">
-      <span class="user-info" id="userEmail">●</span>
-      <button class="btn btn-sm" id="logoutBtn">Keluar</button>
-    </div>
-  </div>
-  <div class="nav" id="nav"></div>
-  <div class="content" id="content"></div>
-</div>
+    <!-- AREA STRUK THERMAL 58MM (TERSEMBUNYI SAAT NORMAL, TAMPIL SAAT PRINT) -->
+    <div id="thermal-receipt" class="hidden"></div>
 
-<!-- MODAL -->
-<div id="modalRoot" hidden></div>
+    <script>
+        const CFG = window.HOTEL_CONFIG;
+        document.getElementById('nav-hotel-name').textContent = CFG.HOTEL_NAME;
 
-<!-- TOASTS -->
-<div id="toasts"></div>
+        const isSupabaseConfigured = CFG.SUPABASE_URL && !CFG.SUPABASE_URL.includes("YOUR_PROJECT_ID");
+        const sb = isSupabaseConfigured ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY) : null;
 
-<!-- BUSY -->
-<div id="busy" hidden><div>Memuat…</div></div>
+        if (isSupabaseConfigured) {
+            document.getElementById('db-badge').innerHTML = '<i class="fa-solid fa-cloud mr-1"></i> Supabase Terhubung';
+        }
 
-<!-- CONFIG -->
-<script src="./config.js?v=8" onerror="window.__CFG_ERR='config.js gagal dimuat (404)'"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.js"></script>
+        // STATE DATA LOKAL (FALLBACK & DEMO SIAP PAKAI)
+        const STORAGE_KEY = "pms_hotel_bintang5_data_v1";
+        let state = {
+            rooms: [
+                { id: "r1", room_number: "101", floor: 1, type_name: "Deluxe King Garden", base_rate: 2500000, housekeeping_status: "Inspected" },
+                { id: "r2", room_number: "102", floor: 1, type_name: "Deluxe King Garden", base_rate: 2500000, housekeeping_status: "Vacant Clean" },
+                { id: "r3", room_number: "201", floor: 2, type_name: "Executive Club Suite", base_rate: 4500000, housekeeping_status: "Inspected" },
+                { id: "r4", room_number: "202", floor: 2, type_name: "Executive Club Suite", base_rate: 4500000, housekeeping_status: "Occupied Dirty" },
+                { id: "r5", room_number: "301", floor: 3, type_name: "Executive Club Suite", base_rate: 4500000, housekeeping_status: "Inspected" },
+                { id: "r6", room_number: "501", floor: 5, type_name: "Presidential Royal Suite", base_rate: 15000000, housekeeping_status: "Inspected" }
+            ],
+            reservations: [
+                {
+                    id: "res-101", booking_code: "RSV-8821", guest_name: "Dr. Hendra Gunawan", phone: "0811223344",
+                    vip_tier: "VVIP", source: "Direct", room_id: "r6", room_number: "501", type_name: "Presidential Royal Suite",
+                    check_in: new Date().toISOString().split('T')[0],
+                    check_out: new Date(Date.now() + 86400000 * 2).toISOString().split('T')[0],
+                    rate_per_night: 15000000, status: "Checked-In", preferences: "Butler 24 Jam, Bantal Bulu Angsa"
+                },
+                {
+                    id: "res-102", booking_code: "RSV-8822", guest_name: "Ibu Clarissa Tan", phone: "0819876543",
+                    vip_tier: "Platinum", source: "Corporate", room_id: "r4", room_number: "202", type_name: "Executive Club Suite",
+                    check_in: new Date().toISOString().split('T')[0],
+                    check_out: new Date(Date.now() + 86400000 * 1).toISOString().split('T')[0],
+                    rate_per_night: 4500000, status: "Checked-In", preferences: "Late Check-Out 14:00"
+                }
+            ],
+            transactions: [
+                { id: "tx-1", reservation_id: "res-101", room_number: "501", guest_name: "Dr. Hendra Gunawan", dept: "ROOM", desc: "Presidential Royal Suite (1 Malam)", amount: 15000000, service: 1500000, tax: 1815000, date: new Date().toISOString().split('T')[0] },
+                { id: "tx-2", reservation_id: "res-101", room_number: "501", guest_name: "Dr. Hendra Gunawan", dept: "FNB", desc: "Private In-Room Wagyu Dinner", amount: 2400000, service: 240000, tax: 290400, date: new Date().toISOString().split('T')[0] },
+                { id: "tx-3", reservation_id: "res-102", room_number: "202", guest_name: "Ibu Clarissa Tan", dept: "ROOM", desc: "Executive Club Suite (1 Malam)", amount: 4500000, service: 450000, tax: 544500, date: new Date().toISOString().split('T')[0] },
+                { id: "tx-4", reservation_id: "res-102", room_number: "202", guest_name: "Ibu Clarissa Tan", dept: "SPA", desc: "Javanese Royal Aromatherapy Spa", amount: 1200000, service: 120000, tax: 145200, date: new Date().toISOString().split('T')[0] }
+            ],
+            expenses: [
+                { id: "exp-1", date: new Date().toISOString().split('T')[0], category: "F&B Ingredients", desc: "Bahan Baku Daging Wagyu & Seafood Restoran", vendor: "PT Boga Nusantara", amount: 3200000 },
+                { id: "exp-2", date: new Date().toISOString().split('T')[0], category: "Payroll & Service", desc: "Alokasi Gaji Harian & Lembur Staf Shift", vendor: "Internal HR", amount: 4500000 },
+                { id: "exp-3", date: new Date().toISOString().split('T')[0], category: "Utilities & Energy", desc: "Listrik Chiller AC & Air Harian", vendor: "PLN & PDAM", amount: 1850000 },
+                { id: "exp-4", date: new Date().toISOString().split('T')[0], category: "Housekeeping & Linen", desc: "Amenities Kamar VIP & Chemical Laundry", vendor: "CV Bersih Jaya", amount: 950000 }
+            ],
+            services: [
+                { id: "srv-1", room_number: "501", dept: "Butler", priority: "VIP Urgent", desc: "Siapkan Welcome Champagne & Buah Segar", status: "Pending" }
+            ]
+        };
 
-<script>
-'use strict';
+        function loadState() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                state = JSON.parse(saved);
+            } else {
+                saveState();
+            }
+        }
 
-/* ============ CONFIG VALIDATION ============ */
-const CFG = window.PUGUH_CONFIG || {};
-const SUPABASE_URL = String(CFG.SUPABASE_URL || '').trim().replace(/\/+$/, '');
-const SUPABASE_ANON_KEY = String(CFG.SUPABASE_ANON_KEY || '').trim();
-const APP_NAME = String(CFG.APP_NAME || 'PUGUH-JOGJA').trim();
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            renderAll();
+        }
 
-const cfgIssues = [];
-if(!SUPABASE_URL) cfgIssues.push('SUPABASE_URL kosong');
-else if(SUPABASE_URL.includes('YOUR-PROJECT')) cfgIssues.push('SUPABASE_URL masih "YOUR-PROJECT"');
-else if(!SUPABASE_URL.startsWith('https://')) cfgIssues.push('SUPABASE_URL harus https://');
-if(!SUPABASE_ANON_KEY) cfgIssues.push('SUPABASE_ANON_KEY kosong');
-else if(SUPABASE_ANON_KEY === 'YOUR-ANON-KEY') cfgIssues.push('SUPABASE_ANON_KEY masih placeholder');
-else if(SUPABASE_ANON_KEY.length < 30) cfgIssues.push('SUPABASE_ANON_KEY terlalu pendek (' + SUPABASE_ANON_KEY.length + ' char)');
+        const formatRp = (num) => "Rp " + Number(num || 0).toLocaleString("id-ID");
 
-if(cfgIssues.length){
-  document.body.innerHTML = '<div style="max-width:700px;margin:40px auto;background:#fff;padding:32px;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.1);font-family:system-ui">'
-    + '<h1 style="color:#dc2626;margin:0 0 8px">⚠️ Konfigurasi Bermasalah</h1>'
-    + '<div style="background:#fee2e2;color:#991b1b;padding:16px;border-radius:8px;margin:16px 0;font-family:monospace;font-size:12px;white-space:pre-wrap">' + window.__CFG_ERR + '\n' + cfgIssues.join('\n') + '</div>'
-    + '<div style="background:#dbeafe;padding:16px;border-radius:8px;font-size:13px;line-height:1.8">'
-    + '<strong>Fix:</strong><br>1. Buka <a href="./config.js" target="_blank">./config.js</a><br>2. Edit dengan nilai dari Supabase Settings → API<br>3. Ctrl+Shift+R</div>'
-    + '<button onclick="location.reload(true)" style="background:#2563eb;color:#fff;border:0;padding:12px 24px;border-radius:8px;font-size:14px;cursor:pointer;font-weight:600;margin-top:16px">🔄 Muat Ulang</button></div>';
-  throw new Error('Config invalid');
-}
+        function switchTab(tab) {
+            ['rooms', 'reservations', 'folio', 'services'].forEach(t => {
+                document.getElementById('panel-' + t).classList.add('hidden');
+                const btn = document.getElementById('tab-' + t);
+                btn.classList.remove('border-amber-500', 'text-amber-600');
+                btn.classList.add('border-transparent', 'text-slate-500');
+            });
+            document.getElementById('panel-' + tab).classList.remove('hidden');
+            const activeBtn = document.getElementById('tab-' + tab);
+            activeBtn.classList.add('border-amber-500', 'text-amber-600');
+            activeBtn.classList.remove('border-transparent', 'text-slate-500');
+        }
 
-console.log('%c[PUGUH] Config OK', 'color:#10b981;font-weight:bold');
+        function openModal(id) {
+            const today = new Date().toISOString().split('T')[0];
+            const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+            document.getElementById('bk-checkin').value = today;
+            document.getElementById('bk-checkout').value = tomorrow;
+            document.getElementById(id).classList.remove('hidden');
+            document.getElementById(id).classList.add('flex');
+        }
 
-const ADMIN_USERS_URL = SUPABASE_URL + '/functions/v1/admin-users';
-const supa = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+            document.getElementById(id).classList.remove('flex');
+        }
 
-/* ============ UTIL ============ */
-const $ = s => document.querySelector(s);
-const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const idr = n => new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n)||0);
-const compact = n => { n=Number(n)||0; const a=Math.abs(n); if(a>=1e9) return 'Rp '+(n/1e9).toFixed(1)+'M'; if(a>=1e6) return 'Rp '+(n/1e6).toFixed(1)+'jt'; if(a>=1e3) return 'Rp '+(n/1e3).toFixed(0)+'rb'; return idr(n); };
-const iso = (d=new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-const today = iso(), thisMonth = today.slice(0,7);
-const fmt = d => new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'short',year:'numeric'}).format(new Date(d+'T00:00:00'));
-const monthName = m => { const [y,mo]=m.split('-').map(Number); return new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric'}).format(new Date(y,mo-1,1)); };
-const inMonth = (date,m) => String(date||'').slice(0,7) === m;
-const sumOf = (arr, fn) => arr.reduce((s,x) => s + (Number(fn(x))||0), 0);
-const uid = p => p+'-'+(globalThis.crypto?.randomUUID?.()||Date.now().toString(36));
+        function cycleRoomStatus(roomId) {
+            const statuses = ["Inspected", "Vacant Clean", "Occupied Dirty", "Out of Order"];
+            const room = state.rooms.find(r => r.id === roomId);
+            if (!room) return;
+            const nextIdx = (statuses.indexOf(room.housekeeping_status) + 1) % statuses.length;
+            room.housekeeping_status = statuses[nextIdx];
+            saveState();
+        }
 
-function toast(text, error=false){
-  const t = document.createElement('div');
-  t.className = 'toast' + (error?' error':'');
-  t.textContent = text;
-  $('#toasts').append(t);
-  setTimeout(() => t.remove(), 5000);
-}
-function busy(on, text){ const b = $('#busy'); b.hidden = !on; if(on && text) b.firstElementChild.textContent = text; }
-function badge(text){
-  const t = ['Aktif','Hadir','Disetujui','Lunas','Dibayar','Selesai','Menginap','Paid','Admin'].includes(text)?'success'
-    :['Menunggu','Izin','Cuti','Owner'].includes(text)?'warning'
-    :['Ditolak','Alpa','Nonaktif','Staff'].includes(text)?'danger':'info';
-  return '<span class="badge '+t+'">'+esc(text)+'</span>';
-}
+        function createReservation(e) {
+            e.preventDefault();
+            const roomId = document.getElementById('bk-room').value;
+            const room = state.rooms.find(r => r.id === roomId);
+            if (!room) return alert("Pilih kamar yang tersedia!");
 
-/* ============ STATE ============ */
-let session = null;
-let employees=[], bookings=[], maintenance=[], housekeeping=[], promos=[];
-let hr = { attendance:[], loans:[], payroll:[], adjustments:{} };
-let finance = { expenses:[], incomes:[], vehicles:[], budgets:{} };
-const statuses = {confirmed:'Terkonfirmasi','in-house':'Menginap','checked-out':'Check-out',pending:'Menunggu',cancelled:'Dibatalkan'};
-const routes = [
-  ['dashboard','Dashboard'],['bookings','Reservasi'],['employees','Karyawan'],
-  ['payroll','Gaji'],['attendance','Absensi'],['loans','Kasbon'],
-  ['housekeeping','Housekeeping'],['maintenance','Perawatan'],
-  ['finance','Keuangan'],['users','Pengguna'],['settings','Pengaturan']
-];
-const state = { route:(location.hash||'').replace(/^#/,'')||'dashboard', month:thisMonth, date:today, search:'', finMonth:thisMonth };
+            const newRes = {
+                id: "res-" + Date.now(),
+                booking_code: "RSV-" + Math.floor(1000 + Math.random() * 9000),
+                guest_name: document.getElementById('bk-name').value,
+                phone: document.getElementById('bk-phone').value,
+                vip_tier: document.getElementById('bk-vip').value,
+                source: document.getElementById('bk-source').value,
+                room_id: room.id,
+                room_number: room.room_number,
+                type_name: room.type_name,
+                check_in: document.getElementById('bk-checkin').value,
+                check_out: document.getElementById('bk-checkout').value,
+                rate_per_night: room.base_rate,
+                status: "Checked-In",
+                preferences: document.getElementById('bk-pref').value || "-"
+            };
 
-/* ============ AUTH ============ */
-function showLogin(msg=''){
-  $('#loginScreen').hidden = false;
-  $('#app').hidden = true;
-  $('#loginBrandName').textContent = APP_NAME;
-  const m = $('#loginMsg');
-  m.innerHTML = msg ? `<div class="banner danger" style="white-space:pre-wrap;font-size:12px;margin-bottom:14px">${esc(msg)}</div>` : '';
-}
-function showApp(){
-  $('#loginScreen').hidden = true;
-  $('#app').hidden = false;
-  $('#appBrand').innerHTML = 'Λ ' + esc(APP_NAME) + '<span class="sub">· Panel Operasional</span>';
-  $('#userEmail').textContent = '● ' + (session?.user?.email || '');
-}
+            room.housekeeping_status = "Occupied Dirty";
+            state.reservations.unshift(newRes);
 
-async function logout(){
-  busy(true, 'Keluar…');
-  try { await supa.auth.signOut(); } catch(_) {}
-  location.reload();
-}
+            // Otomatis posting malam pertama ke Guest Folio
+            const base = room.base_rate;
+            const srv = Math.round(base * CFG.SERVICE_CHARGE_RATE);
+            const tax = Math.round((base + srv) * CFG.TAX_RATE);
+            state.transactions.unshift({
+                id: "tx-" + Date.now(),
+                reservation_id: newRes.id,
+                room_number: room.room_number,
+                guest_name: newRes.guest_name,
+                dept: "ROOM",
+                desc: `${room.type_name} (Check-In Malam 1)`,
+                amount: base,
+                service: srv,
+                tax: tax,
+                date: new Date().toISOString().split('T')[0]
+            });
 
-/* ============ DATA ============ */
-async function loadData(){
-  const results = await Promise.all([
-    supa.from('employees').select('*').order('id'),
-    supa.from('bookings').select('*').order('checkIn', {ascending:false}),
-    supa.from('maintenance').select('*').order('id', {ascending:false}),
-    supa.from('housekeeping').select('*').order('id', {ascending:false}),
-    supa.from('promos').select('*').order('id'),
-    supa.from('attendance').select('*').order('date', {ascending:false}),
-    supa.from('loans').select('*').order('date', {ascending:false}),
-    supa.from('payroll').select('*').order('paidAt', {ascending:false}),
-    supa.from('hr_adjustments').select('*'),
-    supa.from('expenses').select('*').order('date', {ascending:false}),
-    supa.from('incomes').select('*').order('date', {ascending:false}),
-    supa.from('vehicles').select('*').order('plate'),
-    supa.from('budgets').select('*')
-  ]);
-  const err = results.find(r => r.error);
-  if(err) throw new Error('DB error: ' + err.error.message);
-  const [emps,bks,mts,hks,prs,atts,lns,pays,adjs,exps,incs,vhs,bgs] = results.map(r => r.data || []);
-  employees = emps; bookings = bks; maintenance = mts; housekeeping = hks; promos = prs;
-  hr = { attendance: atts, loans: lns.map(l => ({...l, payments: l.payments || []})), payroll: pays, adjustments: {} };
-  adjs.forEach(a => { hr.adjustments[a.employeeId+'|'+a.month] = a; });
-  finance = { expenses: exps, incomes: incs, vehicles: vhs, budgets: {} };
-  bgs.forEach(b => { if(!finance.budgets[b.month]) finance.budgets[b.month] = {}; finance.budgets[b.month][b.category] = Number(b.amount); });
-}
+            saveState();
+            closeModal('modal-booking');
+            e.target.reset();
+        }
 
-async function dbInsert(t,r){ const {data,error} = await supa.from(t).insert(r).select().single(); if(error) throw error; return data; }
-async function dbUpdate(t,id,p){ const {data,error} = await supa.from(t).update(p).eq('id',id).select().single(); if(error) throw error; return data; }
-async function dbUpsert(t,r,oc){ const {data,error} = await supa.from(t).upsert(r,{onConflict:oc}).select().single(); if(error) throw error; return data; }
+        function checkOutGuest(resId) {
+            const res = state.reservations.find(r => r.id === resId);
+            if (!res) return;
+            if (!confirm(`Proses Check-Out untuk ${res.guest_name} (Kamar ${res.room_number})?`)) return;
+            res.status = "Checked-Out";
+            const room = state.rooms.find(r => r.id === res.room_id);
+            if (room) room.housekeeping_status = "Occupied Dirty";
+            saveState();
+        }
 
-/* ============ ADMIN USERS API ============ */
-async function callAdminUsers(action, payload = {}){
-  console.log('[admin-users]', action, '→', ADMIN_USERS_URL);
-  
-  const { data: { session: s }, error: sessErr } = await supa.auth.getSession();
-  if(sessErr) throw new Error('Session error: ' + sessErr.message);
-  if(!s || !s.access_token) throw new Error('Sesi habis. Silakan login ulang.');
-  
-  const role = s.user?.app_metadata?.role;
-  console.log('[admin-users] role:', role, 'email:', s.user?.email);
-  if(role !== 'admin'){
-    throw new Error('Role Anda di JWT: "' + (role||'kosong') + '". Harus admin untuk kelola user.\n\nSolusi:\n1. Logout (klik Keluar)\n2. Login ulang\n\nJika masih error, jalankan SQL:\nUPDATE auth.users SET raw_app_meta_data = coalesce(raw_app_meta_data, \'{}\'::jsonb) || \'{"role":"admin"}\'::jsonb WHERE email = \'' + (s.user?.email||'') + '\';');
-  }
-  
-  let res;
-  try {
-    res = await fetch(ADMIN_USERS_URL, {
-      method: 'POST',
-      headers: { 'Content-Type':'application/json', 'Authorization':'Bearer ' + s.access_token },
-      body: JSON.stringify({ action, ...payload })
-    });
-  } catch(netErr){
-    console.error('[admin-users] fetch error:', netErr);
-    throw new Error(
-      'Tidak bisa menghubungi Edge Function.\n\n' +
-      'URL: ' + ADMIN_USERS_URL + '\n' +
-      'Error: ' + (netErr?.message || 'Failed to fetch') + '\n\n' +
-      'Penyebab & solusi:\n' +
-      '1. Edge Function "admin-users" BELUM DEPLOY\n' +
-      '   Fix: supabase functions deploy admin-users\n' +
-      '   Atau via Dashboard → Edge Functions → Create\n\n' +
-      '2. Project PAUSED (free tier 7 hari)\n' +
-      '   Fix: buka dashboard → Resume project\n\n' +
-      '3. URL salah — cek SUPABASE_URL di config.js\n\n' +
-      'TEST: buka di browser baru:\n' + ADMIN_USERS_URL + '\n' +
-      '• JSON response = OK\n' +
-      '• 404 = belum deploy'
-    );
-  }
-  
-  console.log('[admin-users] status:', res.status);
-  const txt = await res.text();
-  let data;
-  try { data = JSON.parse(txt); }
-  catch(_){
-    throw new Error('Response bukan JSON (HTTP ' + res.status + '):\n' + txt.slice(0,300));
-  }
-  
-  if(res.status === 401) throw new Error('Unauthorized (401). Logout & login ulang.');
-  if(res.status === 403) throw new Error('Forbidden (403): ' + (data.error || 'Role bukan admin') + '\n\nLogout & login ulang untuk refresh JWT.');
-  if(!data.ok) throw new Error(data.error || ('HTTP ' + res.status));
-  
-  return data;
-}
+        function addFolioCharge(e) {
+            e.preventDefault();
+            const resId = document.getElementById('pos-res-id').value;
+            const res = state.reservations.find(r => r.id === resId);
+            if (!res) return alert("Pilih tamu in-house!");
 
-/* ============ RENDER ============ */
-function render(){
-  if(!routes.some(r => r[0] === state.route)) state.route = 'dashboard';
-  $('#nav').innerHTML = routes.map(r => `<a href="#${r[0]}" class="${state.route===r[0]?'active':''}">${esc(r[1])}</a>`).join('');
-  
-  const views = {
-    dashboard: viewDashboard, bookings: viewBookings, employees: viewEmployees,
-    payroll: viewPayroll, attendance: viewAttendance, loans: viewLoans,
-    housekeeping: viewHousekeeping, maintenance: viewMaintenance,
-    finance: viewFinance, users: viewUsers, settings: viewSettings
-  };
-  $('#content').innerHTML = views[state.route] ? views[state.route]() : viewDashboard();
-  
-  if(state.route === 'users') loadUsersList();
-}
+            const amount = Number(document.getElementById('pos-amount').value);
+            const service = Math.round(amount * CFG.SERVICE_CHARGE_RATE);
+            const tax = Math.round((amount + service) * CFG.TAX_RATE);
 
-/* ============ VIEWS ============ */
-function viewDashboard(){
-  const valid = bookings.filter(b => b.status !== 'cancelled');
-  const occupied = bookings.filter(b => b.checkIn <= today && b.checkOut > today && b.status !== 'cancelled').length;
-  const rev = valid.reduce((s,b) => s + Number(b.total||0), 0);
-  const att = hr.attendance.filter(a => a.date === today && a.status === 'Hadir');
-  return `<div class="heading"><div><h1>Dashboard</h1><p>${fmt(today)}</p></div></div>
-    <div class="stats">
-      <div class="stat"><div class="stat-label">Reservasi</div><div class="stat-value">${valid.filter(b=>b.status!=='checked-out').length}</div><div class="stat-note">Nonbatal</div></div>
-      <div class="stat"><div class="stat-label">Okupansi</div><div class="stat-value">${Math.round(occupied/60*100)}%</div><div class="stat-note">${occupied}/60 kamar</div></div>
-      <div class="stat"><div class="stat-label">Pendapatan</div><div class="stat-value">${compact(rev)}</div><div class="stat-note">Total</div></div>
-      <div class="stat"><div class="stat-label">Hadir</div><div class="stat-value">${att.length}</div><div class="stat-note">dari ${employees.length}</div></div>
-    </div>
-    <div class="card"><div class="card-head"><h2>Reservasi Terbaru</h2></div>${bookingTable(bookings.slice(0,8))}</div>`;
-}
-function bookingTable(list){
-  return `<div class="table-scroll"><table><thead><tr><th>ID</th><th>Tamu</th><th>Kamar</th><th>Check-in</th><th>Check-out</th><th>Total</th><th>Status</th></tr></thead><tbody>${
-    list.length ? list.map(b => `<tr><td style="color:#2b62da;font-weight:600">${esc(b.id)}</td><td>${esc(b.guest)}</td><td>${esc(b.roomType)}</td><td>${fmt(b.checkIn)}</td><td>${fmt(b.checkOut)}</td><td>${compact(b.total)}</td><td>${badge(statuses[b.status]||b.status)}</td></tr>`).join('')
-    : '<tr><td colspan="7" class="empty">Belum ada data</td></tr>'
-  }</tbody></table></div>`;
-}
-function viewBookings(){
-  return `<div class="heading"><div><h1>Reservasi</h1><p>${bookings.length} total</p></div></div><div class="card">${bookingTable(bookings)}</div>`;
-}
-function viewEmployees(){
-  const list = employees.filter(e => !state.search || [e.name,e.id,e.department,e.role].join(' ').toLowerCase().includes(state.search.toLowerCase()));
-  return `<div class="heading"><div><h1>Karyawan</h1><p>${employees.length} total</p></div><div class="actions"><button class="btn btn-primary" onclick="modalAddEmployee()">+ Karyawan</button></div></div>
-    <div class="stats">
-      <div class="stat"><div class="stat-label">Total</div><div class="stat-value">${employees.length}</div></div>
-      <div class="stat"><div class="stat-label">Aktif</div><div class="stat-value">${employees.filter(e=>e.status==='Aktif').length}</div></div>
-      <div class="stat"><div class="stat-label">Gaji/bln</div><div class="stat-value">${compact(employees.reduce((s,e)=>s+Number(e.salary||0),0))}</div></div>
-    </div>
-    <div class="filters"><input class="input search" type="search" placeholder="Cari…" value="${esc(state.search)}" oninput="state.search=this.value;render()"></div>
-    <div class="card"><div class="table-scroll"><table><thead><tr><th>Karyawan</th><th>Jabatan</th><th>Status</th><th>Gaji</th><th>Aksi</th></tr></thead><tbody>${
-      list.length ? list.map(e => `<tr><td><strong>${esc(e.name)}</strong><br><span style="font-size:11px;color:#64748b">${esc(e.id)} · ${esc(e.department)}</span></td><td>${esc(e.role)}</td><td>${badge(e.status)}</td><td>${idr(e.salary)}</td><td><button class="btn btn-sm" onclick="modalAddEmployee('${esc(e.id)}')">Ubah</button></td></tr>`).join('')
-      : '<tr><td colspan="5" class="empty">Tidak ada</td></tr>'
-    }</tbody></table></div></div>`;
-}
-function viewPayroll(){
-  const list = employees.filter(e => e.status !== 'Nonaktif').map(e => payrollFor(e, state.month));
-  return `<div class="heading"><div><h1>Gaji</h1><p>${state.month}</p></div></div>
-    <div class="filters"><label>Periode <input class="input" type="month" value="${state.month}" onchange="state.month=this.value;render()"></label></div>
-    <div class="card"><div class="table-scroll"><table><thead><tr><th>Karyawan</th><th>Pokok</th><th>Bersih</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${
-      list.map(p => `<tr><td>${esc(p.name)}</td><td>${idr(p.base)}</td><td><strong>${idr(p.net)}</strong></td><td>${badge(p.status)}</td><td>${p.status !== 'Dibayar' ? `<button class="btn btn-sm btn-primary" onclick="payPayroll('${esc(p.employeeId)}')">Bayar</button>` : '—'}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">Tidak ada</td></tr>'
-    }</tbody></table></div></div>`;
-}
-function payrollFor(e, month){
-  const saved = hr.payroll.find(p => p.employeeId === e.id && p.month === month);
-  if(saved) return saved;
-  const a = hr.adjustments[e.id+'|'+month] || {};
-  const base = Number(e.salary||0), allowance = Number(e.allowance||0);
-  const overtime = Number(a.overtime||0), deduction = Number(a.deduction||0);
-  const loans = hr.loans.filter(l => l.employeeId === e.id && l.status === 'Disetujui' && loanRemaining(l) > 0).map(l => ({loanId:l.id, amount: Math.min(Number(l.installment), loanRemaining(l))}));
-  const loanTotal = loans.reduce((s,l) => s + l.amount, 0);
-  return {employeeId:e.id, name:e.name, month, base, allowance, overtime, deduction, loans, loanTotal, net: base+allowance+overtime-deduction-loanTotal, status:'Belum dibayar', notes:a.notes||''};
-}
-function loanRemaining(l){ return Math.max(0, Number(l.amount) - (l.payments||[]).reduce((s,p) => s + Number(p.amount||0), 0)); }
-async function payPayroll(employeeId){
-  const e = employees.find(x => x.id === employeeId); if(!e) return;
-  const p = payrollFor(e, state.month);
-  if(!confirm(`Catat gaji ${e.name} dibayar?\n\nBersih: ${idr(p.net)}\nKasbon: ${idr(p.loanTotal)}`)) return;
-  busy(true, 'Menyimpan…');
-  try {
-    const { error } = await supa.rpc('pay_payroll', {
-      p_employee_id: p.employeeId, p_month: p.month,
-      p_payroll: {base:p.base, allowance:p.allowance, overtime:p.overtime, deduction:p.deduction, loanTotal:p.loanTotal, net:p.net, notes:p.notes||''},
-      p_loan_deductions: p.loans
-    });
-    if(error) throw error;
-    await loadData(); render(); toast('✓ Dibayar');
-  } catch(err){ alert('Gagal: ' + err.message); }
-  finally { busy(false); }
-}
-function viewAttendance(){
-  const records = hr.attendance.filter(a => a.date === state.date);
-  return `<div class="heading"><div><h1>Absensi</h1><p>${fmt(state.date)}</p></div></div>
-    <div class="filters"><label>Tanggal <input class="input" type="date" value="${state.date}" onchange="state.date=this.value;render()"></label></div>
-    <div class="card"><div class="table-scroll"><table><thead><tr><th>Karyawan</th><th>Status</th><th>Masuk</th><th>Pulang</th></tr></thead><tbody>${
-      employees.filter(e => e.status !== 'Nonaktif').map(e => {
-        const a = records.find(r => r.employeeId === e.id);
-        return `<tr><td>${esc(e.name)}</td><td>${a ? badge(a.status) : badge('Belum')}</td><td>${esc(a?.checkIn||'—')}</td><td>${esc(a?.checkOut||'—')}</td></tr>`;
-      }).join('')
-    }</tbody></table></div></div>`;
-}
-function viewLoans(){
-  return `<div class="heading"><div><h1>Kasbon</h1><p>${hr.loans.length} total</p></div></div>
-    <div class="card"><div class="table-scroll"><table><thead><tr><th>Karyawan</th><th>Tanggal</th><th>Jumlah</th><th>Sisa</th><th>Status</th></tr></thead><tbody>${
-      hr.loans.length ? hr.loans.map(l => `<tr><td>${esc(employees.find(e=>e.id===l.employeeId)?.name || '—')}</td><td>${fmt(l.date)}</td><td>${idr(l.amount)}</td><td>${idr(loanRemaining(l))}</td><td>${badge(l.status)}</td></tr>`).join('')
-      : '<tr><td colspan="5" class="empty">Belum ada</td></tr>'
-    }</tbody></table></div></div>`;
-}
-function viewHousekeeping(){
-  return `<div class="heading"><div><h1>Housekeeping</h1><p>${housekeeping.length} tugas</p></div></div>
-    <div class="card"><div class="table-scroll"><table><thead><tr><th>Kamar</th><th>Tugas</th><th>PIC</th><th>Status</th></tr></thead><tbody>${
-      housekeeping.length ? housekeeping.map(t => `<tr><td>${esc(t.room)}</td><td>${esc(t.task)}</td><td>${esc(t.assignee||'—')}</td><td>${badge(t.status)}</td></tr>`).join('')
-      : '<tr><td colspan="4" class="empty">Belum ada</td></tr>'
-    }</tbody></table></div></div>`;
-}
-function viewMaintenance(){
-  return `<div class="heading"><div><h1>Perawatan</h1><p>${maintenance.length} tiket</p></div></div>
-    <div class="card"><div class="table-scroll"><table><thead><tr><th>ID</th><th>Lokasi</th><th>Prioritas</th><th>Status</th></tr></thead><tbody>${
-      maintenance.length ? maintenance.map(t => `<tr><td>${esc(t.id)}</td><td>${esc(t.room)}</td><td>${badge(t.priority)}</td><td>${badge(t.status)}</td></tr>`).join('')
-      : '<tr><td colspan="4" class="empty">Belum ada</td></tr>'
-    }</tbody></table></div></div>`;
-}
-function viewFinance(){
-  const inc = sumOf(finance.incomes.filter(x => inMonth(x.date, state.finMonth)), x => x.amount);
-  const exp = sumOf(finance.expenses.filter(x => inMonth(x.date, state.finMonth)), x => x.amount);
-  return `<div class="heading"><div><h1>Keuangan</h1><p>${monthName(state.finMonth)}</p></div></div>
-    <div class="filters"><label>Bulan <input class="input" type="month" value="${state.finMonth}" onchange="state.finMonth=this.value;render()"></label></div>
-    <div class="stats">
-      <div class="stat"><div class="stat-label">Masuk</div><div class="stat-value">${compact(inc)}</div></div>
-      <div class="stat"><div class="stat-label">Keluar</div><div class="stat-value">${compact(exp)}</div></div>
-      <div class="stat"><div class="stat-label">Laba</div><div class="stat-value">${compact(inc-exp)}</div></div>
-    </div>`;
-}
+            state.transactions.unshift({
+                id: "tx-" + Date.now(),
+                reservation_id: res.id,
+                room_number: res.room_number,
+                guest_name: res.guest_name,
+                dept: document.getElementById('pos-dept').value,
+                desc: document.getElementById('pos-desc').value,
+                amount: amount,
+                service: service,
+                tax: tax,
+                date: new Date().toISOString().split('T')[0]
+            });
 
-/* ============ USER MANAGEMENT ============ */
-function viewUsers(){
-  return `<div class="heading"><div><h1>Manajemen Pengguna</h1><p>Kelola admin & owner</p></div>
-    <div class="actions">
-      <button class="btn" onclick="testConnection()">🔍 Test Koneksi</button>
-      <button class="btn btn-primary" onclick="modalAddUser()">+ Tambah Pengguna</button>
-    </div></div>
-    <div class="banner"><strong>Admin</strong> → panel operasional · <strong>Owner</strong> → bos.html (read-only) · <strong>Staff</strong> → tanpa akses</div>
-    <div id="userList"><div class="empty">Memuat…</div></div>`;
-}
+            saveState();
+            e.target.reset();
+            alert("Tagihan berhasil diposting ke Guest Folio kamar " + res.room_number);
+        }
 
-async function loadUsersList(){
-  const el = $('#userList'); if(!el) return;
-  el.innerHTML = '<div class="empty">Memuat…</div>';
-  try {
-    const data = await callAdminUsers('list');
-    const users = data.users || [];
-    if(!users.length){ el.innerHTML = '<div class="empty">Belum ada pengguna</div>'; return; }
-    const myEmail = session?.user?.email || '';
-    el.innerHTML = `<div class="card"><div class="table-scroll"><table><thead><tr><th>Email</th><th>Nama</th><th>Role</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${
-      users.map(u => {
-        const rb = u.role === 'admin' ? badge('Admin') : u.role === 'owner' ? badge('Owner') : badge('Staff');
-        const isSelf = u.email === myEmail;
-        return `<tr>
-          <td><strong>${esc(u.email)}</strong>${isSelf?' <span style="font-size:10px;color:#64748b">(Anda)</span>':''}</td>
-          <td>${esc(u.fullName||'—')}</td>
-          <td>${rb}</td>
-          <td>${u.emailConfirmedAt ? badge('Aktif') : badge('Belum')}</td>
-          <td>
-            <button class="btn btn-sm" onclick="modalChangeRole('${esc(u.id)}','${esc(u.role)}','${esc(u.email)}')">Role</button>
-            <button class="btn btn-sm" onclick="modalResetPassword('${esc(u.id)}','${esc(u.email)}')">Password</button>
-            ${!isSelf ? `<button class="btn btn-sm btn-danger" onclick="modalDeleteUser('${esc(u.id)}','${esc(u.email)}')">Hapus</button>` : ''}
-          </td>
-        </tr>`;
-      }).join('')
-    }</tbody></table></div></div>`;
-  } catch(e){
-    el.innerHTML = `<div class="banner danger">${esc(e.message)}</div>`;
-  }
-}
+        function addServiceRequest(e) {
+            e.preventDefault();
+            state.services.unshift({
+                id: "srv-" + Date.now(),
+                room_number: document.getElementById('srv-room-id').value,
+                dept: document.getElementById('srv-dept').value,
+                priority: document.getElementById('srv-priority').value,
+                desc: document.getElementById('srv-desc').value,
+                status: "Pending"
+            });
+            saveState();
+            e.target.reset();
+        }
 
-async function testConnection(){
-  busy(true, 'Test koneksi…');
-  try {
-    const data = await callAdminUsers('list');
-    alert('✓ Koneksi OK!\n\n' + (data.users?.length || 0) + ' pengguna ditemukan.');
-  } catch(e){
-    alert('❌ Test gagal:\n\n' + e.message);
-  } finally { busy(false); }
-}
+        function completeService(id) {
+            const srv = state.services.find(s => s.id === id);
+            if (srv) srv.status = "Completed";
+            saveState();
+        }
 
-/* ============ MODAL ============ */
-let modalContext = {};
-function openModal(title, sub, body, formId, ctx){
-  modalContext = ctx || {};
-  const footer = formId
-    ? `<button class="btn" onclick="closeModal()">Batal</button><button class="btn btn-primary" type="submit" form="${formId}">Simpan</button>`
-    : `<button class="btn" onclick="closeModal()">Tutup</button>`;
-  $('#modalRoot').innerHTML = `<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">
-    <div class="modal-head"><div><h2>${esc(title)}</h2><p>${esc(sub)}</p></div><button class="btn btn-sm" onclick="closeModal()">✕</button></div>
-    <div class="modal-body">${body}</div>
-    <div class="modal-foot">${footer}</div>
-  </div></div>`;
-  $('#modalRoot').hidden = false;
-}
-function closeModal(){
-  $('#modalRoot').hidden = true;
-  $('#modalRoot').innerHTML = '';
-  modalContext = {};
-}
+        function runNightAudit() {
+            const today = new Date().toISOString().split('T')[0];
+            const inHouse = state.reservations.filter(r => r.status === "Checked-In");
+            if (inHouse.length === 0) return alert("Tidak ada tamu Checked-In untuk Night Audit.");
 
-function modalAddUser(){
-  openModal('Tambah Pengguna', 'Buat akun dengan role.', `
-    <form id="addUserForm" class="grid">
-      <div class="field full"><label>Email *</label><input class="input" type="email" name="email" required placeholder="owner@puguh-jogja.test"></div>
-      <div class="field full"><label>Password * (min 6)</label><input class="input" type="password" name="password" required minlength="6"></div>
-      <div class="field full"><label>Nama Lengkap</label><input class="input" type="text" name="fullName" placeholder="Opsional"></div>
-      <div class="field full"><label>Role *</label>
-        <select class="input" name="role" required>
-          <option value="admin">Admin — Panel Operasional</option>
-          <option value="owner">Owner — Dashboard Pemilik</option>
-          <option value="staff">Staff — Tanpa akses</option>
-        </select>
-      </div>
-    </form>`, 'addUserForm');
-}
-function modalChangeRole(id, role, email){
-  openModal('Ubah Role', email, `
-    <form id="changeRoleForm" class="grid">
-      <div class="field full"><label>Role Baru *</label>
-        <select class="input" name="role" required>
-          <option value="admin" ${role==='admin'?'selected':''}>Admin</option>
-          <option value="owner" ${role==='owner'?'selected':''}>Owner</option>
-          <option value="staff" ${role==='staff'?'selected':''}>Staff</option>
-        </select>
-      </div>
-      <div class="hint full">User harus logout & login ulang setelah role diubah.</div>
-    </form>`, 'changeRoleForm', {userId:id});
-}
-function modalResetPassword(id, email){
-  openModal('Reset Password', email, `
-    <form id="resetPasswordForm" class="grid">
-      <div class="field full"><label>Password Baru * (min 6)</label><input class="input" type="password" name="newPassword" required minlength="6"></div>
-      <div class="field full"><label>Konfirmasi *</label><input class="input" type="password" name="confirmPassword" required minlength="6"></div>
-    </form>`, 'resetPasswordForm', {userId:id});
-}
-function modalDeleteUser(id, email){
-  modalContext = {userId:id};
-  $('#modalRoot').innerHTML = `<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">
-    <div class="modal-head"><div><h2>Hapus Pengguna?</h2><p>${esc(email)}</p></div><button class="btn btn-sm" onclick="closeModal()">✕</button></div>
-    <div class="modal-body"><p>Akun akan dihapus permanen. Tidak dapat dibatalkan.</p></div>
-    <div class="modal-foot"><button class="btn" onclick="closeModal()">Batal</button><button class="btn btn-danger" onclick="confirmDeleteUser()">Ya, Hapus</button></div>
-  </div></div>`;
-  $('#modalRoot').hidden = false;
-}
-async function confirmDeleteUser(){
-  const { userId } = modalContext;
-  if(!userId) return;
-  closeModal();
-  busy(true, 'Menghapus…');
-  try {
-    await callAdminUsers('delete', { userId });
-    toast('✓ Pengguna dihapus');
-    await loadUsersList();
-  } catch(e){ alert('Gagal: ' + e.message); }
-  finally { busy(false); }
-}
+            let count = 0;
+            inHouse.forEach(res => {
+                const base = res.rate_per_night;
+                const service = Math.round(base * CFG.SERVICE_CHARGE_RATE);
+                const tax = Math.round((base + service) * CFG.TAX_RATE);
+                state.transactions.unshift({
+                    id: "tx-na-" + Date.now() + Math.random(),
+                    reservation_id: res.id,
+                    room_number: res.room_number,
+                    guest_name: res.guest_name,
+                    dept: "ROOM",
+                    desc: `Night Audit Room Charge (${today})`,
+                    amount: base,
+                    service: service,
+                    tax: tax,
+                    date: today
+                });
+                count++;
+            });
+            saveState();
+            alert(`Night Audit selesai! ${count} kamar in-house berhasil diposting ke Guest Folio.`);
+        }
 
-function modalAddEmployee(id){
-  const e = id ? employees.find(x => x.id === id) : null;
-  const data = e || {name:'', role:'', department:'Front Office', shift:'Pagi', time:'08:00-17:00', status:'Aktif', email:'', phone:'', salary:4500000, allowance:500000};
-  const depts = ['Front Office','Housekeeping','Engineering','Revenue','Finance','Human Resource','Management','Food & Beverage'];
-  openModal(id ? 'Ubah Karyawan' : 'Tambah Karyawan', '', `
-    <form id="employeeForm" class="grid">
-      <div class="field"><label>Nama *</label><input class="input" name="name" required value="${esc(data.name)}"></div>
-      <div class="field"><label>Jabatan *</label><input class="input" name="role" required value="${esc(data.role)}"></div>
-      <div class="field"><label>Departemen</label><select class="input" name="department">${depts.map(d => `<option ${data.department===d?'selected':''}>${esc(d)}</option>`).join('')}</select></div>
-      <div class="field"><label>Status</label><select class="input" name="status">${['Aktif','Cuti','Nonaktif'].map(s => `<option ${data.status===s?'selected':''}>${esc(s)}</option>`).join('')}</select></div>
-      <div class="field"><label>Shift</label><select class="input" name="shift">${['Pagi','Siang','Malam'].map(s => `<option ${data.shift===s?'selected':''}>${esc(s)}</option>`).join('')}</select></div>
-      <div class="field"><label>Jam</label><input class="input" name="time" value="${esc(data.time)}"></div>
-      <div class="field"><label>Email</label><input class="input" type="email" name="email" value="${esc(data.email||'')}"></div>
-      <div class="field"><label>Telepon</label><input class="input" name="phone" value="${esc(data.phone||'')}"></div>
-      <div class="field"><label>Gaji Pokok</label><input class="input" type="number" name="salary" min="0" required value="${data.salary}"></div>
-      <div class="field"><label>Tunjangan</label><input class="input" type="number" name="allowance" min="0" required value="${data.allowance}"></div>
-    </form>`, 'employeeForm', {employeeId:id});
-}
+        function printReceipt58mm() {
+            const resId = document.getElementById('pos-res-id').value;
+            const res = state.reservations.find(r => r.id === resId) || state.reservations[0];
+            if (!res) return alert("Belum ada data tamu.");
 
-/* ============ FORM SUBMIT (delegated) ============ */
-document.addEventListener('submit', async e => {
-  const form = e.target;
-  if(!form.id) return;
-  e.preventDefault();
-  
-  // LOGIN
-  if(form.id === 'loginForm'){
-    const data = new FormData(form);
-    const btn = $('#loginBtn');
-    btn.disabled = true; btn.textContent = 'Memeriksa…';
-    try {
-      const { data: { session: s }, error } = await supa.auth.signInWithPassword({
-        email: String(data.get('email')).trim(),
-        password: String(data.get('password'))
-      });
-      if(error) throw error;
-      if(!s) throw new Error('Sesi tidak terbentuk');
-      location.reload();
-    } catch(err){
-      btn.disabled = false; btn.textContent = 'Masuk';
-      const msg = err.message?.toLowerCase().includes('invalid') ? 'Email atau password salah.' : err.message;
-      showLogin(msg);
-    }
-    return;
-  }
-  
-  // ADD USER
-  if(form.id === 'addUserForm'){
-    const f = Object.fromEntries(new FormData(form));
-    if(f.password.length < 6){ alert('Password minimal 6 karakter'); return; }
-    closeModal();
-    busy(true, 'Membuat pengguna…');
-    try {
-      await callAdminUsers('create', { email:f.email.trim(), password:f.password, role:f.role, fullName:(f.fullName||'').trim() });
-      toast('✓ Pengguna berhasil dibuat');
-      await loadUsersList();
-    } catch(err){
-      alert('Gagal membuat pengguna:\n\n' + err.message);
-    } finally { busy(false); }
-    return;
-  }
-  
-  // CHANGE ROLE
-  if(form.id === 'changeRoleForm'){
-    const f = Object.fromEntries(new FormData(form));
-    const { userId } = modalContext;
-    closeModal();
-    busy(true, 'Mengubah role…');
-    try {
-      await callAdminUsers('update-role', { userId, role: f.role });
-      toast('✓ Role diubah. User harus logout & login ulang.');
-      await loadUsersList();
-    } catch(err){ alert('Gagal ubah role:\n\n' + err.message); }
-    finally { busy(false); }
-    return;
-  }
-  
-  // RESET PASSWORD
-  if(form.id === 'resetPasswordForm'){
-    const f = Object.fromEntries(new FormData(form));
-    if(f.newPassword !== f.confirmPassword){ alert('Konfirmasi tidak cocok'); return; }
-    if(f.newPassword.length < 6){ alert('Password minimal 6'); return; }
-    const { userId } = modalContext;
-    closeModal();
-    busy(true, 'Reset password…');
-    try {
-      await callAdminUsers('reset-password', { userId, newPassword: f.newPassword });
-      toast('✓ Password direset');
-    } catch(err){ alert('Gagal reset:\n\n' + err.message); }
-    finally { busy(false); }
-    return;
-  }
-  
-  // EMPLOYEE
-  if(form.id === 'employeeForm'){
-    const f = Object.fromEntries(new FormData(form));
-    const id = modalContext.employeeId;
-    const rec = {
-      id: id || uid('EMP'),
-      name: f.name.trim(), role: f.role.trim(), department: f.department,
-      shift: f.shift, time: f.time, status: f.status,
-      email: f.email||'', phone: f.phone||'',
-      salary: Number(f.salary), allowance: Number(f.allowance)
-    };
-    closeModal();
-    busy(true, 'Menyimpan…');
-    try {
-      const saved = id ? await dbUpdate('employees', id, rec) : await dbInsert('employees', rec);
-      const idx = employees.findIndex(x => x.id === saved.id);
-      if(idx >= 0) employees[idx] = saved; else employees.push(saved);
-      render(); toast('✓ Disimpan');
-    } catch(err){ alert('Gagal: ' + err.message); }
-    finally { busy(false); }
-    return;
-  }
-});
+            const txs = state.transactions.filter(t => t.reservation_id === res.id);
+            let subTotal = 0, totalSrv = 0, totalTax = 0;
+            txs.forEach(t => { subTotal += t.amount; totalSrv += t.service; totalTax += t.tax; });
+            const grandTotal = subTotal + totalSrv + totalTax;
 
-/* ============ NAV & AUTH LISTENER ============ */
-window.addEventListener('hashchange', () => {
-  state.route = (location.hash||'').replace(/^#/,'')||'dashboard';
-  if(session && !$('#app').hidden) render();
-});
+            const receiptEl = document.getElementById('thermal-receipt');
+            receiptEl.classList.remove('hidden');
+            receiptEl.innerHTML = `
+                <div style="text-align:center; border-bottom:1px dashed #000; padding-bottom:4px; margin-bottom:4px;">
+                    <strong>${CFG.HOTEL_NAME}</strong><br>
+                    ${CFG.HOTEL_ADDRESS}<br>
+                    Telp: ${CFG.HOTEL_PHONE}
+                </div>
+                <div>
+                    Folio: ${res.booking_code}<br>
+                    Tamu : ${res.guest_name} (${res.vip_tier})<br>
+                    Kamar: ${res.room_number}
+                </div>
+                <div style="border-top:1px dashed #000; border-bottom:1px dashed #000; margin:4px 0; padding:4px 0;">
+                    ${txs.map(t => `<div style="display:flex;justify-content:space-between;"><span>${t.desc.slice(0,18)}</span><span>${t.amount.toLocaleString('id-ID')}</span></div>`).join('')}
+                </div>
+                <div style="display:flex;justify-content:space-between;"><span>Subtotal</span><span>${subTotal.toLocaleString('id-ID')}</span></div>
+                <div style="display:flex;justify-content:space-between;"><span>Service 10%</span><span>${totalSrv.toLocaleString('id-ID')}</span></div>
+                <div style="display:flex;justify-content:space-between;"><span>PB1 Tax 11%</span><span>${totalTax.toLocaleString('id-ID')}</span></div>
+                <div style="display:flex;justify-content:space-between;font-weight:bold;border-top:1px dashed #000;margin-top:4px;padding-top:4px;">
+                    <span>TOTAL</span><span>Rp ${grandTotal.toLocaleString('id-ID')}</span>
+                </div>
+                <div style="text-align:center;margin-top:8px;">Terima Kasih Atas Kunjungan Anda</div>
+            `;
+            window.print();
+            receiptEl.classList.add('hidden');
+        }
 
-$('#logoutBtn').addEventListener('click', logout);
+        function renderAll() {
+            const today = new Date().toISOString().split('T')[0];
+            const inHouse = state.reservations.filter(r => r.status === "Checked-In");
+            const occPct = Math.round((inHouse.length / state.rooms.length) * 100);
 
-supa.auth.onAuthStateChange((event) => {
-  if(event === 'SIGNED_OUT' && !$('#app').hidden){
-    location.reload();
-  }
-});
+            document.getElementById('kpi-occupancy').textContent = occPct + "%";
+            document.getElementById('kpi-rooms-detail').textContent = `${inHouse.length} / ${state.rooms.length} Kamar Terisi`;
+            document.getElementById('kpi-inhouse').textContent = `${inHouse.length} Tamu`;
+            const vipCount = inHouse.filter(r => r.vip_tier === "VVIP" || r.vip_tier === "Platinum").length;
+            document.getElementById('kpi-vip').textContent = `${vipCount} Tamu VVIP/Platinum`;
 
-/* ============ BOOT ============ */
-async function boot(){
-  busy(true, 'Memeriksa sesi…');
-  try {
-    const { data: { session: s }, error } = await supa.auth.getSession();
-    if(error) throw error;
-    
-    if(!s){
-      busy(false);
-      showLogin();
-      return;
-    }
-    
-    session = s;
-    const role = s.user?.app_metadata?.role;
-    console.log('[boot] User:', s.user.email, 'Role:', role);
-    
-    if(role !== 'admin'){
-      busy(false);
-      await supa.auth.signOut();
-      showLogin(
-        'Akun Anda bukan admin (role: "' + (role||'kosong') + '").\n\n' +
-        'Untuk jadi admin, jalankan SQL di Supabase:\n\n' +
-        'UPDATE auth.users\nSET raw_app_meta_data = coalesce(raw_app_meta_data, \'{}\'::jsonb) || \'{"role":"admin"}\'::jsonb\nWHERE email = \'' + s.user.email + '\';\n\n' +
-        'Kemudian LOGIN ULANG di sini.'
-      );
-      return;
-    }
-    
-    await loadData();
-    busy(false);
-    showApp();
-    render();
-  } catch(err){
-    busy(false);
-    console.error('[boot] Error:', err);
-    showLogin('Gagal memuat: ' + err.message);
-  }
-}
+            const todayRev = state.transactions.filter(t => t.date === today).reduce((acc, t) => acc + t.amount, 0);
+            document.getElementById('kpi-today-rev').textContent = formatRp(todayRev);
 
-boot();
-</script>
+            const pendingSrv = state.services.filter(s => s.status === "Pending").length;
+            document.getElementById('kpi-requests').textContent = `${pendingSrv} Pending`;
+
+            // Render Room Grid
+            const statusColor = {
+                "Inspected": "bg-emerald-50 border-emerald-200 text-emerald-700",
+                "Vacant Clean": "bg-sky-50 border-sky-200 text-sky-700",
+                "Occupied Dirty": "bg-amber-50 border-amber-200 text-amber-700",
+                "Out of Order": "bg-rose-50 border-rose-200 text-rose-700"
+            };
+            document.getElementById('room-grid').innerHTML = state.rooms.map(r => {
+                const occupant = inHouse.find(res => res.room_id === r.id);
+                return `
+                <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-start">
+                            <span class="text-xl font-bold text-slate-900">#${r.room_number}</span>
+                            <button onclick="cycleRoomStatus('${r.id}')" title="Klik untuk ubah status HK" class="text-[11px] font-semibold px-2.5 py-1 rounded-full border ${statusColor[r.housekeeping_status]}">
+                                ${r.housekeeping_status}
+                            </button>
+                        </div>
+                        <p class="text-xs font-semibold text-slate-600 mt-1">${r.type_name}</p>
+                        <p class="text-xs text-amber-600 font-bold mt-0.5">${formatRp(r.base_rate)} / malam</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 text-xs">
+                        ${occupant
+                            ? `<div class="flex items-center justify-between"><span class="font-semibold text-slate-800"><i class="fa-solid fa-user-tie text-amber-500 mr-1"></i>${occupant.guest_name}</span><span class="px-1.5 py-0.5 bg-slate-900 text-amber-400 rounded text-[10px]">${occupant.vip_tier}</span></div>`
+                            : `<span class="text-slate-400 italic">Siap untuk Check-In</span>`
+                        }
+                    </div>
+                </div>`;
+            }).join('');
+
+            // Populate Dropdowns
+            const availableRooms = state.rooms.filter(r => !inHouse.some(res => res.room_id === r.id) && r.housekeeping_status !== "Out of Order");
+            document.getElementById('bk-room').innerHTML = availableRooms.map(r => `<option value="${r.id}">Kamar ${r.room_number} - ${r.type_name} (${formatRp(r.base_rate)})</option>`).join('');
+            document.getElementById('pos-res-id').innerHTML = inHouse.map(r => `<option value="${r.id}">Kamar ${r.room_number} — ${r.guest_name} (${r.vip_tier})</option>`).join('');
+            document.getElementById('srv-room-id').innerHTML = state.rooms.map(r => `<option value="${r.room_number}">Kamar ${r.room_number} (${r.type_name})</option>`).join('');
+
+            // Render Reservations Table
+            document.getElementById('reservation-table').innerHTML = state.reservations.map(r => `
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3 font-mono text-xs font-bold">${r.booking_code}</td>
+                    <td class="px-4 py-3">
+                        <div class="font-semibold text-slate-900">${r.guest_name} <span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">${r.vip_tier}</span></div>
+                        <div class="text-xs text-slate-400">${r.phone} • Pref: ${r.preferences}</div>
+                    </td>
+                    <td class="px-4 py-3 font-semibold">#${r.room_number} (${r.type_name})</td>
+                    <td class="px-4 py-3 text-xs">${r.check_in} s/d ${r.check_out}</td>
+                    <td class="px-4 py-3 font-semibold text-slate-700">${formatRp(r.rate_per_night)}</td>
+                    <td class="px-4 py-3">
+                        <span class="text-xs px-2 py-1 rounded-full font-semibold ${r.status === 'Checked-In' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${r.status}</span>
+                    </td>
+                    <td class="px-4 py-3 text-right">
+                        ${r.status === 'Checked-In'
+                            ? `<button onclick="checkOutGuest('${r.id}')" class="text-xs bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-lg font-semibold">Check-Out</button>`
+                            : `<span class="text-xs text-slate-400">Selesai</span>`}
+                    </td>
+                </tr>
+            `).join('');
+
+            // Render Folio List
+            document.getElementById('folio-list').innerHTML = state.transactions.map(t => `
+                <div class="flex items-center justify-between p-3 rounded-lg border border-slate-100 bg-slate-50">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-white">${t.dept}</span>
+                            <span class="text-xs font-bold text-slate-700">Kamar #${t.room_number} (${t.guest_name})</span>
+                        </div>
+                        <p class="text-sm font-medium text-slate-900 mt-1">${t.desc}</p>
+                        <p class="text-[11px] text-slate-400">${t.date} • Base: ${formatRp(t.amount)} + Srv: ${formatRp(t.service)} + Tax: ${formatRp(t.tax)}</p>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-sm font-bold text-emerald-700">${formatRp(t.amount + t.service + t.tax)}</span>
+                    </div>
+                </div>
+            `).join('');
+
+            // Render Services
+            document.getElementById('service-list').innerHTML = state.services.map(s => `
+                <div class="flex items-center justify-between p-3 rounded-lg border ${s.status === 'Pending' ? 'border-amber-200 bg-amber-50/50' : 'border-slate-100 bg-slate-50'}">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-sm text-slate-900">Kamar #${s.room_number}</span>
+                            <span class="text-[11px] px-2 py-0.5 rounded bg-indigo-100 text-indigo-700 font-semibold">${s.dept}</span>
+                            <span class="text-[11px] px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-semibold">${s.priority}</span>
+                        </div>
+                        <p class="text-sm text-slate-700 mt-1">${s.desc}</p>
+                    </div>
+                    <div>
+                        ${s.status === 'Pending'
+                            ? `<button onclick="completeService('${s.id}')" class="bg-emerald-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Selesaikan</button>`
+                            : `<span class="text-xs text-emerald-600 font-bold"><i class="fa-solid fa-check-circle"></i> Selesai</span>`}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        
+        // ====================================================================
+        // INTEGRASI SINKRONISASI SUPABASE (OTOMATIS AKTIF JIKA CONFIG DIISI)
+        // ====================================================================
+        async function syncFromSupabase() {
+            if (!sb) return;
+            try {
+                const [{ data: dbRooms }, { data: dbRes }, { data: dbTx }, { data: dbExp }, { data: dbSrv }] = await Promise.all([
+                    sb.from('rooms').select('id, room_number, floor, housekeeping_status, room_types(name, base_rate)').order('room_number'),
+                    sb.from('reservations').select('id, booking_code, check_in_date, check_out_date, rate_per_night, status, notes, guests(full_name, phone, vip_tier), rooms(id, room_number, room_types(name))').order('created_at', { ascending: false }),
+                    sb.from('folio_transactions').select('id, department_code, description, amount, tax_amount, service_charge, transaction_date, folios(reservation_id, reservations(rooms(room_number), guests(full_name)))').order('created_at', { ascending: false }),
+                    sb.from('expenses').select('*').order('expense_date', { ascending: false }),
+                    sb.from('service_requests').select('id, department, description, priority, status, rooms(room_number)').order('created_at', { ascending: false })
+                ]);
+
+                if (dbRooms && dbRooms.length > 0) {
+                    state.rooms = dbRooms.map(r => ({
+                        id: r.id,
+                        room_number: r.room_number,
+                        floor: r.floor,
+                        type_name: r.room_types?.name || "Suite",
+                        base_rate: Number(r.room_types?.base_rate || 2500000),
+                        housekeeping_status: r.housekeeping_status
+                    }));
+                }
+                if (dbRes) {
+                    state.reservations = dbRes.map(res => ({
+                        id: res.id,
+                        booking_code: res.booking_code,
+                        guest_name: res.guests?.full_name || "Tamu",
+                        phone: res.guests?.phone || "-",
+                        vip_tier: res.guests?.vip_tier || "Regular",
+                        source: "Direct",
+                        room_id: res.rooms?.id || "",
+                        room_number: res.rooms?.room_number || "-",
+                        type_name: res.rooms?.room_types?.name || "",
+                        check_in: res.check_in_date,
+                        check_out: res.check_out_date,
+                        rate_per_night: Number(res.rate_per_night || 0),
+                        status: res.status,
+                        preferences: res.notes || "-"
+                    }));
+                }
+                if (dbTx) {
+                    state.transactions = dbTx.map(t => ({
+                        id: t.id,
+                        reservation_id: t.folios?.reservation_id || "",
+                        room_number: t.folios?.reservations?.rooms?.room_number || "-",
+                        guest_name: t.folios?.reservations?.guests?.full_name || "Tamu",
+                        dept: t.department_code,
+                        desc: t.description,
+                        amount: Number(t.amount || 0),
+                        service: Number(t.service_charge || 0),
+                        tax: Number(t.tax_amount || 0),
+                        date: t.transaction_date
+                    }));
+                }
+                if (dbExp) {
+                    state.expenses = dbExp.map(e => ({
+                        id: e.id,
+                        date: e.expense_date,
+                        category: e.category,
+                        desc: e.description,
+                        vendor: e.vendor_name || "-",
+                        amount: Number(e.amount || 0)
+                    }));
+                }
+                if (dbSrv) {
+                    state.services = dbSrv.map(s => ({
+                        id: s.id,
+                        room_number: s.rooms?.room_number || "-",
+                        dept: s.department,
+                        priority: s.priority,
+                        desc: s.description,
+                        status: s.status
+                    }));
+                }
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                renderAll();
+            } catch (err) {
+                console.warn("Fallback ke LocalStorage:", err.message);
+            }
+        }
+
+        loadState();
+        renderAll();
+        if (sb) syncFromSupabase();
+    </script>
 </body>
 </html>
