@@ -72,7 +72,8 @@ label{display:grid;gap:5px;font-size:12.5px;font-weight:600;color:var(--mute)}
 <div id="root"></div><div class="mask" id="m"><div class="modal" id="mb"></div></div>
 <script>
 /* ISI dengan URL Edge Function Supabase (contoh: https://xxxx.supabase.co/functions/v1/api). Kosong = mode demo (data di browser). */
-const API_URL='https://kahlagwcvwbtdqvodapt.supabase.co/rest/v1';
+const DEFAULT_API_URL='https://kahlagwcvwbtdqvodapt.supabase.co/rest/v1/';
+const getApiUrl=()=>{const u=(localStorage.pj_api!==undefined?localStorage.pj_api:DEFAULT_API_URL).trim();return(!u||u.includes('GANTI-PROJECT-ID-ANDA'))?'':u};
 const $=s=>document.querySelector(s),h=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),
 rp=n=>'Rp '+Number(n||0).toLocaleString('id-ID'),today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)},
 ini=n=>String(n||'?').split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase();
@@ -95,8 +96,9 @@ const LB={oleh:'Dibuat oleh',nomor:'Nomor RAB',proyek:'Proyek',tanggal:'Tanggal'
 
 /* ===== Data layer ===== */
 async function api(a,s,d){
- if(!API_URL)return mock(a,s,d);
- const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a,s,d,tk:TK})}),j=await r.json();
+ const url=getApiUrl();if(!url)return mock(a,s,d);
+ let r;try{r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a,s,d,tk:TK})})}catch(e){throw Error('Gagal terhubung ke server Supabase. Periksa URL Edge Function atau koneksi internet.')}
+ const j=await r.json();
  if(j.err){if(/Sesi/.test(j.err))logout();throw Error(j.err)}return j.data}
 function seed(){const id=()=>Math.random().toString(36).slice(2,9),t=today();
  const db={users:[{id:'1',nama:'Administrator',username:'admin',password:'admin123',role:'admin',aktif:'Ya'}],
@@ -137,9 +139,12 @@ function pad(c){const x=c.getContext('2d');let d=0,e=0;x.lineWidth=2.5;x.lineCap
  return{empty:()=>!e,clear:()=>{x.clearRect(0,0,c.width,c.height);e=0},get:()=>c.toDataURL()}}
 
 /* ===== Auth & shell ===== */
-function loginUI(){$('#root').innerHTML=`<div class="card lg"><div class="logo"><svg width="34" height="34" viewBox="0 0 34 34"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3b5bdb"/><stop offset="1" stop-color="#8b6cf0"/></linearGradient></defs><path d="M4 30L17 4l13 26h-7l-6-12-6 12z" fill="url(#lg)"/></svg><div>PUGUH-JOGJA<small>Manajemen konstruksi</small></div></div>
-<label>Username<input id="u" autocomplete="username"></label><label>Kata sandi<input id="p" type="password" autocomplete="current-password" onkeydown="event.key=='Enter'&&login()"></label>
-<button class="btn" onclick="login()">Masuk</button>${API_URL?'':'<small class="lb">Mode demo: admin / admin123</small>'}</div>`}
+function setApiUI(){const cur=getApiUrl();const v=prompt('Masukkan URL Supabase Edge Function (contoh: https://xxxx.supabase.co/functions/v1/api).\nKosongkan untuk menggunakan Mode Demo (penyimpanan browser):',cur);if(v===null)return;localStorage.pj_api=v.trim();loginUI();toast(v.trim()?'URL Supabase disimpan':'Beralih ke Mode Demo')}
+function loginUI(){const u=getApiUrl();$('#root').innerHTML=`<div class="card lg"><div class="logo"><svg width="34" height="34" viewBox="0 0 34 34"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3b5bdb"/><stop offset="1" stop-color="#8b6cf0"/></linearGradient></defs><path d="M4 30L17 4l13 26h-7l-6-12-6 12z" fill="url(#lg)"/></svg><div>PUGUH-JOGJA<small>Manajemen konstruksi</small></div></div>
+<label>Username<input id="u" value="admin" autocomplete="username"></label><label>Kata sandi<input id="p" type="password" value="admin123" autocomplete="current-password" onkeydown="event.key=='Enter'&&login()"></label>
+<button class="btn" onclick="login()">Masuk</button>
+<small class="lb">${u?'Server: Supabase ('+h(u.replace(/^https?:\/\//,'').slice(0,28))+'…)':'Mode Demo Lokal · Default: <b>admin</b> / <b>admin123</b>'}</small>
+<button type="button" class="ghost" style="font-size:12px;padding:7px 10px" onclick="setApiUI()">⚙ Atur URL Server Supabase</button></div>`}
 async function login(){try{const r=await api('login','',{u:$('#u').value.trim(),p:$('#p').value});TK=r.tk;ME=r.user;sessionStorage.tk=TK;sessionStorage.me=JSON.stringify(ME);start()}catch(e){toast(e.message,1)}}
 function logout(){sessionStorage.clear();TK='';ME=null;loginUI()}
 async function start(){
