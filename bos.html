@@ -9,7 +9,7 @@
 *{box-sizing:border-box}body{margin:0;padding:20px;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}button{font:inherit;cursor:pointer}a{color:var(--primary);text-decoration:none}h1,h2,h3,p{margin:0}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;max-width:1400px;margin:0 auto 24px;padding:16px 20px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);flex-wrap:wrap}
 .brand{font-size:18px;font-weight:800;letter-spacing:.05em;color:var(--primary)}.brand .sub{font-size:13px;font-weight:400;color:var(--muted);letter-spacing:normal}
-.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.btn{padding:8px 14px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:9px;font-size:13px;font-weight:600;transition:.15s}.btn:hover{border-color:var(--primary);color:var(--primary)}.btn-primary{background:var(--primary);color:#fff;border-color:var(--primary)}.btn-primary:hover{background:var(--primary);color:#fff;filter:brightness(1.1)}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.btn{padding:8px 14px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:9px;font-size:13px;font-weight:600;transition:.15s}.btn:hover{border-color:var(--primary);color:var(--primary)}.btn-primary{background:var(--primary);color:#fff;border-color:var(--primary)}.btn-primary:hover{filter:brightness(1.1)}
 .view-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;background:var(--primary-soft);color:var(--primary);border-radius:20px;font-size:12px;font-weight:700}
 main{max-width:1400px;margin:0 auto}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:20px}.kpi{padding:22px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
@@ -48,14 +48,19 @@ footer{max-width:1400px;margin:30px auto 10px;text-align:center;font-size:12px;c
 <div id="busy" hidden><div>Memuat data…</div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.js"></script>
-<script src="./config.js"></script>
+<script src="./config.js" onerror="window.__CONFIG_LOAD_ERROR='config.js tidak ditemukan (404)'"></script>
 <script>
 'use strict';
+
 const CFG = window.PUGUH_CONFIG || {};
-const SUPABASE_URL = CFG.SUPABASE_URL || '';
-const SUPABASE_ANON_KEY = CFG.SUPABASE_ANON_KEY || '';
-const APP_NAME = CFG.APP_NAME || 'PUGUH-JOGJA';
-const CONFIG_OK = SUPABASE_URL.startsWith('https://') && SUPABASE_ANON_KEY.length > 50;
+const _clean = v => String(v || '').trim();
+const SUPABASE_URL = _clean(CFG.SUPABASE_URL).replace(/\/+$/, '');
+const SUPABASE_ANON_KEY = _clean(CFG.SUPABASE_ANON_KEY);
+const APP_NAME = _clean(CFG.APP_NAME) || 'PUGUH-JOGJA';
+const _isUrl = /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(SUPABASE_URL);
+const _isKey = SUPABASE_ANON_KEY.length >= 20 && !SUPABASE_ANON_KEY.includes('YOUR-');
+const CONFIG_OK = _isUrl && _isKey;
+console.log('[config]', { url: SUPABASE_URL || '(empty)', keyLen: SUPABASE_ANON_KEY.length, urlOk: _isUrl, keyOk: _isKey, loadError: window.__CONFIG_LOAD_ERROR || null });
 const supa = CONFIG_OK ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
 const $ = (s,r=document) => r.querySelector(s);
@@ -81,11 +86,18 @@ function showGate(message=''){
   const gate = document.getElementById('gate'); if(!gate) return;
   gate.hidden = false;
   if(!CONFIG_OK){
-    gate.innerHTML = `<div class="gate-card"><div class="gate-brand">Λ ${esc(APP_NAME)}</div><h1>⚠️ Konfigurasi belum diisi</h1><p>Buka <code>config.js</code>, isi <code>SUPABASE_URL</code> + <code>SUPABASE_ANON_KEY</code>.</p></div>`;
+    const issues = [];
+    if(window.__CONFIG_LOAD_ERROR) issues.push(window.__CONFIG_LOAD_ERROR);
+    else if(!window.PUGUH_CONFIG) issues.push('config.js tidak memuat window.PUGUH_CONFIG');
+    if(!SUPABASE_URL) issues.push('SUPABASE_URL kosong');
+    else if(!_isUrl) issues.push('SUPABASE_URL format salah');
+    if(!SUPABASE_ANON_KEY) issues.push('SUPABASE_ANON_KEY kosong');
+    else if(!_isKey) issues.push('SUPABASE_ANON_KEY tidak valid');
+    gate.innerHTML = `<div class="gate-card"><div class="gate-brand">Λ ${esc(APP_NAME)}</div><h1>⚠️ Konfigurasi Belum Valid</h1><p>File <code>config.js</code> belum diisi atau tidak ditemukan.</p><div class="gate-error"><strong>Masalah:</strong><br>${issues.map(i => '• ' + esc(i)).join('<br>')}</div><div style="padding:14px;background:#f1f5f9;border-radius:9px;font-size:12px;line-height:1.7;color:#334155;margin-top:16px"><strong>Cara perbaikan:</strong><br>1. Buka <a href="./config.js" target="_blank">./config.js</a> di browser — harus muncul isi file.<br>2. Jika 404 → upload <code>config.js</code> ke folder yang sama dengan <code>bos.html</code>.<br>3. Jika ada → edit isinya dengan nilai dari Supabase → Settings → API.<br>4. Save, lalu hard refresh (Ctrl+Shift+R).</div><div style="margin-top:16px;font-size:10px;color:#64748b">URL: ${esc(SUPABASE_URL||'(kosong)')} · Key len: ${SUPABASE_ANON_KEY.length}</div><button class="btn btn-primary" onclick="location.reload(true)" style="width:100%;margin-top:16px">🔄 Muat Ulang</button></div>`;
     return;
   }
   if(!supa){
-    gate.innerHTML = `<div class="gate-card"><div class="gate-brand">Λ ${esc(APP_NAME)}</div><h1>❌ Gagal inisialisasi</h1><p>Script Supabase JS gagal dimuat. Refresh halaman.</p></div>`;
+    gate.innerHTML = `<div class="gate-card"><div class="gate-brand">Λ ${esc(APP_NAME)}</div><h1>❌ Gagal Inisialisasi</h1><p>Supabase client gagal dibuat.</p><button class="btn btn-primary" onclick="location.reload(true)" style="width:100%;margin-top:16px">🔄 Muat Ulang</button></div>`;
     return;
   }
   gate.innerHTML = `<div class="gate-card"><div class="gate-brand">Λ ${esc(APP_NAME)}</div><h1>Dashboard Pemilik</h1><p>Hanya akun dengan role <strong>owner</strong> yang bisa masuk.</p>${message ? `<div class="gate-error">${esc(message)}</div>` : ''}<form id="loginForm"><label>Email<input type="email" name="email" autocomplete="email" required autofocus></label><label>Password<input type="password" name="password" autocomplete="current-password" required minlength="6"></label><button type="submit" class="btn btn-primary" style="padding:12px">Masuk sebagai Owner</button></form><p style="font-size:11px;color:var(--muted);margin-top:16px">Panel operasional? Buka <a href="./index.html">index.html</a>.</p></div>`;
@@ -96,8 +108,7 @@ async function handleLogin(e){
   e.preventDefault();
   if(!supa){ showGate('Supabase gagal dimuat. Refresh.'); return; }
   const data = new FormData(e.target);
-  const email = String(data.get('email')||'').trim();
-  const password = String(data.get('password')||'');
+  const email = String(data.get('email')||'').trim(), password = String(data.get('password')||'');
   const btn = e.target.querySelector('button'); const orig = btn.textContent;
   btn.disabled = true; btn.textContent = 'Memeriksa…';
   try {
@@ -178,7 +189,7 @@ function renderDailyChart(){
 function renderDailyTable(){
   const days = lastNDays(14).reverse();
   const rows = days.map(d => { const r = revenueOnDate(d), e = expenseOnDate(d), n = r.total - e; return `<tr><td class="date">${fmtDate(d)}</td><td class="num">${idr(r.booking)}</td><td class="num">${idr(r.other)}</td><td class="num">${idr(r.total)}</td><td class="num">${idr(e)}</td><td class="num ${n>=0?'profit':'loss'}">${n>=0?'':'−'}${idr(Math.abs(n))}</td></tr>`; }).join('');
-  $('#dailyTable').innerHTML = `<div style="overflow-x:auto"><table><thead><tr><th>Tanggal</th><th style="text-align:right">Kamar</th><th style="text-align:right">Lain-lain</th><th style="text-align:right">Total Pemasukan</th><th style="text-align:right">Pengeluaran</th><th style="text-align:right">Laba/Rugi</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  $('#dailyTable').innerHTML = `<div style="overflow-x:auto"><table><thead><tr><th>Tanggal</th><th style="text-align:right">Kamar</th><th style="text-align:right">Lain-lain</th><th style="text-align:right">Total</th><th style="text-align:right">Pengeluaran</th><th style="text-align:right">Laba/Rugi</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 function renderBreakdowns(){
@@ -211,7 +222,7 @@ function renderTrendChart(){
 function renderAll(){
   renderKPIs(); renderDailyChart(); renderDailyTable(); renderBreakdowns(); renderPL(); renderTrendChart();
   const time = new Date().toLocaleString('id-ID', {day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'});
-  $('#footerInfo').textContent = `Terakhir diperbarui: ${time} · ${state.bookings.length} reservasi · ${state.incomes.length} pemasukan · ${state.expenses.length} pengeluaran`;
+  $('#footerInfo').textContent = `Diperbarui: ${time} · ${state.bookings.length} reservasi · ${state.incomes.length} pemasukan · ${state.expenses.length} pengeluaran`;
 }
 async function refreshData(){ try { await loadData(); renderAll(); } catch(e) { alert('Gagal: ' + (e?.message || e)); } }
 
@@ -223,6 +234,8 @@ function startLoad(){
     .catch(e => { booted = false; showGate('Gagal memuat: ' + (e?.message || e)); })
     .finally(() => { booting = false; });
 }
+
+$('#brandName').textContent = APP_NAME;
 
 if(!supa){
   showGate();
