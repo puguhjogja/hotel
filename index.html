@@ -77,7 +77,8 @@ const routes = [
   ['finance','Manajemen Keuangan','coins','fin'],['settings','Pengaturan','settings']
 ];
 const state = {
-  route: location.hash.slice(1)||'dashboard', month:thisMonth, date:today, search:'',
+  route: (location.hash||'').replace(/^#/,'')||'dashboard',
+  month:thisMonth, date:today, search:'',
   department:'all', loanStatus:'all', finTab:'summary', finMonth:thisMonth,
   finSearch:'', finStatus:'all', finSub:'all', finSource:'all'
 };
@@ -116,7 +117,6 @@ async function supaLogin(email, password){
   try {
     const { error } = await supa.auth.signInWithPassword({ email, password });
     if(error) throw error;
-    // SIGNED_IN handler akan memuat data & render
     toast('Login berhasil.');
   } catch(e){
     cloudShowGate(e.message || 'Login gagal.');
@@ -124,7 +124,6 @@ async function supaLogin(email, password){
 }
 async function supaLogout(){
   try { await supa.auth.signOut(); } catch(_) {}
-  // SIGNED_OUT handler akan membersihkan state & menampilkan gate
 }
 async function supaLoadData(){
   const results = await Promise.all([
@@ -509,7 +508,6 @@ function modal(title, subtitle, body, footer='', formId=''){
 }
 function closeModal(){ $('#modalRoot').innerHTML = ''; previousFocus?.isConnected && previousFocus.focus(); }
 
-/* ---------- Employee modal ---------- */
 function employeeModal(id){
   const e = employee(id) || {name:'', role:'', department:'Front Office', shift:'Pagi', time:'08:00-17:00', status:'Aktif', email:'', phone:'', salary:4500000, allowance:500000};
   modalContext = {employeeId:id};
@@ -530,7 +528,6 @@ function employeeModal(id){
     </form>`,'','employeeForm');
 }
 
-/* ---------- Attendance modal ---------- */
 function attendanceModal(id=''){
   const a = hr.attendance.find(x => x.employeeId === id && x.date === state.date);
   const e = employee(id) || employees.find(x => x.status !== 'Nonaktif');
@@ -556,7 +553,6 @@ function updateAttendanceFields(){
   form.elements.checkIn.required = present;
 }
 
-/* ---------- Adjustment ---------- */
 function adjustmentModal(id){
   const e = employee(id); if(!e) return;
   const p = payrollFor(e, state.month);
@@ -583,7 +579,6 @@ function updatePayrollEstimate(){
   $('#payrollEstimate').innerHTML = `Perkiraan gaji bersih<strong>${idr(p.base+p.allowance+overtime-deduction-p.loanTotal)}</strong><div class="field-hint">Pokok ${idr(p.base)} + tunjangan ${idr(p.allowance)} − kasbon ${idr(p.loanTotal)}</div>`;
 }
 
-/* ---------- Payroll confirm ---------- */
 function confirmPayroll(id){
   const e = employee(id); if(!e) return;
   const p = payrollFor(e, state.month);
@@ -649,7 +644,6 @@ function payslip(id){
     `<button class="btn primary" data-action="print">${icon('download')}Cetak / PDF</button>`);
 }
 
-/* ---------- Loan modals ---------- */
 function loanModal(){
   if(!employees.some(e => e.status !== 'Nonaktif')){ toast('Tambahkan karyawan aktif.', true); return; }
   modal('Pengajuan kasbon','Pengajuan baru menunggu persetujuan admin.',
@@ -683,7 +677,6 @@ function loanDecision(id, status){
     `<button class="btn ${status==='Disetujui'?'primary':'danger'}" data-action="decide-loan">${status==='Disetujui'?'Ya, setujui':'Ya, tolak'}</button>`);
 }
 
-/* ---------- Booking ---------- */
 function bookingModal(type=''){
   modal('Reservasi baru','Harga contoh: tarif × malam + pajak & service 21%.',
     `<form id="bookingForm" class="form-grid">
@@ -717,7 +710,6 @@ function bookingDetail(id){
     ['confirmed','pending','in-house'].includes(b.status) ? `<button class="btn primary" data-action="booking-next" data-id="${escAttr(b.id)}">${b.status==='in-house'?'Check-out':'Check-in'}</button>` : '');
 }
 
-/* ---------- Hotel tasks ---------- */
 function hotelTaskModal(type){
   const maint = type === 'maintenance';
   modal(maint?'Buat tiket perawatan':'Tambah tugas housekeeping','Catat penugasan tim operasional.',
@@ -1092,7 +1084,14 @@ document.addEventListener('submit', async e => {
   } catch(err){ toast(err.message || 'Gagal menyimpan.', true); }
 });
 
-function setSidebar(open){ open = Boolean(open) && window.matchMedia('(max-width:800px)').matches; document.documentElement.classList.toggle('sidebar-is-open', open); $('#sidebar').classList.toggle('open', open); $('#sidebarBackdrop').classList.toggle('visible', open); $('#menuButton').setAttribute('aria-expanded', String(open)); }
+function setSidebar(open){
+  const isMobile = window.matchMedia('(max-width:800px)').matches;
+  open = Boolean(open) && isMobile;
+  document.documentElement.classList.toggle('sidebar-is-open', open);
+  const sb = $('#sidebar'); if(sb) sb.classList.toggle('open', open);
+  const bd = $('#sidebarBackdrop'); if(bd) bd.classList.toggle('visible', open);
+  const mb = $('#menuButton'); if(mb) mb.setAttribute('aria-expanded', String(open));
+}
 
 /* ============================================================================
  * EXPORT / DOWNLOAD
@@ -1132,21 +1131,36 @@ function exportData(type){
 }
 
 /* ============================================================================
- * BOOT — Hash router + auth state (satu pintu)
+ * BOOT — Hash router + auth state (satu pintu, idempoten)
  * ============================================================================ */
 $('#menuButton').innerHTML = icon('menu');
 $('#topBooking').innerHTML = icon('plus') + 'Reservasi';
 
-/* 1) Hash router — klik link sidebar langsung render tanpa refresh */
-window.addEventListener('hashchange', () => {
-  if(!session) return;
-  const hash = location.hash.slice(1) || 'dashboard';
-  state.route = routes.some(r => r[0] === hash) ? hash : 'dashboard';
-  render();
-  window.scrollTo({top:0, behavior:'auto'});
-});
+/* ---------- Router ---------- */
+function applyRoute(hash){
+  const cleaned = String(hash||'').replace(/^#/, '');
+  state.route = routes.some(r => r[0] === cleaned) ? cleaned : 'dashboard';
+}
 
-/* 2) Auth state — INITIAL_SESSION, SIGNED_IN, SIGNED_OUT */
+function navigate(){
+  applyRoute(location.hash);
+  if(session){
+    render();
+    window.scrollTo({top:0, behavior:'auto'});
+  }
+  // Tutup sidebar mobile setelah klik nav (setSidebar sudah cek isMobile)
+  setSidebar(false);
+}
+
+window.addEventListener('hashchange', navigate);
+window.addEventListener('popstate', navigate);
+
+/* Tutup sidebar saat nav-item diklik — capture agar terjadi sebelum hash berubah */
+document.addEventListener('click', e => {
+  if(e.target.closest('.nav-item')) setSidebar(false);
+}, true);
+
+/* ---------- Auth ---------- */
 let authBooted = false;
 supa.auth.onAuthStateChange((event, s) => {
   session = s;
@@ -1164,10 +1178,13 @@ supa.auth.onAuthStateChange((event, s) => {
     if(s){
       authBooted = true;
       supaLoadData()
-        .then(() => { cloudHideGate(); render(); })
-        .catch(e => cloudShowGate('Gagal memuat data: ' + e.message));
+        .then(() => {
+          cloudHideGate();
+          applyRoute(location.hash);
+          render();
+        })
+        .catch(err => cloudShowGate('Gagal memuat data: ' + err.message));
     } else {
-      // Tidak set authBooted=true agar login berikutnya bisa memicu load
       cloudShowGate();
     }
   }
