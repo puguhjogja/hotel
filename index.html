@@ -72,12 +72,12 @@ label{display:grid;gap:5px;font-size:12.5px;font-weight:600;color:var(--mute)}
 <div id="root"></div><div class="mask" id="m"><div class="modal" id="mb"></div></div>
 <script>
 /* ISI dengan URL Edge Function Supabase (contoh: https://xxxx.supabase.co/functions/v1/api). Kosong = mode demo (data di browser). */
-const DEFAULT_API_URL='https://kahlagwcvwbtdqvodapt.supabase.co/rest/v1/';
+const DEFAULT_API_URL='https://hhtxuwiskpsefnpnxene.supabase.co/rest/v1/';
 const getApiUrl=()=>{const u=(localStorage.pj_api!==undefined?localStorage.pj_api:DEFAULT_API_URL).trim();return(!u||u.includes('GANTI-PROJECT-ID-ANDA'))?'':u};
 const $=s=>document.querySelector(s),h=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),
 rp=n=>'Rp '+Number(n||0).toLocaleString('id-ID'),today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)},
 ini=n=>String(n||'?').split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase();
-let TK=sessionStorage.tk||'',ME=JSON.parse(sessionStorage.me||'null'),D={},PG='dash',Q='',IT=[],SG,CUR={};
+let TK=sessionStorage.tk||'',ME=null;try{ME=JSON.parse(sessionStorage.me||'null')}catch(e){sessionStorage.removeItem('me')},D={projects:[],workers:[],reports:[],attendance:[],kasbon:[],payroll:[],company:[],projecttypes:[],jobtypes:[],users:[],rab:[]},PG='dash',Q='',IT=[],SG,CUR={};
 const ICON={dash:'M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z',projects:'M3 7l2-3h6l2 3h8v13H3z',workers:'M15 8a3 3 0 1 0-6 0 3 3 0 0 0 6 0zM4 21c0-4 3.5-6 8-6s8 2 8 6',reports:'M6 3h9l4 4v14H6zM9 12h7M9 16h7',rab:'M4 4h16v16H4zM8 9h8M8 13h8M8 17h4',master:'M4 6h16M4 12h16M4 18h16',users:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',out:'M9 4H4v16h5M16 8l4 4-4 4M20 12H9',company:'M4 21V7l8-4 8 4v14M9 21v-6h6v6',absen:'M8 3v4M16 3v4M4 8h16v13H4zM9 15l2 2 4-4',gaji:'M3 7h18v12H3zM3 11h18M7 15h3',kasbon:'M12 3v18M16 7H10a3 3 0 0 0 0 6h4a3 3 0 0 1 0 6H8',backup:'M12 3v12M7 10l5 5 5-5M4 21h16'};
 const ic=k=>`<svg viewBox="0 0 24 24"><path d="${ICON[k]}"/></svg>`;
 const NAV=[['dash','Dashboard'],['projects','Proyek'],['workers','Pekerja'],['absen','Absensi'],['gaji','Gaji'],['kasbon','Kasbon'],['reports','Laporan'],['rab','RAB'],['master','Master data'],['company','Perusahaan'],['backup','Backup'],['users','Pengguna']];
@@ -98,7 +98,8 @@ const LB={oleh:'Dibuat oleh',nomor:'Nomor RAB',proyek:'Proyek',tanggal:'Tanggal'
 async function api(a,s,d){
  const url=getApiUrl();if(!url)return mock(a,s,d);
  let r;try{r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a,s,d,tk:TK})})}catch(e){throw Error('Gagal terhubung ke server Supabase. Periksa URL Edge Function atau koneksi internet.')}
- const j=await r.json();
+ let j;try{j=await r.json()}catch(e){throw Error('Respons server Supabase tidak valid (HTTP '+r.status+').')}
+ if(!j||typeof j!=='object')throw Error('Respons server kosong.');
  if(j.err){if(/Sesi/.test(j.err))logout();throw Error(j.err)}return j.data}
 function seed(){const id=()=>Math.random().toString(36).slice(2,9),t=today();
  const db={users:[{id:'1',nama:'Administrator',username:'admin',password:'admin123',role:'admin',aktif:'Ya'}],
@@ -118,7 +119,7 @@ function mock(a,s,d){const db=JSON.parse(localStorage.pj||'null')||seed(),sv=()=
  if(a=='save'){if(d.id){const i=L.findIndex(x=>x.id==d.id);if(s=='users'&&!d.password)d.password=L[i].password;L[i]={...L[i],...d}}else{d.id=Math.random().toString(36).slice(2,9);L.push(d)}sv();return d}
  if(a=='saveall')return d.map(x=>mock('save',s,x));
  if(a=='del'){db[s]=L.filter(x=>x.id!=d.id);sv();return 1}}
-async function load(){await Promise.all(Object.keys(E).concat('rab').map(async s=>{D[s]=((s=='users'&&ME.role!='admin')||(['payroll','kasbon'].includes(s)&&ME.role=='pengawas'))?[]:await api('list',s)}))}
+async function load(){await Promise.all(Object.keys(E).concat('rab').map(async s=>{if((s=='users'&&ME.role!='admin')||(['payroll','kasbon'].includes(s)&&ME.role=='pengawas')){D[s]=[];return}const res=await api('list',s);D[s]=Array.isArray(res)?res:[]}))}
 
 /* ===== UI helpers ===== */
 function toast(t,er){const e=document.createElement('div');e.className='toast'+(er?' er':'');e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2800)}
@@ -441,5 +442,5 @@ function rabView(id){const r=D.rab.find(x=>x.id==id),it=JSON.parse(r.items||'[]'
 function decide(id,st){persist('rab',{id,status:st,nama_setuju:ME.nama,tgl_setuju:today()})}
 
 document.addEventListener('keydown',e=>{if(e.key=='Escape')closeM()});
-ME&&TK?start():loginUI();
+if(ME&&TK){start()}else{sessionStorage.removeItem('tk');sessionStorage.removeItem('me');TK='';ME=null;loginUI()}
 </script></body></html>
