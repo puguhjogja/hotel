@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="id" data-theme="light" class="cloud-locked">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Arunika Hotel Management: reservasi, operasional, gaji, absensi, dan kasbon karyawan.">
-<title>Arunika — Hotel Management</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="PUGUH-JOGJA Hotel Management: reservasi, operasional, gaji, absensi, dan kasbon karyawan.">
+<title>PUGUH-JOGJA — Hotel Management</title>
 <style>
 :root{color-scheme:light;--canvas:radial-gradient(at 10% 10%,#eff6ff,transparent 48%),radial-gradient(at 88% 12%,#ddd6fe,transparent 48%),linear-gradient(135deg,#e7eefb,#dbe7f6 55%,#d9d5f3);--shell:linear-gradient(135deg,#f5f8ffb8,#e2e9f9a8 55%,#e4ddf7b0);--surface:#ffffffb8;--solid:#fff;--soft:#f0f4fcbd;--text:#16233e;--secondary:#344465;--muted:#536583;--border:#8093b52b;--primary:#2b62da;--primary-soft:#2b62da14;--success:#087c55;--success-soft:#0c9c6e14;--danger:#b72f55;--danger-soft:#e6498014;--warning:#985600;--warning-soft:#d7891017;--shadow:0 10px 35px #22346e0b;--sidebar-text:#2f4164;--sidebar-muted:#52627f;--active:#ffffff80;--rim:#ffffffa6}
 [data-theme=dark]{color-scheme:dark;--canvas:radial-gradient(at 15% 10%,#152a46,transparent 48%),radial-gradient(at 90% 15%,#30214b,transparent 48%),linear-gradient(135deg,#0a1121,#121b33 55%,#201832);--shell:linear-gradient(135deg,#162139b8,#171d36c4 55%,#231e3bb8);--surface:#202c48b0;--solid:#18233c;--soft:#28365285;--text:#f1f5ff;--secondary:#d0dcf4;--muted:#aabbd9;--border:#9bb3e62b;--primary:#91b9ff;--primary-soft:#7ba9ff1c;--success:#74e5bc;--success-soft:#34d3991a;--danger:#ffa6bb;--danger-soft:#fb71851a;--warning:#ffcf7a;--warning-soft:#fbbf241a;--shadow:0 10px 35px #0002;--sidebar-text:#dde7fb;--sidebar-muted:#b6c6e2;--active:#99baff15;--rim:#99b3ed30}
@@ -21,7 +21,7 @@ html.cloud-locked .app-frame{display:none}#cloudGate[hidden],#cloudBusy[hidden]{
 </head>
 <body>
 <div class="app-frame">
-<aside class="sidebar" id="sidebar" aria-label="Menu utama"><div class="sidebar-panel"><div class="brand"><div class="brand-mark" aria-hidden="true">Λ</div><div><div class="brand-name">ARUNIKA</div><div class="brand-subtitle">Hotel Enterprise</div></div></div><nav class="nav-scroll" id="nav"></nav><div class="sidebar-footer"><div class="property"><div class="property-symbol" id="propertyIcon"></div><div><strong>Arunika Resort & Villas</strong><small>Uluwatu, Bali · Cloud</small></div></div></div></div></aside>
+<aside class="sidebar" id="sidebar" aria-label="Menu utama"><div class="sidebar-panel"><div class="brand"><div class="brand-mark" aria-hidden="true">Λ</div><div><div class="brand-name">PUGUH-JOGJA</div><div class="brand-subtitle">Hotel Enterprise</div></div></div><nav class="nav-scroll" id="nav"></nav><div class="sidebar-footer"><div class="property"><div class="property-symbol" id="propertyIcon"></div><div><strong>PUGUH-JOGJA Resort & Villas</strong><small>Uluwatu, Bali · Cloud</small></div></div></div></div></aside>
 <div class="sidebar-backdrop" id="sidebarBackdrop" data-action="close-sidebar"></div>
 <div class="main-shell"><header class="topbar"><button class="icon-btn mobile-menu" data-action="open-sidebar" aria-label="Buka menu" aria-expanded="false" aria-controls="sidebar" id="menuButton"></button><div class="avatar">RK</div><div class="welcome"><span id="breadcrumb">Selamat datang,</span><strong id="currentTitle">Rani Kusuma</strong></div><div class="topbar-actions"><span class="local-label" id="storageLabel"><span class="dot"></span>Belum login</span><button class="icon-btn" data-action="theme" aria-label="Ganti tema" id="themeButton"></button><button class="btn sm" data-cloud-action="logout">Keluar</button><button class="btn primary booking-top" data-action="new-booking" id="topBooking"></button></div></header>
 <main class="content" id="content"></main></div></div>
@@ -56,7 +56,7 @@ const fmt = d => new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'short',ye
 const plusDays = (s,n) => { const d = new Date(s+'T12:00:00'); d.setDate(d.getDate()+n); return iso(d); };
 const uid = p => p+'-'+(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2,8));
 
-try { document.documentElement.dataset.theme = localStorage.getItem('arunika_theme') || (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'); } catch(_) {}
+try { document.documentElement.dataset.theme = localStorage.getItem('PUGUH-JOGJA_theme') || (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'); } catch(_) {}
 
 /* ============================================================================
  * STATE
@@ -66,7 +66,7 @@ let hr = { attendance:[], loans:[], payroll:[], adjustments:{} };
 let finance = { expenses:[], incomes:[], vehicles:[], budgets:{} };
 let session = null;
 
-const roomTypes = [['Deluxe Garden',1450000],['Deluxe Ocean',1850000],['Premier Suite',2750000],['Arunika Villa',4500000]];
+const roomTypes = [['Deluxe Garden',1450000],['Deluxe Ocean',1850000],['Premier Suite',2750000],['PUGUH-JOGJA Villa',4500000]];
 const statuses = {confirmed:'Terkonfirmasi','in-house':'Menginap','checked-out':'Check-out',pending:'Menunggu',cancelled:'Dibatalkan'};
 const routes = [
   ['dashboard','Dashboard','grid'],['bookings','Reservasi','calendar'],['online','Booking Online','globe'],
@@ -96,8 +96,8 @@ function cloudShowGate(message=''){
   const gate = $('#cloudGate');
   if(!gate) return;
   gate.innerHTML = `<div class="cloud-card">
-    <div class="cloud-brand"><div class="brand-mark">Λ</div><div><div class="brand-name">ARUNIKA</div><div class="brand-subtitle">Hotel Enterprise</div></div></div>
-    <h1>Masuk ke Arunika</h1>
+    <div class="cloud-brand"><div class="brand-mark">Λ</div><div><div class="brand-name">PUGUH-JOGJA</div><div class="brand-subtitle">Hotel Enterprise</div></div></div>
+    <h1>Masuk ke PUGUH-JOGJA</h1>
     <p class="subtitle">Gunakan email dan password akun admin Supabase.</p>
     ${message?`<div class="cloud-message">${esc(message)}</div>`:''}
     <form id="cloudLogin">
@@ -194,13 +194,13 @@ function badge(text){
 const btn = (text, action, primary=false, extra='') =>
   `<button class="btn${primary?' primary':''}" data-action="${escAttr(action)}" ${extra}>${icon(action.startsWith('export')?'download':'plus')}${esc(text)}</button>`;
 function heading(title, desc, actions=''){
-  return `<div class="page-heading"><div><div class="eyebrow">Arunika / ${['payroll','attendance','loans','employees'].includes(state.route)?'Human Resource':state.route==='finance'?'Keuangan Hotel':'Hotel Management'}</div><h1>${esc(title)}</h1><p class="subtitle">${esc(desc)}</p></div><div class="actions">${actions}</div></div>`;
+  return `<div class="page-heading"><div><div class="eyebrow">PUGUH-JOGJA / ${['payroll','attendance','loans','employees'].includes(state.route)?'Human Resource':state.route==='finance'?'Keuangan Hotel':'Hotel Management'}</div><h1>${esc(title)}</h1><p class="subtitle">${esc(desc)}</p></div><div class="actions">${actions}</div></div>`;
 }
 function stats(items){
   return `<div class="stats">${items.map(([label,value,note,ic='chart'])=>`<article class="card stat"><div class="stat-label">${esc(label)}${icon(ic)}</div><div class="stat-value">${value}</div><div class="stat-note">${esc(note)}</div></article>`).join('')}</div>`;
 }
 function table(title, sub, headers, rows, foot=''){
-  return `<article class="card"><div class="card-head"><div><h2>${esc(title)}</h2><p>${esc(sub)}</p></div></div><div class="table-scroll"><table><thead><tr>${headers.map(h=>`<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join(''):`<tr><td colspan="${headers.length}"><div class="empty">Belum ada data yang sesuai.</div></td></tr>`}</tbody></table></div><div class="table-foot"><span>${rows.length} baris ditampilkan</span><span>${esc(foot||'Arunika Hotel Management')}</span></div></article>`;
+  return `<article class="card"><div class="card-head"><div><h2>${esc(title)}</h2><p>${esc(sub)}</p></div></div><div class="table-scroll"><table><thead><tr>${headers.map(h=>`<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join(''):`<tr><td colspan="${headers.length}"><div class="empty">Belum ada data yang sesuai.</div></td></tr>`}</tbody></table></div><div class="table-foot"><span>${rows.length} baris ditampilkan</span><span>${esc(foot||'PUGUH-JOGJA Hotel Management')}</span></div></article>`;
 }
 function hrTabs(){
   return `<div class="tabs">${routes.filter(r=>['employees','payroll','attendance','loans'].includes(r[0])).map(r=>`<a href="#${escAttr(r[0])}" class="${state.route===r[0]?'active':''}">${esc(r[1])}</a>`).join('')}</div>`;
@@ -226,14 +226,14 @@ function render(){
     `<a class="nav-item ${state.route===r[0]?'active':''}" href="#${escAttr(r[0])}" ${state.route===r[0]?'aria-current="page"':''} title="${escAttr(r[1])}">${icon(r[2])}<span>${esc(r[1])}</span>${r[3]==='new'?'<span class="nav-badge new">HR</span>':''}</a>`
   ).join('');
   const bc = $('#breadcrumb');
-  if(bc) bc.textContent = state.route==='dashboard'?'Selamat datang,':'Arunika / '+(['payroll','attendance','loans','employees'].includes(state.route)?'Human Resource':state.route==='finance'?'Keuangan Hotel':'Manajemen');
+  if(bc) bc.textContent = state.route==='dashboard'?'Selamat datang,':'PUGUH-JOGJA / '+(['payroll','attendance','loans','employees'].includes(state.route)?'Human Resource':state.route==='finance'?'Keuangan Hotel':'Manajemen');
   const ct = $('#currentTitle');
   if(ct) ct.textContent = state.route==='dashboard' ? (session?.user?.email || 'Rani Kusuma') : routes.find(r => r[0]===state.route)[1];
   const tb = $('#themeButton');
   if(tb) tb.innerHTML = icon(document.documentElement.dataset.theme==='dark'?'sun':'moon');
   const pi = $('#propertyIcon');
   if(pi) pi.innerHTML = icon('building');
-  document.title = (ct?.textContent || 'Arunika') + ' — Arunika';
+  document.title = (ct?.textContent || 'PUGUH-JOGJA') + ' — PUGUH-JOGJA';
   const views = {finance:financeView,dashboard:dashboardView,employees:employeesView,attendance:attendanceView,payroll:payrollView,loans:loansView,bookings:bookingsView,rooms:roomsView,guests:guestsView,online:onlineView,promos:promosView,housekeeping:housekeepingView,maintenance:maintenanceView,settings:settingsView};
   const content = $('#content');
   if(content) content.innerHTML = views[state.route]();
@@ -440,7 +440,7 @@ function onlineView(){
 function availability(checkIn, checkOut, roomType){
   if(!isDay(checkIn) || !isDay(checkOut) || checkOut <= checkIn) return '<div class="empty">Tanggal tidak valid.</div>';
   const days = Math.round((new Date(checkOut+'T12:00:00') - new Date(checkIn+'T12:00:00'))/864e5);
-  const total = roomType==='Arunika Villa'?6:roomType==='Premier Suite'?10:roomType==='Deluxe Ocean'?18:26;
+  const total = roomType==='PUGUH-JOGJA Villa'?6:roomType==='Premier Suite'?10:roomType==='Deluxe Ocean'?18:26;
   const rows = [];
   for(let i=0;i<days;i++){
     const d = plusDays(checkIn, i);
@@ -636,7 +636,7 @@ function payslip(id){
     ['Upah lembur', idr(p.overtime)], ['Potongan lain', '− '+idr(p.deduction)],
     ['Potongan kasbon', '− '+idr(p.loanTotal)]
   ];
-  modal('Slip Gaji · ARUNIKA','Arunika Resort & Villas · Uluwatu, Bali',
+  modal('Slip Gaji · PUGUH-JOGJA','PUGUH-JOGJA Resort & Villas · Uluwatu, Bali',
     `${rows.map(([k,v]) => `<div class="detail-row"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join('')}
      <div class="detail-row total-row"><span>Gaji bersih</span><strong>${idr(p.net)}</strong></div>
      <p class="small-note section-gap">${p.paidAt?'Dicatat dibayar pada '+esc(new Date(p.paidAt).toLocaleString('id-ID')):'Belum dibayar'}${p.notes?'<br>Catatan: '+esc(p.notes):''}</p>
@@ -860,7 +860,7 @@ function budgetModal(){
 const actions = {
   'open-sidebar': () => setSidebar(true),
   'close-sidebar': () => setSidebar(false),
-  'theme': () => { const n = document.documentElement.dataset.theme==='dark'?'light':'dark'; document.documentElement.dataset.theme = n; try { localStorage.setItem('arunika_theme', n); } catch(_) {} render(); },
+  'theme': () => { const n = document.documentElement.dataset.theme==='dark'?'light':'dark'; document.documentElement.dataset.theme = n; try { localStorage.setItem('PUGUH-JOGJA_theme', n); } catch(_) {} render(); },
   'close-modal': () => closeModal(),
   'modal-backdrop': (el, event) => { if(event.target === el) closeModal(); },
   'new-booking': () => bookingModal(),
@@ -948,7 +948,7 @@ const actions = {
   'export-expenses': () => csv('biaya-'+state.finMonth+'.csv',
     ['Tanggal','Kategori','Sub','Keterangan','Armada','Vendor','Status','Jumlah'],
     finance.expenses.filter(x => inMonth(x.date, state.finMonth)).map(x => [x.date,x.category,x.sub,x.description,x.vehicleId,x.vendor,x.status,x.amount])),
-  'backup': () => download('arunika-backup-'+today+'.json',
+  'backup': () => download('PUGUH-JOGJA-backup-'+today+'.json',
     JSON.stringify({employees, bookings, maintenance, housekeeping, promos, hr, finance}, null, 2), 'application/json'),
   'print': () => window.print()
 };
@@ -1108,7 +1108,7 @@ function csv(name, headers, rows){
   toast('Ekspor berhasil: ' + rows.length + ' baris.');
 }
 function exportData(type){
-  if(type === 'employees') csv('karyawan-arunika.csv',
+  if(type === 'employees') csv('karyawan-PUGUH-JOGJA.csv',
     ['ID','Nama','Departemen','Jabatan','Shift','Jam','Status','Email','Telepon','Gaji Pokok','Tunjangan'],
     employees.map(e => [e.id,e.name,e.department,e.role,e.shift,e.time,e.status,e.email,e.phone,e.salary,e.allowance]));
   if(type === 'attendance') csv('absensi-'+state.date+'.csv',
@@ -1120,13 +1120,13 @@ function exportData(type){
       const p = payrollFor(e, state.month);
       return [p.month,p.employeeId,p.name,p.base,p.allowance,p.overtime,p.deduction,p.loanTotal,p.net,p.status,p.paidAt||''];
     }));
-  if(type === 'loans') csv('kasbon-arunika.csv',
+  if(type === 'loans') csv('kasbon-PUGUH-JOGJA.csv',
     ['ID','ID Karyawan','Nama','Tanggal','Jumlah','Cicilan','Sisa Saldo','Status','Keperluan'],
     hr.loans.map(l => [l.id,l.employeeId,nameOf(l.employeeId),l.date,l.amount,l.installment,l.status==='Ditolak'?'':loanRemaining(l),l.status,l.reason]));
-  if(type === 'bookings') csv('reservasi-arunika.csv',
+  if(type === 'bookings') csv('reservasi-PUGUH-JOGJA.csv',
     ['ID','Tamu','Email','Kamar','Check-in','Check-out','Channel','Status','Total'],
     bookings.map(b => [b.id,b.guest,b.email,b.roomType,b.checkIn,b.checkOut,b.channel,statuses[b.status]||b.status,b.total]));
-  if(type === 'guests') csv('tamu-arunika.csv', ['Nama','Email'],
+  if(type === 'guests') csv('tamu-PUGUH-JOGJA.csv', ['Nama','Email'],
     [...new Map(bookings.map(b => [b.email||b.guest, [b.guest, b.email]])).values()]);
 }
 
