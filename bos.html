@@ -81,6 +81,7 @@ tbody tr:hover{background:var(--bg)}
 .pl-row.net.loss strong{color:var(--danger)}
 footer{max-width:1400px;margin:30px auto 10px;text-align:center;font-size:12px;color:var(--muted)}
 #gate{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:var(--bg)}
+#gate[hidden]{display:none!important}
 .gate-card{width:min(420px,100%);padding:32px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
 .gate-brand{font-size:24px;font-weight:800;color:var(--primary);margin-bottom:8px}
 .gate-card h1{font-size:20px;margin-bottom:6px}
@@ -89,9 +90,11 @@ footer{max-width:1400px;margin:30px auto 10px;text-align:center;font-size:12px;c
 .gate-card label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:var(--muted)}
 .gate-card input{padding:10px 12px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:9px;font:inherit;font-size:14px}
 .gate-card input:focus{outline:2px solid var(--primary);outline-offset:1px;border-color:transparent}
-.gate-error{padding:12px;background:var(--danger-soft);color:var(--danger);border-radius:9px;font-size:13px;margin-bottom:16px}
+.gate-error{padding:12px;background:var(--danger-soft);color:var(--danger);border-radius:9px;font-size:13px;margin-bottom:16px;line-height:1.4}
 #busy{position:fixed;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.3);z-index:1000;backdrop-filter:blur(2px)}
+#busy[hidden]{display:none!important}
 #busy div{padding:16px 24px;background:var(--card);color:var(--text);border-radius:12px;font-weight:600;box-shadow:var(--shadow)}
+#app[hidden]{display:none!important}
 .empty{padding:40px 20px;text-align:center;color:var(--muted);font-size:13px}
 @media(max-width:1000px){
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -181,7 +184,7 @@ footer{max-width:1400px;margin:30px auto 10px;text-align:center;font-size:12px;c
 'use strict';
 
 /* ============================================================================
- * KONFIGURASI — SAMA DENGAN index.html
+ * KONFIGURASI — GANTI DUA NILAI DI BAWAH INI
  * ============================================================================ */
 const SUPABASE_URL = 'https://kahlagwcvwbtdqvodapt.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Wr-rKz3dLZPxTAS5JRODkw_TVogf8q2';
@@ -206,7 +209,6 @@ const iso = (d=new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padSt
 const today = iso();
 const thisMonth = today.slice(0,7);
 const plusDays = (s,n) => { const d = new Date(s+'T12:00:00'); d.setDate(d.getDate()+n); return iso(d); };
-const dayNum = s => Number(String(s).slice(8,10));
 const monthShort = m => { const [y,mo] = m.split('-').map(Number); return new Intl.DateTimeFormat('id-ID',{month:'short'}).format(new Date(y,mo-1,1)); };
 const monthLong = m => { const [y,mo] = m.split('-').map(Number); return new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric'}).format(new Date(y,mo-1,1)); };
 const fmtDate = d => new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'short',year:'numeric'}).format(new Date(d+'T00:00:00'));
@@ -224,11 +226,13 @@ const state = {
 };
 
 /* ============================================================================
- * AUTH
+ * AUTH — Login gate
  * ============================================================================ */
 function showGate(message=''){
-  document.getElementById('app').hidden = true;
+  const app = document.getElementById('app');
+  if(app) app.hidden = true;
   const gate = document.getElementById('gate');
+  if(!gate) return;
   gate.hidden = false;
   gate.innerHTML = `
     <div class="gate-card">
@@ -242,59 +246,81 @@ function showGate(message=''){
         <button type="submit" class="btn btn-primary" style="padding:12px">Masuk</button>
       </form>
     </div>`;
-  $('#loginForm').addEventListener('submit', async e => {
-    e.preventDefault();
-    const data = new FormData(e.target);
-    const btn = e.target.querySelector('button');
-    btn.disabled = true; btn.textContent = 'Memeriksa…';
-    try {
-      const { error } = await supa.auth.signInWithPassword({
-        email: String(data.get('email')).trim(),
-        password: String(data.get('password'))
-      });
-      if(error) throw error;
-    } catch(err) {
-      showGate(err.message || 'Login gagal.');
-    }
-  });
+  const form = $('#loginForm');
+  if(form) form.addEventListener('submit', handleLogin);
 }
 
-function hideGate(){
-  document.getElementById('gate').hidden = true;
-  document.getElementById('app').hidden = false;
-}
-
-async function logout(){
-  await supa.auth.signOut();
-}
-
-/* ============================================================================
- * DATA LOADING
- * ============================================================================ */
-async function loadData(){
-  showBusy(true);
+async function handleLogin(e){
+  e.preventDefault();
+  const data = new FormData(e.target);
+  const btn = e.target.querySelector('button');
+  const original = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Memeriksa…';
   try {
-    const results = await Promise.all([
-      supa.from('bookings').select('id,guest,"checkIn","checkOut",status,total'),
-      supa.from('incomes').select('id,date,source,description,amount'),
-      supa.from('expenses').select('id,date,category,sub,description,amount,status'),
-      supa.from('payroll').select('id,"employeeId",month,net,status,"paidAt"'),
-      supa.from('employees').select('id,status')
-    ]);
-    const err = results.find(r => r.error);
-    if(err) throw err.error;
-    state.bookings  = results[0].data || [];
-    state.incomes   = results[1].data || [];
-    state.expenses  = results[2].data || [];
-    state.payroll   = results[3].data || [];
-    state.employees = results[4].data || [];
-  } finally {
-    showBusy(false);
+    const { error } = await supa.auth.signInWithPassword({
+      email: String(data.get('email')).trim(),
+      password: String(data.get('password'))
+    });
+    if(error) throw error;
+    // SIGNED_IN handler akan memuat data
+  } catch(err) {
+    btn.disabled = false;
+    btn.textContent = original;
+    showGate(err.message || 'Login gagal.');
   }
 }
 
+function hideGate(){
+  const gate = document.getElementById('gate');
+  if(gate) gate.hidden = true;
+  const app = document.getElementById('app');
+  if(app) app.hidden = false;
+}
+
+async function logout(){
+  try { await supa.auth.signOut(); } catch(_) {}
+}
+
+/* ============================================================================
+ * BUSY INDICATOR
+ * ============================================================================ */
 function showBusy(on){
-  document.getElementById('busy').hidden = !on;
+  const el = document.getElementById('busy');
+  if(el) el.hidden = !on;
+}
+
+/* ============================================================================
+ * DATA LOADING — dengan timeout guard
+ * ============================================================================ */
+async function loadData(){
+  showBusy(true);
+  const timeout = ms => new Promise((_,reject) => setTimeout(() => reject(new Error(
+    'Koneksi ke Supabase timeout. Periksa SUPABASE_URL, SUPABASE_ANON_KEY, dan koneksi internet.'
+  )), ms));
+
+  try {
+    await Promise.race([
+      (async () => {
+        const results = await Promise.all([
+          supa.from('bookings').select('id,guest,"checkIn","checkOut",status,total'),
+          supa.from('incomes').select('id,date,source,description,amount'),
+          supa.from('expenses').select('id,date,category,sub,description,amount,status'),
+          supa.from('payroll').select('id,"employeeId",month,net,status,"paidAt"'),
+          supa.from('employees').select('id,status')
+        ]);
+        const err = results.find(r => r.error);
+        if(err) throw err.error;
+        state.bookings  = results[0].data || [];
+        state.incomes   = results[1].data || [];
+        state.expenses  = results[2].data || [];
+        state.payroll   = results[3].data || [];
+        state.employees = results[4].data || [];
+      })(),
+      timeout(15000)
+    ]);
+  } finally {
+    showBusy(false);
+  }
 }
 
 /* ============================================================================
@@ -543,7 +569,6 @@ function renderBreakdowns(){
   $('#revMonthLabel').textContent = monthLabel;
   $('#expMonthLabel').textContent = monthLabel;
 
-  // Revenue breakdown
   const revItems = [
     { label: 'Kamar (dari reservasi)', value: summary.booking, color: '#2563eb' },
     ...Object.entries(summary.bySource).map(([k,v]) => ({
@@ -572,7 +597,6 @@ function renderBreakdowns(){
     </div>`;
   }
 
-  // Expense breakdown
   const expItems = [
     { label: 'Biaya operasional', value: summary.byCat.opex, color: '#dc2626' },
     { label: 'Transportasi', value: summary.byCat.transport, color: '#f59e0b' },
@@ -711,36 +735,68 @@ async function refreshData(){
     await loadData();
     renderAll();
   } catch(e) {
-    alert('Gagal memuat data: ' + e.message);
+    alert('Gagal memuat data: ' + (e?.message || e));
   }
 }
 
 /* ============================================================================
- * BOOT
+ * BOOT — dengan fix Supabase auth deadlock
+ * ============================================================================
+ * ATURAN: JANGAN pakai `await` di dalam callback onAuthStateChange.
+ * Supabase memegang lock internal; await di dalamnya → deadlock → hang.
+ * Solusi: defer ke setTimeout(0), lalu jalankan query di luar callback.
  * ============================================================================ */
 let booted = false;
+let booting = false;
 
-supa.auth.onAuthStateChange(async (event, session) => {
+function startLoad(){
+  if(booted || booting) return;
+  booting = true;
+  loadData()
+    .then(() => {
+      booted = true;
+      hideGate();
+      renderAll();
+    })
+    .catch(e => {
+      booted = false;
+      const msg = e?.message || String(e) || 'Kesalahan tidak diketahui';
+      showGate('Gagal memuat data: ' + msg);
+    })
+    .finally(() => { booting = false; });
+}
+
+supa.auth.onAuthStateChange((event, session) => {
   if(event === 'SIGNED_OUT'){
     booted = false;
+    booting = false;
     showGate();
     return;
   }
-  if((event === 'INITIAL_SESSION' || event === 'SIGNED_IN') && !booted){
+  if((event === 'INITIAL_SESSION' || event === 'SIGNED_IN') && !booted && !booting){
     if(session){
-      booted = true;
-      try {
-        await loadData();
-        hideGate();
-        renderAll();
-      } catch(e) {
-        showGate('Gagal memuat data: ' + e.message);
-      }
+      // Defer agar Supabase tidak deadlock
+      setTimeout(startLoad, 0);
     } else {
       showGate();
     }
   }
 });
+
+// Fallback: jika auth event tidak pernah fire (edge case), coba getSession manual
+setTimeout(async () => {
+  if(booted || booting) return;
+  const gate = document.getElementById('gate');
+  if(!gate || !gate.innerHTML.trim()) return;  // belum ada form login — biarkan
+  const hasForm = !!document.getElementById('loginForm');
+  if(!hasForm) return;  // sudah ada pesan error, jangan timpa
+  try {
+    const { data: { session } } = await supa.auth.getSession();
+    if(session) startLoad();
+  } catch(_) {
+    // getSession gagal — biarkan form login tetap tampil
+  }
+}, 3000);
 </script>
 </body>
 </html>
