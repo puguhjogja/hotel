@@ -315,16 +315,12 @@ function backup(){const k=['projects','workers','attendance','reports','rab','pa
   <button class="ghost x" style="border-color:#e5484d;font-weight:700" onclick="bkReset()">Reset semua data</button>
 </div></div>`}
 async function bkSeed(){
- if(!confirm('Import data contoh ke database?
-
-Data proyek, pekerja, absensi, laporan, gaji, kasbon, dan RAB contoh akan dimasukkan (mengganti data transaksi saat ini, akun pengguna tetap aman). Backup data saat ini akan diunduh otomatis lebih dulu.'))return;
+ if(!confirm('Import data contoh ke database?\n\nData proyek, pekerja, absensi, laporan, gaji, kasbon, dan RAB contoh akan dimasukkan (mengganti data transaksi saat ini, akun pengguna tetap aman). Backup data saat ini akan diunduh otomatis lebih dulu.'))return;
  if(!await bkUnduh('sebelum-import-contoh'))return;
  try{await api('seed');await load();view();toast('Data contoh berhasil diimpor')}catch(x){toast(x.message,1)}
 }
 async function bkReset(){
- const ketik=prompt('PERINGATAN: Semua data proyek, pekerja, absensi, laporan, RAB, gaji, kasbon, dan master akan DIHAPUS PERMANEN (akun Admin aktif dipertahankan).
-
-Ketik RESET untuk melanjutkan:');
+ const ketik=prompt('PERINGATAN: Semua data proyek, pekerja, absensi, laporan, RAB, gaji, kasbon, dan master akan DIHAPUS PERMANEN (akun Admin aktif dipertahankan).\n\nKetik RESET untuk melanjutkan:');
  if(ketik!=='RESET'){if(ketik!==null)toast('Reset dibatalkan (teks konfirmasi tidak sesuai)',1);return}
  if(!await bkUnduh('sebelum-reset'))return;
  try{await api('reset');await load();view();toast('Seluruh data berhasil direset')}catch(x){toast(x.message,1)}
