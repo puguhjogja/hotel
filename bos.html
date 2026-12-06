@@ -243,7 +243,48 @@
         const CFG = window.HOTEL_CONFIG;
         document.getElementById('bos-hotel-name').textContent = CFG.HOTEL_NAME + " — EXECUTIVE P&L";
         const STORAGE_KEY = "pms_hotel_bintang5_data_v1";
+        const isSupabaseConfigured = CFG.SUPABASE_URL && !CFG.SUPABASE_URL.includes("YOUR_PROJECT_ID");
+        const sb = isSupabaseConfigured ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY) : null;
         let chartInstance = null;
+
+        async function syncBosFromSupabase() {
+            if (!sb) return;
+            try {
+                const [{ data: dbRooms }, { data: dbTx }, { data: dbExp }] = await Promise.all([
+                    sb.from('rooms').select('id, room_number'),
+                    sb.from('folio_transactions').select('id, department_code, description, amount, tax_amount, service_charge, transaction_date, folios(reservations(rooms(room_number)))').order('created_at', { ascending: false }),
+                    sb.from('expenses').select('*').order('expense_date', { ascending: false })
+                ]);
+                const current = getData();
+                if (dbRooms) current.rooms = dbRooms;
+                if (dbTx) {
+                    current.transactions = dbTx.map(t => ({
+                        id: t.id,
+                        room_number: t.folios?.reservations?.rooms?.room_number || "-",
+                        dept: t.department_code,
+                        desc: t.description,
+                        amount: Number(t.amount || 0),
+                        service: Number(t.service_charge || 0),
+                        tax: Number(t.tax_amount || 0),
+                        date: t.transaction_date
+                    }));
+                }
+                if (dbExp) {
+                    current.expenses = dbExp.map(e => ({
+                        id: e.id,
+                        date: e.expense_date,
+                        category: e.category,
+                        desc: e.description,
+                        vendor: e.vendor_name || "-",
+                        amount: Number(e.amount || 0)
+                    }));
+                }
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
+                renderDashboard();
+            } catch (err) {
+                console.warn("Supabase sync bos.html skipped:", err.message);
+            }
+        }
 
         function verifyPin() {
             const input = document.getElementById('pin-input').value;
