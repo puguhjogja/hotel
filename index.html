@@ -139,12 +139,10 @@ function pad(c){const x=c.getContext('2d');let d=0,e=0;x.lineWidth=2.5;x.lineCap
  return{empty:()=>!e,clear:()=>{x.clearRect(0,0,c.width,c.height);e=0},get:()=>c.toDataURL()}}
 
 /* ===== Auth & shell ===== */
-function setApiUI(){const cur=getApiUrl();const v=prompt('Masukkan URL Supabase Edge Function (contoh: https://xxxx.supabase.co/functions/v1/api).\nKosongkan untuk menggunakan Mode Demo (penyimpanan browser):',cur);if(v===null)return;localStorage.pj_api=v.trim();loginUI();toast(v.trim()?'URL Supabase disimpan':'Beralih ke Mode Demo')}
 function loginUI(){const u=getApiUrl();$('#root').innerHTML=`<div class="card lg"><div class="logo"><svg width="34" height="34" viewBox="0 0 34 34"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3b5bdb"/><stop offset="1" stop-color="#8b6cf0"/></linearGradient></defs><path d="M4 30L17 4l13 26h-7l-6-12-6 12z" fill="url(#lg)"/></svg><div>PUGUH-JOGJA<small>Manajemen konstruksi</small></div></div>
 <label>Username<input id="u" value="admin" autocomplete="username"></label><label>Kata sandi<input id="p" type="password" value="admin123" autocomplete="current-password" onkeydown="event.key=='Enter'&&login()"></label>
 <button class="btn" onclick="login()">Masuk</button>
-<small class="lb">${u?'Server: Supabase ('+h(u.replace(/^https?:\/\//,'').slice(0,28))+'…)':'Mode Demo Lokal · Default: <b>admin</b> / <b>admin123</b>'}</small>
-<button type="button" class="ghost" style="font-size:12px;padding:7px 10px" onclick="setApiUI()">⚙ Atur URL Server Supabase</button></div>`}
+<small class="lb">${u?'Server: Supabase':'Mode Demo Lokal · Default: <b>admin</b> / <b>admin123</b>'}</small></div>`}
 async function login(){try{const r=await api('login','',{u:$('#u').value.trim(),p:$('#p').value});TK=r.tk;ME=r.user;sessionStorage.tk=TK;sessionStorage.me=JSON.stringify(ME);start()}catch(e){toast(e.message,1)}}
 function logout(){sessionStorage.clear();TK='';ME=null;loginUI()}
 async function start(){
@@ -197,7 +195,37 @@ let PS={k:'a4',o:'auto'};try{PS={...PS,...JSON.parse(localStorage.ps||'{}')};if(
 function psSet(k,v){PS[k]=v;try{localStorage.ps=JSON.stringify(PS)}catch(e){}}
 const psOpt=(a,v)=>a.map(([k,t])=>`<option value="${k}" ${k==v?'selected':''}>${t}</option>`).join('');
 function psBar(){return `<span class="noprint" style="display:flex;gap:6px;margin-right:auto;flex-wrap:wrap"><select aria-label="Ukuran kertas" style="width:auto" onchange="psSet('k',this.value)">${psOpt(Object.entries(PK).map(([k,v])=>[k,v[0]]),PS.k)}</select><select aria-label="Orientasi kertas" style="width:auto" onchange="psSet('o',this.value)">${psOpt(PO,PS.o)}</select></span>`}
-function kertasUI(){modal(`<h3>Pengaturan kertas cetak &amp; PDF</h3><div class="fg"><label>Ukuran kertas<select id="pk">${psOpt(Object.entries(PK).map(([k,v])=>[k,`${v[0]} (${v[1]}×${v[2]} mm)`]),PS.k)}</select></label><label>Orientasi<select id="po">${psOpt(PO,PS.o)}</select></label></div><p class="lb">Berlaku untuk tombol Cetak dan semua PDF. Tata letak menyesuaikan ukuran dan orientasi yang dipilih. Pada Otomatis, PDF RAB dan laporan berbentuk potret, rekap berbentuk lanskap, dan tombol Cetak mengikuti pilihan kertas di dialog cetak browser.</p><div class="ft"><button class="ghost" onclick="closeM()">Batal</button><button class="btn" onclick="psSet('k',$('#pk').value);psSet('o',$('#po').value);closeM();toast('Pengaturan kertas disimpan')">Simpan</button></div>`)}
+function kertasUI(){const curUrl=getApiUrl();modal(`<h3>Pengaturan aplikasi, mode demo &amp; kertas</h3>
+<div class="fg">
+  <label>Mode penyimpanan data
+    <select id="pmode" onchange="$('#purl_wrap').style.display=this.value=='supabase'?'grid':'none'">
+      <option value="demo" ${!curUrl?'selected':''}>Mode Demo (penyimpanan browser)</option>
+      <option value="supabase" ${curUrl?'selected':''}>Supabase Edge Function</option>
+    </select>
+  </label>
+  <label id="purl_wrap" style="display:${curUrl?'grid':'none'}">URL Edge Function Supabase
+    <input id="purl" value="${h(curUrl)}" placeholder="https://xxxx.supabase.co/functions/v1/api">
+  </label>
+  <label>Ukuran kertas<select id="pk">${psOpt(Object.entries(PK).map(([k,v])=>[k,`${v[0]} (${v[1]}×${v[2]} mm)`]),PS.k)}</select></label>
+  <label>Orientasi<select id="po">${psOpt(PO,PS.o)}</select></label>
+</div>
+<p class="lb">Pilih <b>Mode Demo</b> untuk menyimpan data secara lokal di browser tanpa server, atau <b>Supabase Edge Function</b> untuk terhubung ke database Supabase. Pengaturan kertas berlaku untuk tombol Cetak dan ekspor PDF.</p>
+<div class="ft"><button class="ghost" onclick="closeM()">Batal</button><button class="btn" onclick="savePengaturan()">Simpan</button></div>`)}
+async function savePengaturan(){
+ const mode=$('#pmode').value;
+ const nextUrl=mode=='supabase'?$('#purl').value.trim():'';
+ const prevUrl=getApiUrl();
+ psSet('k',$('#pk').value);
+ psSet('o',$('#po').value);
+ localStorage.pj_api=nextUrl;
+ closeM();
+ if(nextUrl!==prevUrl){
+  try{await load();view();toast(nextUrl?'Terhubung ke Supabase':'Beralih ke Mode Demo')}
+  catch(e){toast(e.message,1)}
+ }else{
+  toast('Pengaturan disimpan');
+ }
+}
 function cetak(){let st=$('#pgst');if(!st){st=document.createElement('style');st.id='pgst';document.head.append(st)}
  const [,w,h]=PK[PS.k],ln=PS.o=='l';st.textContent=PS.o=='auto'?'':`@page{size:${ln?h:w}mm ${ln?w:h}mm;margin:12mm}`;window.print()}
 function pdfNew(def){const [,w,h]=PK[PS.k];return new window.jspdf.jsPDF({unit:'mm',format:[w,h],orientation:PS.o=='auto'?def:PS.o})}
