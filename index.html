@@ -27,7 +27,6 @@ html.cloud-locked .app-frame{display:none}#cloudGate[hidden],#cloudBusy[hidden]{
 <main class="content" id="content"></main></div></div>
 <div id="cloudGate"></div><div id="cloudBusy" hidden><span>Menghubungi server… Jangan tutup halaman.</span></div><div id="modalRoot"></div><div class="toast-container" id="toasts" role="status" aria-live="polite"></div>
 
-<!-- Supabase JS (UMD) -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.js"></script>
 <script>
 'use strict';
@@ -84,14 +83,18 @@ const state = {
 };
 
 /* ============================================================================
- * SUPABASE AUTH + DATA
+ * AUTH + DATA
  * ============================================================================ */
 function cloudSetStatus(text, cls=''){
-  $('#storageLabel').innerHTML = '<span class="dot"></span>'+esc(text);
-  $('#storageLabel').className = 'local-label '+cls;
+  const el = $('#storageLabel');
+  if(!el) return;
+  el.innerHTML = '<span class="dot"></span>'+esc(text);
+  el.className = 'local-label '+cls;
 }
 function cloudShowGate(message=''){
-  $('#cloudGate').innerHTML = `<div class="cloud-card">
+  const gate = $('#cloudGate');
+  if(!gate) return;
+  gate.innerHTML = `<div class="cloud-card">
     <div class="cloud-brand"><div class="brand-mark">Λ</div><div><div class="brand-name">ARUNIKA</div><div class="brand-subtitle">Hotel Enterprise</div></div></div>
     <h1>Masuk ke Arunika</h1>
     <p class="subtitle">Gunakan email dan password akun admin Supabase.</p>
@@ -105,37 +108,24 @@ function cloudShowGate(message=''){
   </div>`;
   document.documentElement.classList.add('cloud-locked');
 }
-function cloudHideGate(){ document.documentElement.classList.remove('cloud-locked'); $('#cloudGate').innerHTML = ''; }
-function cloudBusy(on, text){ const el = $('#cloudBusy'); el.hidden = !on; if(on && text) el.firstElementChild.textContent = text; }
-
-async function supaInit(){
-  const { data: { session: s } } = await supa.auth.getSession();
-  if(s){ session = s; try { await supaLoadData(); cloudHideGate(); render(); } catch(e){ cloudShowGate('Gagal memuat data: '+e.message); } }
-  else { cloudShowGate(); }
-  supa.auth.onAuthStateChange((_ev, s) => { session = s; });
-}
+function cloudHideGate(){ document.documentElement.classList.remove('cloud-locked'); const g = $('#cloudGate'); if(g) g.innerHTML = ''; }
+function cloudBusy(on, text){ const el = $('#cloudBusy'); if(!el) return; el.hidden = !on; if(on && text) el.firstElementChild.textContent = text; }
 
 async function supaLogin(email, password){
   cloudBusy(true, 'Memeriksa kredensial…');
   try {
     const { error } = await supa.auth.signInWithPassword({ email, password });
     if(error) throw error;
-    await supaLoadData();
-    cloudHideGate(); render();
+    // SIGNED_IN handler akan memuat data & render
     toast('Login berhasil.');
   } catch(e){
     cloudShowGate(e.message || 'Login gagal.');
   } finally { cloudBusy(false); }
 }
-
 async function supaLogout(){
-  await supa.auth.signOut();
-  employees=[]; bookings=[]; maintenance=[]; housekeeping=[]; promos=[];
-  hr = {attendance:[],loans:[],payroll:[],adjustments:{}};
-  finance = {expenses:[],incomes:[],vehicles:[],budgets:{}};
-  cloudShowGate('Anda telah keluar.');
+  try { await supa.auth.signOut(); } catch(_) {}
+  // SIGNED_OUT handler akan membersihkan state & menampilkan gate
 }
-
 async function supaLoadData(){
   const results = await Promise.all([
     supa.from('employees').select('*').order('id'),
@@ -156,26 +146,15 @@ async function supaLoadData(){
   if(err) throw err.error;
   const [emps, bks, mts, hks, prs, atts, lns, pays, adjs, exps, incs, vhs, bgs] = results.map(r => r.data || []);
   employees = emps; bookings = bks; maintenance = mts; housekeeping = hks; promos = prs;
-  hr = {
-    attendance: atts,
-    loans: lns.map(l => ({...l, payments: l.payments || []})),
-    payroll: pays,
-    adjustments: {}
-  };
+  hr = { attendance: atts, loans: lns.map(l => ({...l, payments: l.payments || []})), payroll: pays, adjustments: {} };
   adjs.forEach(a => { hr.adjustments[a.employeeId + '|' + a.month] = a; });
-  finance = {
-    expenses: exps,
-    incomes: incs,
-    vehicles: vhs,
-    budgets: {}
-  };
+  finance = { expenses: exps, incomes: incs, vehicles: vhs, budgets: {} };
   bgs.forEach(b => {
     if(!finance.budgets[b.month]) finance.budgets[b.month] = {};
     finance.budgets[b.month][b.category] = Number(b.amount);
   });
 }
 
-/* ---------- DB helpers ---------- */
 async function dbInsert(table, row){
   const { data, error } = await supa.from(table).insert(row).select().single();
   if(error) throw error;
@@ -187,25 +166,21 @@ async function dbUpdate(table, id, patch){
   return data;
 }
 async function dbUpsert(table, row, onConflict){
-  const q = onConflict
-    ? supa.from(table).upsert(row, { onConflict }).select().single()
-    : supa.from(table).insert(row).select().single();
+  const q = supa.from(table).upsert(row, { onConflict }).select().single();
   const { data, error } = await q;
   if(error) throw error;
   return data;
 }
 
-/* ---------- Toast ---------- */
 function toast(text, error=false){
   const e = document.createElement('div');
   e.className = 'toast' + (error?' error':'');
   e.innerHTML = icon(error?'info':'check') + '<span>'+esc(text)+'</span>';
-  $('#toasts').append(e);
-  setTimeout(() => e.remove(), 4500);
+  const t = $('#toasts'); if(t) { t.append(e); setTimeout(() => e.remove(), 4500); }
 }
 
 /* ============================================================================
- * HELPER UMUM
+ * HELPERS
  * ============================================================================ */
 const employee = id => employees.find(e => e.id === id);
 const nameOf = id => employee(id)?.name || 'Karyawan tidak ditemukan';
@@ -246,17 +221,23 @@ function employeeFilters(){
  * ============================================================================ */
 function render(){
   if(!routes.some(r => r[0] === state.route)) state.route = 'dashboard';
-  $('#nav').innerHTML = routes.map(r =>
+  const nav = $('#nav'); if(!nav) return;
+  nav.innerHTML = routes.map(r =>
     (r[3]==='hr'?'<div class="nav-label">Karyawan & Keuangan</div>':r[3]==='ops'?'<div class="nav-label">Operasional</div>':r[3]==='fin'?'<div class="nav-label">Keuangan Hotel</div>':'') +
     `<a class="nav-item ${state.route===r[0]?'active':''}" href="#${escAttr(r[0])}" ${state.route===r[0]?'aria-current="page"':''} title="${escAttr(r[1])}">${icon(r[2])}<span>${esc(r[1])}</span>${r[3]==='new'?'<span class="nav-badge new">HR</span>':''}</a>`
   ).join('');
-  $('#breadcrumb').textContent = state.route==='dashboard'?'Selamat datang,':'Arunika / '+(['payroll','attendance','loans','employees'].includes(state.route)?'Human Resource':state.route==='finance'?'Keuangan Hotel':'Manajemen');
-  $('#currentTitle').textContent = state.route==='dashboard' ? (session?.user?.email || 'Rani Kusuma') : routes.find(r => r[0]===state.route)[1];
-  $('#themeButton').innerHTML = icon(document.documentElement.dataset.theme==='dark'?'sun':'moon');
-  $('#propertyIcon').innerHTML = icon('building');
-  document.title = $('#currentTitle').textContent + ' — Arunika';
+  const bc = $('#breadcrumb');
+  if(bc) bc.textContent = state.route==='dashboard'?'Selamat datang,':'Arunika / '+(['payroll','attendance','loans','employees'].includes(state.route)?'Human Resource':state.route==='finance'?'Keuangan Hotel':'Manajemen');
+  const ct = $('#currentTitle');
+  if(ct) ct.textContent = state.route==='dashboard' ? (session?.user?.email || 'Rani Kusuma') : routes.find(r => r[0]===state.route)[1];
+  const tb = $('#themeButton');
+  if(tb) tb.innerHTML = icon(document.documentElement.dataset.theme==='dark'?'sun':'moon');
+  const pi = $('#propertyIcon');
+  if(pi) pi.innerHTML = icon('building');
+  document.title = (ct?.textContent || 'Arunika') + ' — Arunika';
   const views = {finance:financeView,dashboard:dashboardView,employees:employeesView,attendance:attendanceView,payroll:payrollView,loans:loansView,bookings:bookingsView,rooms:roomsView,guests:guestsView,online:onlineView,promos:promosView,housekeeping:housekeepingView,maintenance:maintenanceView,settings:settingsView};
-  $('#content').innerHTML = views[state.route]();
+  const content = $('#content');
+  if(content) content.innerHTML = views[state.route]();
 }
 
 /* ---------- Dashboard ---------- */
@@ -371,7 +352,7 @@ function payrollView(){
       ['Potongan kasbon', compact(total('loanTotal')), 'Cicilan kasbon disetujui', 'loan'],
       ['Belum dibayar', compact(list.filter(p=>p.status!=='Dibayar').reduce((s,p)=>s+Number(p.net||0),0)), 'Menunggu pencatatan', 'clock']
     ])
-    + `<div class="banner">${icon('shield')}<span><strong>Gaji bersih = pokok + tunjangan + lembur − potongan lain − cicilan kasbon.</strong><br>Tombol “Catat dibayar” memanggil RPC <code>pay_payroll</code> di Supabase yang bersifat atomik.</span></div>`
+    + `<div class="banner">${icon('shield')}<span><strong>Gaji bersih = pokok + tunjangan + lembur − potongan lain − cicilan kasbon.</strong><br>Tombol "Catat dibayar" memanggil RPC <code>pay_payroll</code> di Supabase yang bersifat atomik.</span></div>`
     + table('Daftar Penggajian','Slip dibayar dikunci agar tidak berubah saat data karyawan diperbarui.',
       ['Karyawan','Pokok + tunjangan','Lembur','Potongan lain','Kasbon','Gaji bersih','Status','Aksi'],
       list.map(p => [
@@ -628,14 +609,13 @@ async function payPayroll(){
       base: p.base, allowance: p.allowance, overtime: p.overtime,
       deduction: p.deduction, loanTotal: p.loanTotal, net: p.net, notes: p.notes || ''
     };
-    const { data, error } = await supa.rpc('pay_payroll', {
+    const { error } = await supa.rpc('pay_payroll', {
       p_employee_id: p.employeeId,
       p_month: p.month,
       p_payroll: payrollPayload,
       p_loan_deductions: p.loans
     });
     if(error) throw error;
-    // Refresh loans and payroll from server (source of truth)
     const [loansRes, payRes] = await Promise.all([
       supa.from('loans').select('*').order('date'),
       supa.from('payroll').select('*').order('paidAt')
@@ -755,7 +735,7 @@ function hotelTaskModal(type){
 }
 
 /* ============================================================================
- * FINANCE (simplified — direct CRUD)
+ * FINANCE
  * ============================================================================ */
 const FUEL='BBM / bahan bakar', TRANSFER='Transfer / antar-jemput', FB='F&B / Restoran', REKAP='Kamar (rekap manual)';
 const finCats = {
@@ -1152,11 +1132,46 @@ function exportData(type){
 }
 
 /* ============================================================================
- * BOOT
+ * BOOT — Hash router + auth state (satu pintu)
  * ============================================================================ */
 $('#menuButton').innerHTML = icon('menu');
 $('#topBooking').innerHTML = icon('plus') + 'Reservasi';
-supaInit();
+
+/* 1) Hash router — klik link sidebar langsung render tanpa refresh */
+window.addEventListener('hashchange', () => {
+  if(!session) return;
+  const hash = location.hash.slice(1) || 'dashboard';
+  state.route = routes.some(r => r[0] === hash) ? hash : 'dashboard';
+  render();
+  window.scrollTo({top:0, behavior:'auto'});
+});
+
+/* 2) Auth state — INITIAL_SESSION, SIGNED_IN, SIGNED_OUT */
+let authBooted = false;
+supa.auth.onAuthStateChange((event, s) => {
+  session = s;
+
+  if(event === 'SIGNED_OUT'){
+    authBooted = false;
+    employees = []; bookings = []; maintenance = []; housekeeping = []; promos = [];
+    hr = {attendance:[],loans:[],payroll:[],adjustments:{}};
+    finance = {expenses:[],incomes:[],vehicles:[],budgets:{}};
+    cloudShowGate('Anda telah keluar.');
+    return;
+  }
+
+  if((event === 'INITIAL_SESSION' || event === 'SIGNED_IN') && !authBooted){
+    if(s){
+      authBooted = true;
+      supaLoadData()
+        .then(() => { cloudHideGate(); render(); })
+        .catch(e => cloudShowGate('Gagal memuat data: ' + e.message));
+    } else {
+      // Tidak set authBooted=true agar login berikutnya bisa memicu load
+      cloudShowGate();
+    }
+  }
+});
 </script>
 </body>
 </html>
