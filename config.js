@@ -1,21 +1,20 @@
-// ============================================================
-// PUGUH-JOGJA — Konfigurasi
-// ============================================================
-// EDIT HANYA DUA NILAI DI BAWAH INI
-//
-// Ambil dari: https://supabase.com/dashboard → Settings → API
-//   • "Project URL"  → SUPABASE_URL
-//   • "anon public"  → SUPABASE_ANON_KEY
-// ============================================================
+// Konfigurasi Global Sistem Manajemen Hotel Bintang 5
+window.HOTEL_CONFIG = {
+    HOTEL_NAME: "THE GRAND ROYAL YOGYAKARTA",
+    HOTEL_TAGLINE: "Five-Star Luxury Hospitality & Resort",
+    HOTEL_ADDRESS: "Jl. Malioboro No. 115, Yogyakarta",
+    HOTEL_PHONE: "089653135369",
+    CURRENCY: "IDR",
+    TAX_RATE: 0.11,           // PB1 / PPN 11%
+    SERVICE_CHARGE_RATE: 0.10, // Service Charge Hotel Bintang 5 (10%)
 
-window.PUGUH_CONFIG = {
-  // Contoh: 'https://mfhivjlkabesyddtevky.supabase.co'
-  SUPABASE_URL: 'https://mfhivjlkabesyddtevky.supabase.co',
-  
-  // Contoh: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...' (panjang)
-  SUPABASE_ANON_KEY: 'sb_publishable_sajxG48-xb7wfQll7j6zVQ_mboxSoUB',
-  
-  APP_NAME: 'PUGUH-JOGJA',
-  HOTEL_NAME: 'Puguh Jogja Resort',
-  HOTEL_LOCATION: 'Yogyakarta'
+    // Kredensial Supabase (Ganti dengan URL & Anon Key project Supabase Anda)
+    SUPABASE_URL: "https://mmyjvmlmfljiltunbzpq.supabase.co",
+    SUPABASE_ANON_KEY: "sb_publishable_X6Dhonb5DO_-cYLNLe9DDw_zNWPV7jo",
+
+    // PIN Akses Halaman Direktur / Pemilik (bos.html)
+    BOS_ACCESS_PIN: "889900",
+
+    // Mode Demo Otomatis (Jika SUPABASE_URL belum diisi, aplikasi otomatis memakai LocalStorage)
+    ENABLE_LOCAL_FALLBACK: true
 };
