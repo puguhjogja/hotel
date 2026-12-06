@@ -25,8 +25,8 @@
             </div>
             <h2 class="font-luxury text-xl font-bold text-amber-400">Executive Financial Access</h2>
             <p class="text-xs text-slate-400">Masukkan PIN Direktur untuk mengakses Laporan Pemasukan & Rugi Laba (Default: <span class="text-amber-300 font-mono">889900</span>)</p>
-            <input type="password" id="pin-input" maxlength="6" placeholder="••••••" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-3 text-center text-xl tracking-[0.5em] font-mono text-white focus:outline-none focus:border-amber-400">
-            <button onclick="verifyPin()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-2.5 rounded-lg text-sm transition">
+            <input type="password" id="pin-input" maxlength="6" placeholder="••••••" onkeydown="if(event.key==='Enter') verifyPin()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-3 text-center text-xl tracking-[0.5em] font-mono text-white focus:outline-none focus:border-amber-400">
+            <button type="button" onclick="verifyPin()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-2.5 rounded-lg text-sm transition">
                 Buka Laporan Keuangan
             </button>
             <div>
@@ -48,7 +48,7 @@
                 </div>
             </div>
             <div class="flex items-center gap-2 flex-wrap">
-                <button onclick="exportPnLCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg flex items-center gap-1.5">
+                <button type="button" onclick="exportPnLCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg flex items-center gap-1.5">
                     <i class="fa-solid fa-file-excel"></i> Export CSV / Excel
                 </button>
                 <a href="index.html" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold px-3.5 py-2 rounded-lg border border-slate-700">
@@ -72,9 +72,9 @@
                     <label class="block text-xs text-slate-400 mb-1">Sampai Tanggal</label>
                     <input type="date" id="filter-end" onchange="renderDashboard()" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white">
                 </div>
-                <button onclick="resetDateFilter()" class="bg-slate-800 hover:bg-slate-700 text-xs px-3 py-2 rounded-lg border border-slate-700">Semua Periode</button>
+                <button type="button" onclick="resetDateFilter()" class="bg-slate-800 hover:bg-slate-700 text-xs px-3 py-2 rounded-lg border border-slate-700">Semua Periode</button>
             </div>
-            <button onclick="toggleExpenseModal(true)" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-4 py-2.5 rounded-lg">
+            <button type="button" onclick="toggleExpenseModal(true)" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-4 py-2.5 rounded-lg">
                 <i class="fa-solid fa-minus-circle mr-1"></i> Catat Pengeluaran Operasional
             </button>
         </div>
@@ -120,7 +120,6 @@
 
         <!-- GRAFIK & LAPORAN RUGI LABA (INCOME STATEMENT) -->
         <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
-            <!-- Grafik Komposisi Pemasukan vs Pengeluaran -->
             <div class="lg:col-span-2 bg-slate-900 border border-slate-800 p-5 rounded-xl flex flex-col justify-between">
                 <div>
                     <h3 class="font-bold text-sm text-slate-200 mb-1">Komposisi Pendapatan per Departemen</h3>
@@ -132,7 +131,6 @@
                 <div id="dept-legend" class="mt-4 space-y-1.5 text-xs border-t border-slate-800 pt-3"></div>
             </div>
 
-            <!-- Tabel Laporan Rugi Laba (Profit & Loss Statement) -->
             <div class="lg:col-span-3 bg-slate-900 border border-slate-800 p-5 rounded-xl">
                 <div class="flex justify-between items-center border-b border-slate-800 pb-3 mb-4">
                     <div>
@@ -143,7 +141,6 @@
                 </div>
 
                 <div class="space-y-3 text-sm">
-                    <!-- Bagian Pendapatan -->
                     <div class="text-xs font-bold uppercase tracking-wider text-emerald-400">I. Pendapatan Operasional (Revenue)</div>
                     <div class="flex justify-between py-1 border-b border-slate-800/60">
                         <span class="text-slate-300">Pendapatan Kamar (Room Revenue)</span>
@@ -162,7 +159,6 @@
                         <span id="pnl-total-rev" class="font-mono">Rp 0</span>
                     </div>
 
-                    <!-- Bagian Pengeluaran -->
                     <div class="text-xs font-bold uppercase tracking-wider text-rose-400 pt-2">II. Beban & Pengeluaran Operasional (Expenses)</div>
                     <div id="pnl-expense-rows" class="space-y-1"></div>
                     <div class="flex justify-between py-2 bg-rose-500/10 px-3 rounded-lg font-bold text-rose-300">
@@ -170,7 +166,6 @@
                         <span id="pnl-total-exp" class="font-mono">Rp 0</span>
                     </div>
 
-                    <!-- Laba Bersih Operasional -->
                     <div class="flex justify-between items-center py-3 px-4 rounded-xl bg-amber-500/15 border border-amber-500/40 text-base font-bold text-amber-300 mt-3">
                         <span>LABA / RUGI BERSIH OPERASIONAL (GOP)</span>
                         <span id="pnl-bottom-line" class="font-mono text-lg">Rp 0</span>
@@ -201,7 +196,7 @@
         <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-4">
             <div class="flex justify-between items-center border-b border-slate-800 pb-3">
                 <h3 class="font-bold text-white">Catat Pengeluaran Operasional</h3>
-                <button onclick="toggleExpenseModal(false)" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+                <button type="button" onclick="toggleExpenseModal(false)" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <form onsubmit="addExpense(event)" class="space-y-3 text-sm">
                 <div>
@@ -240,70 +235,55 @@
     </div>
 
     <script>
-        const CFG = window.HOTEL_CONFIG;
+        const CFG = window.HOTEL_CONFIG || {
+            HOTEL_NAME: "THE GRAND ROYAL YOGYAKARTA",
+            BOS_ACCESS_PIN: "889900",
+            SUPABASE_URL: "",
+            SUPABASE_ANON_KEY: ""
+        };
         document.getElementById('bos-hotel-name').textContent = CFG.HOTEL_NAME + " — EXECUTIVE P&L";
+
         const STORAGE_KEY = "pms_hotel_bintang5_data_v1";
-        const isSupabaseConfigured = CFG.SUPABASE_URL && !CFG.SUPABASE_URL.includes("YOUR_PROJECT_ID");
-        const sb = isSupabaseConfigured ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY) : null;
+        const hasValidSupabase =
+            typeof window.supabase !== "undefined" &&
+            typeof CFG.SUPABASE_URL === "string" &&
+            CFG.SUPABASE_URL.startsWith("https://") &&
+            !CFG.SUPABASE_URL.includes("YOUR_PROJECT_ID") &&
+            typeof CFG.SUPABASE_ANON_KEY === "string" &&
+            CFG.SUPABASE_ANON_KEY.length > 20 &&
+            !CFG.SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_ANON_KEY");
+
+        const sb = hasValidSupabase
+            ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY)
+            : null;
+
         let chartInstance = null;
 
-        async function syncBosFromSupabase() {
-            if (!sb) return;
-            try {
-                const [{ data: dbRooms }, { data: dbTx }, { data: dbExp }] = await Promise.all([
-                    sb.from('rooms').select('id, room_number'),
-                    sb.from('folio_transactions').select('id, department_code, description, amount, tax_amount, service_charge, transaction_date, folios(reservations(rooms(room_number)))').order('created_at', { ascending: false }),
-                    sb.from('expenses').select('*').order('expense_date', { ascending: false })
-                ]);
-                const current = getData();
-                if (dbRooms) current.rooms = dbRooms;
-                if (dbTx) {
-                    current.transactions = dbTx.map(t => ({
-                        id: t.id,
-                        room_number: t.folios?.reservations?.rooms?.room_number || "-",
-                        dept: t.department_code,
-                        desc: t.description,
-                        amount: Number(t.amount || 0),
-                        service: Number(t.service_charge || 0),
-                        tax: Number(t.tax_amount || 0),
-                        date: t.transaction_date
-                    }));
-                }
-                if (dbExp) {
-                    current.expenses = dbExp.map(e => ({
-                        id: e.id,
-                        date: e.expense_date,
-                        category: e.category,
-                        desc: e.description,
-                        vendor: e.vendor_name || "-",
-                        amount: Number(e.amount || 0)
-                    }));
-                }
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
-                renderDashboard();
-            } catch (err) {
-                console.warn("Supabase sync bos.html skipped:", err.message);
-            }
-        }
-
         function verifyPin() {
-            const input = document.getElementById('pin-input').value;
-            if (input === CFG.BOS_ACCESS_PIN) {
-                sessionStorage.setItem("bos_unlocked", "1");
-                document.getElementById('pin-gate').classList.add('hidden');
+            const inputEl = document.getElementById('pin-input');
+            const gateEl = document.getElementById('pin-gate');
+            const expectedPin = String(CFG.BOS_ACCESS_PIN || "889900");
+            if ((inputEl ? inputEl.value : "") === expectedPin) {
+                try { sessionStorage.setItem("bos_unlocked", "1"); } catch (_) {}
+                if (gateEl) gateEl.classList.add('hidden');
                 renderDashboard();
             } else {
-                alert("PIN Direktur salah! Gunakan PIN: " + CFG.BOS_ACCESS_PIN);
+                alert("PIN Direktur salah! Gunakan PIN: " + expectedPin);
             }
         }
 
-        if (sessionStorage.getItem("bos_unlocked") === "1") {
-            document.getElementById('pin-gate').classList.add('hidden');
-        }
+        try {
+            if (sessionStorage.getItem("bos_unlocked") === "1") {
+                const gateEl = document.getElementById('pin-gate');
+                if (gateEl) gateEl.classList.add('hidden');
+            }
+        } catch (_) {}
 
         function getData() {
-            const raw = localStorage.getItem(STORAGE_KEY);
-            if (raw) return JSON.parse(raw);
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) return JSON.parse(raw);
+            } catch (_) {}
             return { rooms: [], reservations: [], transactions: [], expenses: [] };
         }
 
@@ -311,24 +291,47 @@
 
         function toggleExpenseModal(show) {
             const el = document.getElementById('modal-expense');
-            document.getElementById('exp-date').value = new Date().toISOString().split('T')[0];
+            const dateEl = document.getElementById('exp-date');
+            if (dateEl) dateEl.value = new Date().toISOString().split('T')[0];
+            if (!el) return;
             if (show) { el.classList.remove('hidden'); el.classList.add('flex'); }
             else { el.classList.add('hidden'); el.classList.remove('flex'); }
         }
 
-        function addExpense(e) {
+        async function addExpense(e) {
             e.preventDefault();
+            const expenseDate = document.getElementById('exp-date').value;
+            const category = document.getElementById('exp-cat').value;
+            const description = document.getElementById('exp-desc').value;
+            const vendorName = document.getElementById('exp-vendor').value || "-";
+            const amount = Number(document.getElementById('exp-amount').value);
+
             const data = getData();
             data.expenses = data.expenses || [];
             data.expenses.unshift({
                 id: "exp-" + Date.now(),
-                date: document.getElementById('exp-date').value,
-                category: document.getElementById('exp-cat').value,
-                desc: document.getElementById('exp-desc').value,
-                vendor: document.getElementById('exp-vendor').value || "-",
-                amount: Number(document.getElementById('exp-amount').value)
+                date: expenseDate,
+                category,
+                desc: description,
+                vendor: vendorName,
+                amount
             });
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (_) {}
+
+            if (sb) {
+                try {
+                    await sb.from('expenses').insert({
+                        expense_date: expenseDate,
+                        category,
+                        description,
+                        vendor_name: vendorName,
+                        amount
+                    });
+                } catch (err) {
+                    console.warn("Gagal simpan pengeluaran ke Supabase:", err.message);
+                }
+            }
+
             toggleExpenseModal(false);
             e.target.reset();
             renderDashboard();
@@ -346,6 +349,7 @@
             const end = document.getElementById('filter-end').value;
 
             const filterByDate = (dateStr) => {
+                if (!dateStr) return true;
                 if (start && dateStr < start) return false;
                 if (end && dateStr > end) return false;
                 return true;
@@ -354,7 +358,6 @@
             const txs = (data.transactions || []).filter(t => filterByDate(t.date));
             const exps = (data.expenses || []).filter(e => filterByDate(e.date));
 
-            // Hitung Pendapatan
             let roomRev = 0, fnbRev = 0, otherRev = 0, totalTax = 0, totalSrv = 0;
             txs.forEach(t => {
                 const amt = Number(t.amount || 0);
@@ -366,7 +369,6 @@
             });
             const netRev = roomRev + fnbRev + otherRev;
 
-            // Hitung Pengeluaran per Kategori
             const expByCat = {};
             let totalExp = 0;
             exps.forEach(e => {
@@ -378,13 +380,11 @@
             const operatingProfit = netRev - totalExp;
             const margin = netRev > 0 ? ((operatingProfit / netRev) * 100).toFixed(1) : "0.0";
 
-            // Metrik Hotel (RevPAR & ADR)
             const totalRooms = (data.rooms || []).length || 6;
             const roomNightsSold = txs.filter(t => t.dept === "ROOM").length || 1;
             const adr = Math.round(roomRev / roomNightsSold);
             const revpar = Math.round(roomRev / totalRooms);
 
-            // Update KPI Cards
             document.getElementById('kpi-net-rev').textContent = formatRp(netRev);
             document.getElementById('kpi-gross-info').textContent = `Pajak & Service: ${formatRp(totalTax + totalSrv)}`;
             document.getElementById('kpi-total-exp').textContent = formatRp(totalExp);
@@ -393,7 +393,6 @@
             document.getElementById('kpi-revpar').textContent = formatRp(revpar);
             document.getElementById('kpi-adr').textContent = `ADR: ${formatRp(adr)}`;
 
-            // Update Tabel P&L
             document.getElementById('pnl-room').textContent = formatRp(roomRev);
             document.getElementById('pnl-fnb').textContent = formatRp(fnbRev);
             document.getElementById('pnl-other').textContent = formatRp(otherRev);
@@ -418,24 +417,27 @@
                 </div>
             `).join('') || `<p class="text-xs text-slate-500 italic">Belum ada catatan pengeluaran pada periode ini.</p>`;
 
-            // Update Chart
-            const ctx = document.getElementById('revChart').getContext('2d');
-            if (chartInstance) chartInstance.destroy();
-            chartInstance = new Chart(ctx, {
-                type: 'doughnut',
-                data: {
-                    labels: ['Kamar (Room)', 'F&B Restoran', 'Spa & Lainnya'],
-                    datasets: [{
-                        data: [roomRev, fnbRev, otherRev],
-                        backgroundColor: ['#f59e0b', '#10b981', '#38bdf8'],
-                        borderWidth: 0
-                    }]
-                },
-                options: {
-                    plugins: { legend: { display: false } },
-                    cutout: '68%'
-                }
-            });
+            const canvasEl = document.getElementById('revChart');
+            if (canvasEl && typeof Chart !== "undefined") {
+                const ctx = canvasEl.getContext('2d');
+                if (chartInstance) chartInstance.destroy();
+                const chartValues = (roomRev + fnbRev + otherRev) > 0 ? [roomRev, fnbRev, otherRev] : [1, 0, 0];
+                chartInstance = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Kamar (Room)', 'F&B Restoran', 'Spa & Lainnya'],
+                        datasets: [{
+                            data: chartValues,
+                            backgroundColor: ['#f59e0b', '#10b981', '#38bdf8'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        plugins: { legend: { display: false } },
+                        cutout: '68%'
+                    }
+                });
+            }
 
             document.getElementById('dept-legend').innerHTML = `
                 <div class="flex justify-between"><span class="text-amber-400">● Kamar (Room)</span><span class="font-mono">${formatRp(roomRev)}</span></div>
@@ -443,7 +445,6 @@
                 <div class="flex justify-between"><span class="text-sky-400">● Spa & Laundry</span><span class="font-mono">${formatRp(otherRev)}</span></div>
             `;
 
-            // List Pemasukan & Pengeluaran
             document.getElementById('bos-income-list').innerHTML = txs.map(t => `
                 <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-800/60">
                     <div>
@@ -452,7 +453,7 @@
                     </div>
                     <span class="font-mono font-bold text-emerald-400">+${formatRp(t.amount)}</span>
                 </div>
-            `).join('');
+            `).join('') || `<p class="text-xs text-slate-500 italic">Belum ada data pemasukan.</p>`;
 
             document.getElementById('bos-expense-list').innerHTML = exps.map(e => `
                 <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-800/60">
@@ -462,20 +463,56 @@
                     </div>
                     <span class="font-mono font-bold text-rose-400">-${formatRp(e.amount)}</span>
                 </div>
-            `).join('');
+            `).join('') || `<p class="text-xs text-slate-500 italic">Belum ada data pengeluaran.</p>`;
+        }
+
+        async function syncBosFromSupabase() {
+            if (!sb) return;
+            try {
+                const [{ data: dbRooms }, { data: dbTx }, { data: dbExp }] = await Promise.all([
+                    sb.from('rooms').select('id, room_number'),
+                    sb.from('folio_transactions').select('id, department_code, description, amount, tax_amount, service_charge, transaction_date, folios(reservations(rooms(room_number)))').order('created_at', { ascending: false }),
+                    sb.from('expenses').select('*').order('expense_date', { ascending: false })
+                ]);
+                const current = getData();
+                if (dbRooms && dbRooms.length > 0) current.rooms = dbRooms;
+                if (dbTx && dbTx.length > 0) {
+                    current.transactions = dbTx.map(t => ({
+                        id: t.id,
+                        room_number: t.folios?.reservations?.rooms?.room_number || "-",
+                        dept: t.department_code,
+                        desc: t.description,
+                        amount: Number(t.amount || 0),
+                        service: Number(t.service_charge || 0),
+                        tax: Number(t.tax_amount || 0),
+                        date: t.transaction_date
+                    }));
+                }
+                if (dbExp && dbExp.length > 0) {
+                    current.expenses = dbExp.map(e => ({
+                        id: e.id,
+                        date: e.expense_date,
+                        category: e.category,
+                        desc: e.description,
+                        vendor: e.vendor_name || "-",
+                        amount: Number(e.amount || 0)
+                    }));
+                }
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(current)); } catch (_) {}
+                renderDashboard();
+            } catch (err) {
+                console.warn("Supabase sync bos.html skipped:", err.message);
+            }
         }
 
         function exportPnLCSV() {
             const data = getData();
-            let csv = "Tipe,Tanggal,Kategori/Dept,Keterangan,Nominal_Net
-";
+            let csv = "Tipe,Tanggal,Kategori/Dept,Keterangan,Nominal_Net\n";
             (data.transactions || []).forEach(t => {
-                csv += `PEMASUKAN,${t.date},${t.dept},"${t.desc}",${t.amount}
-`;
+                csv += `PEMASUKAN,${t.date},${t.dept},"${String(t.desc || "").replace(/"/g, '""')}",${t.amount}\n`;
             });
             (data.expenses || []).forEach(e => {
-                csv += `PENGELUARAN,${e.date},${e.category},"${e.desc}",-${e.amount}
-`;
+                csv += `PENGELUARAN,${e.date},${e.category},"${String(e.desc || "").replace(/"/g, '""')}",-${e.amount}\n`;
             });
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             const link = document.createElement("a");
@@ -485,6 +522,7 @@
         }
 
         renderDashboard();
+        if (sb) syncBosFromSupabase();
     </script>
 </body>
 </html>
