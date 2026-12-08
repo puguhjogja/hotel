@@ -128,7 +128,7 @@ async function show(){
   mark();await loadAll();draw();
 }
 function login(msg){
-  $('#app').innerHTML=`<div class="lgn"><form class="card lgc" id="lf"><div class="logo" style="justify-content:center">${LOGO}<div><b>PUGUH</b><small>RUANG BOS · OWNER</small></div></div><h3 style="text-align:center">Khusus pemilik</h3>${(PG.config.SUPABASE_URL&&!window.supabase)?'<div class="err">⚠ Pustaka Supabase gagal dimuat. Mode demo aktif.</div>':''}<label>Email<input class="in" id="em" type="email" required></label><label>Kata sandi<input class="in" id="pw" type="password" required></label><div class="err" id="le">${esc(msg||'')}</div><button class="btn wide">Masuk</button>${PG.live?'':'<p class="hint">Mode DEMO: <code>owner@puguh.id</code> / <code>owner123</code></p>'}</form></div>`;
+  $('#app').innerHTML=`<div class="lgn"><form class="card lgc" id="lf"><div class="logo" style="justify-content:center">${LOGO}<div><b>PUGUH</b><small>RUANG BOS · OWNER</small></div></div><h3 style="text-align:center">Khusus pemilik</h3>${(PG.config.SUPABASE_URL&&!window.supabase)?'<div class="err">⚠ Pustaka Supabase gagal dimuat. Mode demo aktif.</div>':''}<label>Email<input class="in" id="em" type="email" required></label><label>Kata sandi<input class="in" id="pw" type="password" required></label><div class="err" id="le">${esc(msg||'')}</div><button class="btn wide">Masuk</button>${PG.live?'':'<div class="err">Belum terhubung ke Supabase. Isi SUPABASE_URL dan SUPABASE_ANON_KEY di config.js.</div>'}</form></div>`;
   $('#lf').onsubmit=async e=>{e.preventDefault();try{U=await PG.login($('#em').value,$('#pw').value);gate()}catch(er){$('#le').textContent=er.message||'Gagal masuk'}};
 }
 function gate(){
