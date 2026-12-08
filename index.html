@@ -1064,7 +1064,19 @@ const accOpts={
   async save(r,old){
     const pw=r.password||'';delete r.password;
     if(!old&&pw&&pw.length<8)throw new Error('Kata sandi minimal 8 karakter');
-    if(PG.live&&!old){try{await PG.api('invite_user',{email:r.email,name:r.name,role:r.role,unit:r.unit,password:pw||undefined})}catch(e){throw new Error(/Failed to fetch|NetworkError|HTTP 404|not found/i.test(e.message)?'Edge Function "'+PG.config.EDGE_FUNCTION+'" belum di-deploy / tidak terjangkau. Deploy index.ts, atau buat user di Supabase > Authentication > Users (profil otomatis dibuat).':e.message)}return}
+    if(PG.live&&!old){
+      try{await PG.api('invite_user',{email:r.email,name:r.name,role:r.role,unit:r.unit,password:pw||undefined});return}
+      catch(e){
+        if(!/tidak terjangkau|Failed to fetch|NetworkError|HTTP 404|not found/i.test(e.message))throw e;
+        // Cadangan tanpa Edge Function: daftar akun lewat Auth, lalu atur peran/status profil
+        if(!pw)throw new Error('Edge Function belum di-deploy, jadi kata sandi awal wajib diisi (min. 8 karakter).');
+        const au=await PG.signUpUser(r.email,pw,r.name);
+        let prof=null;for(let i=0;i<8&&!prof;i++){const {data}=await PG.sb.from('profiles').select('*').eq('id',au.id).maybeSingle();prof=data;if(!prof)await new Promise(x=>setTimeout(x,400))}
+        if(!prof)throw new Error('Akun dibuat, tetapi profil belum muncul. Muat ulang halaman lalu atur peran akun di daftar ini.');
+        await PG.update('profiles',prof.id,{name:r.name,role:r.role,unit:r.unit||null,status:'Aktif',mfa:r.mfa||'Nonaktif'});
+        return;
+      }
+    }
     if(PG.live&&old&&old.status!==r.status&&(r.status==='Nonaktif'||old.status==='Nonaktif'))await PG.api('set_user_status',{id:old.id,status:r.status});
     if(old)await PG.update('profiles',old.id,r);else{if(pw){PG.setDemoPw(r.email,pw);r.status='Aktif'}await PG.insert('profiles',r)}
   },
@@ -1224,7 +1236,7 @@ async function start(){
 }
 function loginView(){
   const warn=(PG.config.SUPABASE_URL&&!window.supabase)?'<div class="err" style="text-align:center">⚠ Pustaka Supabase gagal dimuat (cek internet). Mode demo aktif — data TIDAK tersimpan ke server.</div>':'';
-  $('#app').innerHTML=`<div class="lgn"><form class="card lgc" id="lf"><div class="logo" style="justify-content:center;padding:0">${LOGO}<div><b>PUGUH</b><small>JOGJA HOTEL</small></div></div><h3 style="text-align:center">Masuk ke akun Anda</h3>${warn}<label>Email<input class="in" id="em" type="email" required autocomplete="username"></label><label>Kata sandi<input class="in" id="pw" type="password" required autocomplete="current-password"></label><div class="err" id="le"></div><button class="btn wide">Masuk</button>${PG.live?'<button type="button" class="btn ghost wide" id="fp">Lupa kata sandi</button><p class="hint">Mode LIVE · Supabase</p>':`<p class="hint">Mode DEMO — data tersimpan di browser.<br>Klik untuk mengisi akun:</p><div class="demo">${PG.config.DEMO_USERS.map(u=>`<button type="button" data-u="${u.email}|${u.password}">${u.role}</button>`).join('')}</div>`}</form></div>`;
+  $('#app').innerHTML=`<div class="lgn"><form class="card lgc" id="lf"><div class="logo" style="justify-content:center;padding:0">${LOGO}<div><b>PUGUH</b><small>JOGJA HOTEL</small></div></div><h3 style="text-align:center">Masuk ke akun Anda</h3>${warn}<label>Email<input class="in" id="em" type="email" required autocomplete="username"></label><label>Kata sandi<input class="in" id="pw" type="password" required autocomplete="current-password"></label><div class="err" id="le"></div><button class="btn wide">Masuk</button>${PG.live?'<button type="button" class="btn ghost wide" id="fp">Lupa kata sandi</button><p class="hint">Terhubung · Supabase</p>':(PG.config.DEMO_USERS.length?`<p class="hint">Mode DEMO — data tersimpan di browser.<br>Klik untuk mengisi akun:</p><div class="demo">${PG.config.DEMO_USERS.map(u=>`<button type="button" data-u="${u.email}|${u.password}">${u.role}</button>`).join('')}</div>`:'<div class="err" style="margin-top:10px">Belum terhubung ke Supabase. Isi SUPABASE_URL dan SUPABASE_ANON_KEY di config.js, lalu muat ulang.</div>')}</form></div>`;
   $('#lf').onsubmit=async e=>{e.preventDefault();const b=$('#lf .btn');b.disabled=true;try{U=await PG.login($('#em').value,$('#pw').value);await start()}catch(er){$('#le').textContent=er.message||'Gagal masuk';b.disabled=false}};
   $('#lf').onclick=async e=>{
     const d=e.target.closest('[data-u]');if(d){const[a,p]=d.dataset.u.split('|');$('#em').value=a;$('#pw').value=p}
