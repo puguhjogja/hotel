@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-<script src="config.js"></script>
+<script src="config.js?v=20261208b"></script>
 <style>
 *{box-sizing:border-box}
 :root{--ink:#1c2340;--mut:#6b7691;--pri:#3b5bdb;--pri2:#7c5ce0;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--glass:rgba(255,255,255,.62);--ln:rgba(255,255,255,.92);--sh:0 8px 28px rgba(60,80,160,.12)}
@@ -1070,6 +1070,7 @@ const accOpts={
         if(!/tidak terjangkau|Failed to fetch|NetworkError|HTTP 404|not found/i.test(e.message))throw e;
         // Cadangan tanpa Edge Function: daftar akun lewat Auth, lalu atur peran/status profil
         if(!pw)throw new Error('Edge Function belum di-deploy, jadi kata sandi awal wajib diisi (min. 8 karakter).');
+        if(typeof PG.signUpUser!=='function')throw new Error('config.js di server masih versi lama. Unggah config.js terbaru lalu tekan Ctrl+Shift+R.');
         const au=await PG.signUpUser(r.email,pw,r.name);
         let prof=null;for(let i=0;i<8&&!prof;i++){const {data}=await PG.sb.from('profiles').select('*').eq('id',au.id).maybeSingle();prof=data;if(!prof)await new Promise(x=>setTimeout(x,400))}
         if(!prof)throw new Error('Akun dibuat, tetapi profil belum muncul. Muat ulang halaman lalu atur peran akun di daftar ini.');
