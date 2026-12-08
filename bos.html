@@ -1,528 +1,145 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Executive Dashboard — Pemasukan & Rugi Laba (P&L)</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="config.js"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
-        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0f172a; color: #f8fafc; }
-        .font-luxury { font-family: 'Playfair Display', serif; }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3b5bdb">
+<title>PUGUH-JOGJA — Ruang Bos (Owner)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="config.js"></script>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1c2340;--mut:#6b7691;--pri:#3b5bdb;--pri2:#7c5ce0;--ok:#16a34a;--bad:#dc2626;--glass:rgba(255,255,255,.62);--ln:rgba(255,255,255,.92);--sh:0 8px 28px rgba(60,80,160,.12)}
+html,body{margin:0}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);font-size:14px;min-height:100vh;background:radial-gradient(900px 520px at 12% -6%,#bcd3f4 0,transparent 60%),radial-gradient(800px 500px at 100% 100%,#d6c9f6 0,transparent 55%),#e3eaf6}
+button,input,select{font:inherit;color:inherit}
+h2,h3,p{margin:0}
+.frame{max-width:1240px;margin:18px auto;padding:6px;border-radius:30px;background:linear-gradient(135deg,#2d46c9,#6b57dd 60%,#8b62e6);box-shadow:0 30px 60px -22px rgba(50,60,160,.5)}
+.shell{border-radius:25px;background:linear-gradient(135deg,#eaf2fd 0,#dfe7fa 55%,#e8e0fb 100%);min-height:calc(100vh - 48px);padding:22px 26px 34px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo b{font-size:19px;letter-spacing:.6px;display:block;line-height:1.05}
+.logo small{font-size:9px;letter-spacing:2.2px;color:var(--mut);font-weight:700}
+.sp{flex:1}
+.av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#7c5ce0,#3b82f6);color:#fff;display:grid;place-items:center;font-weight:700;border:2px solid #fff;flex:none}
+.card{background:var(--glass);border:1px solid var(--ln);border-radius:18px;padding:16px;box-shadow:var(--sh);backdrop-filter:blur(10px);min-width:0}
+.btn{border:0;border-radius:11px;padding:9px 15px;background:linear-gradient(135deg,#3b5bdb,#5b6cf0 55%,#7c5ce0);color:#fff;font-weight:600;cursor:pointer;box-shadow:0 6px 14px rgba(70,80,220,.25);white-space:nowrap;text-decoration:none;display:inline-block}
+.btn.ghost{background:rgba(255,255,255,.75);color:#2a3566;box-shadow:none;border:1px solid var(--ln)}
+.btn.wide{width:100%;padding:12px}
+.in{width:100%;border:1px solid #cdd6ec;background:rgba(255,255,255,.85);border-radius:10px;padding:9px 11px;outline:0}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:1px solid var(--ln);background:rgba(255,255,255,.55);padding:8px 14px;border-radius:999px;cursor:pointer;font-weight:500}
+.seg button.on{background:#fff;color:var(--pri);font-weight:700;box-shadow:var(--sh)}
+.hero{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:16px;border-radius:20px;padding:20px 24px;color:#fff}
+.hero.up{background:linear-gradient(135deg,#059669,#10b981 60%,#34d399)}
+.hero.down{background:linear-gradient(135deg,#b91c1c,#ef4444 60%,#f87171)}
+.hero .tag{font-size:12px;letter-spacing:2px;font-weight:700;opacity:.9}
+.hero .big{font-size:36px;font-weight:800;line-height:1.1}
+.hero small{opacity:.9}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}
+.kl{color:var(--mut);font-size:12px;font-weight:600}
+.kv{font-size:26px;font-weight:700;margin-top:4px}
+.ks{color:var(--mut);font-size:12px;margin-top:2px}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+.h{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.h b{flex:1}
+.leg{display:flex;gap:12px;font-size:12px;color:var(--mut)}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
+.bx{display:grid;grid-template-columns:120px 1fr 100px;gap:8px;align-items:center;margin:7px 0;font-size:12px}
+.prog{height:9px;border-radius:99px;background:#dfe5f3;overflow:hidden}.prog i{display:block;height:100%;background:linear-gradient(90deg,#3b82f6,#7c5ce0)}.prog.r i{background:linear-gradient(90deg,#f59e0b,#ef4444)}
+.tw{overflow:auto;border-radius:14px;border:1px solid var(--ln);background:rgba(255,255,255,.55)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:600;color:#55618a;background:rgba(255,255,255,.6);padding:10px 12px;white-space:nowrap;font-size:12px}
+td{padding:9px 12px;border-top:1px solid rgba(120,140,190,.16)}
+td.r,th.r{text-align:right}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.pill.green{background:#dcfce7;color:#166534}.pill.red{background:#fee2e2;color:#b91c1c}
+.empty{padding:30px;text-align:center;color:var(--mut)}
+.err{color:var(--bad);font-size:13px}
+.lgn{min-height:100vh;display:grid;place-items:center;padding:16px}
+.lgc{width:100%;max-width:400px;display:flex;flex-direction:column;gap:12px;padding:26px}
+.lgc label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:#55618a}
+.hint{font-size:12px;color:var(--mut);text-align:center}
+.deny{max-width:460px;margin:12vh auto;text-align:center;padding:30px}
+@media(max-width:960px){.frame{margin:0;padding:0;border-radius:0;background:none;box-shadow:none}.shell{border-radius:0;padding:14px}.g4{grid-template-columns:repeat(2,1fr)}.g2,.g3{grid-template-columns:1fr}}
+@media(max-width:560px){.g4{grid-template-columns:1fr}.hero .big{font-size:28px}.bx{grid-template-columns:90px 1fr 84px}}
+</style>
 </head>
-<body class="min-h-screen">
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+const {esc,rp,today,addDays}=PG;
+const $=(s,r=document)=>r.querySelector(s);
+const LOGO='<svg width="38" height="38" viewBox="0 0 40 40"><defs><linearGradient id="lgx" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><path d="M20 3 4 36h8l8-17 8 17h8z" fill="url(#lgx)"/><path d="M13 36l7-10 7 10z" fill="#fff" opacity=".85"/></svg>';
+let U=null,DATA=null,range='month',report=null;
 
-    <!-- GATE PIN PEMILIK / DIREKTUR -->
-    <div id="pin-gate" class="fixed inset-0 bg-slate-950 z-50 flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl">
-            <div class="w-12 h-12 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center mx-auto">
-                <i class="fa-solid fa-shield-halved text-xl"></i>
-            </div>
-            <h2 class="font-luxury text-xl font-bold text-amber-400">Executive Financial Access</h2>
-            <p class="text-xs text-slate-400">Masukkan PIN Direktur untuk mengakses Laporan Pemasukan & Rugi Laba (Default: <span class="text-amber-300 font-mono">889900</span>)</p>
-            <input type="password" id="pin-input" maxlength="6" placeholder="••••••" onkeydown="if(event.key==='Enter') verifyPin()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-3 text-center text-xl tracking-[0.5em] font-mono text-white focus:outline-none focus:border-amber-400">
-            <button type="button" onclick="verifyPin()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-2.5 rounded-lg text-sm transition">
-                Buka Laporan Keuangan
-            </button>
-            <div>
-                <a href="index.html" class="text-xs text-slate-400 hover:text-white">← Kembali ke Front Office</a>
-            </div>
-        </div>
-    </div>
-
-    <!-- HEADER EKSEKUTIF -->
-    <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-30">
-        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center font-bold">
-                    <i class="fa-solid fa-chart-pie text-lg"></i>
-                </div>
-                <div>
-                    <h1 id="bos-hotel-name" class="font-luxury text-lg font-bold text-amber-400">EXECUTIVE P&L REPORT</h1>
-                    <p class="text-xs text-slate-400">Laporan Pemasukan, Pengeluaran & Laba Bersih Hotel</p>
-                </div>
-            </div>
-            <div class="flex items-center gap-2 flex-wrap">
-                <button type="button" onclick="exportPnLCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg flex items-center gap-1.5">
-                    <i class="fa-solid fa-file-excel"></i> Export CSV / Excel
-                </button>
-                <a href="index.html" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold px-3.5 py-2 rounded-lg border border-slate-700">
-                    <i class="fa-solid fa-hotel mr-1"></i> Front Office
-                </a>
-            </div>
-        </div>
-    </header>
-
-    <!-- KONTEN UTAMA -->
-    <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
-
-        <!-- FILTER PERIODE TANGGAL -->
-        <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl flex flex-wrap items-end justify-between gap-4">
-            <div class="flex flex-wrap items-end gap-3">
-                <div>
-                    <label class="block text-xs text-slate-400 mb-1">Dari Tanggal</label>
-                    <input type="date" id="filter-start" onchange="renderDashboard()" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white">
-                </div>
-                <div>
-                    <label class="block text-xs text-slate-400 mb-1">Sampai Tanggal</label>
-                    <input type="date" id="filter-end" onchange="renderDashboard()" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white">
-                </div>
-                <button type="button" onclick="resetDateFilter()" class="bg-slate-800 hover:bg-slate-700 text-xs px-3 py-2 rounded-lg border border-slate-700">Semua Periode</button>
-            </div>
-            <button type="button" onclick="toggleExpenseModal(true)" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-4 py-2.5 rounded-lg">
-                <i class="fa-solid fa-minus-circle mr-1"></i> Catat Pengeluaran Operasional
-            </button>
-        </div>
-
-        <!-- 4 KARTU KPI RUGI LABA -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl">
-                <div class="flex justify-between items-center text-slate-400 text-xs">
-                    <span>Total Pemasukan (Net Revenue)</span>
-                    <i class="fa-solid fa-arrow-trend-up text-emerald-400"></i>
-                </div>
-                <h3 id="kpi-net-rev" class="text-2xl font-bold text-emerald-400 mt-2">Rp 0</h3>
-                <p id="kpi-gross-info" class="text-[11px] text-slate-400 mt-1">Termasuk Pajak & Service: Rp 0</p>
-            </div>
-
-            <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl">
-                <div class="flex justify-between items-center text-slate-400 text-xs">
-                    <span>Total Pengeluaran (OPEX & COGS)</span>
-                    <i class="fa-solid fa-arrow-trend-down text-rose-400"></i>
-                </div>
-                <h3 id="kpi-total-exp" class="text-2xl font-bold text-rose-400 mt-2">Rp 0</h3>
-                <p class="text-[11px] text-slate-400 mt-1">Gaji, Bahan F&B, Utilitas & Linen</p>
-            </div>
-
-            <div class="bg-slate-900 border border-amber-500/30 p-5 rounded-xl">
-                <div class="flex justify-between items-center text-amber-300 text-xs font-semibold">
-                    <span>Laba / Rugi Operasional (GOP)</span>
-                    <i class="fa-solid fa-coins text-amber-400"></i>
-                </div>
-                <h3 id="kpi-net-profit" class="text-2xl font-bold text-amber-400 mt-2">Rp 0</h3>
-                <p id="kpi-margin" class="text-[11px] text-emerald-400 mt-1">Profit Margin: 0%</p>
-            </div>
-
-            <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl">
-                <div class="flex justify-between items-center text-slate-400 text-xs">
-                    <span>RevPAR & ADR Harian</span>
-                    <i class="fa-solid fa-bed text-sky-400"></i>
-                </div>
-                <h3 id="kpi-revpar" class="text-2xl font-bold text-sky-400 mt-2">Rp 0</h3>
-                <p id="kpi-adr" class="text-[11px] text-slate-400 mt-1">ADR: Rp 0</p>
-            </div>
-        </div>
-
-        <!-- GRAFIK & LAPORAN RUGI LABA (INCOME STATEMENT) -->
-        <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
-            <div class="lg:col-span-2 bg-slate-900 border border-slate-800 p-5 rounded-xl flex flex-col justify-between">
-                <div>
-                    <h3 class="font-bold text-sm text-slate-200 mb-1">Komposisi Pendapatan per Departemen</h3>
-                    <p class="text-xs text-slate-400 mb-4">Kontribusi Room, Fine Dining F&B, Spa & Lainnya</p>
-                </div>
-                <div class="max-w-[260px] mx-auto w-full">
-                    <canvas id="revChart"></canvas>
-                </div>
-                <div id="dept-legend" class="mt-4 space-y-1.5 text-xs border-t border-slate-800 pt-3"></div>
-            </div>
-
-            <div class="lg:col-span-3 bg-slate-900 border border-slate-800 p-5 rounded-xl">
-                <div class="flex justify-between items-center border-b border-slate-800 pb-3 mb-4">
-                    <div>
-                        <h3 class="font-luxury text-lg font-bold text-amber-400">Laporan Rugi Laba (Profit & Loss)</h3>
-                        <p class="text-xs text-slate-400">Standar Akuntansi Perhotelan (USALI Ringkas)</p>
-                    </div>
-                    <span id="pnl-status-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400">PROFIT</span>
-                </div>
-
-                <div class="space-y-3 text-sm">
-                    <div class="text-xs font-bold uppercase tracking-wider text-emerald-400">I. Pendapatan Operasional (Revenue)</div>
-                    <div class="flex justify-between py-1 border-b border-slate-800/60">
-                        <span class="text-slate-300">Pendapatan Kamar (Room Revenue)</span>
-                        <span id="pnl-room" class="font-mono font-semibold">Rp 0</span>
-                    </div>
-                    <div class="flex justify-between py-1 border-b border-slate-800/60">
-                        <span class="text-slate-300">Restoran, Banquet & Room Service (F&B)</span>
-                        <span id="pnl-fnb" class="font-mono font-semibold">Rp 0</span>
-                    </div>
-                    <div class="flex justify-between py-1 border-b border-slate-800/60">
-                        <span class="text-slate-300">Spa, Valet Laundry & Lainnya</span>
-                        <span id="pnl-other" class="font-mono font-semibold">Rp 0</span>
-                    </div>
-                    <div class="flex justify-between py-2 bg-emerald-500/10 px-3 rounded-lg font-bold text-emerald-300">
-                        <span>Total Pendapatan Bersih (Net Revenue)</span>
-                        <span id="pnl-total-rev" class="font-mono">Rp 0</span>
-                    </div>
-
-                    <div class="text-xs font-bold uppercase tracking-wider text-rose-400 pt-2">II. Beban & Pengeluaran Operasional (Expenses)</div>
-                    <div id="pnl-expense-rows" class="space-y-1"></div>
-                    <div class="flex justify-between py-2 bg-rose-500/10 px-3 rounded-lg font-bold text-rose-300">
-                        <span>Total Beban Operasional (Total OPEX)</span>
-                        <span id="pnl-total-exp" class="font-mono">Rp 0</span>
-                    </div>
-
-                    <div class="flex justify-between items-center py-3 px-4 rounded-xl bg-amber-500/15 border border-amber-500/40 text-base font-bold text-amber-300 mt-3">
-                        <span>LABA / RUGI BERSIH OPERASIONAL (GOP)</span>
-                        <span id="pnl-bottom-line" class="font-mono text-lg">Rp 0</span>
-                    </div>
-                    <div class="flex justify-between text-xs text-slate-400 px-1 pt-1">
-                        <span>Titipan Pajak PB1 (11%) & Service Charge Karyawan (10%):</span>
-                        <span id="pnl-tax-service" class="font-mono">Rp 0</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- RINCIAN TRANSAKSI PENGELUARAN & PEMASUKAN -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl">
-                <h3 class="font-bold text-sm text-emerald-400 mb-3">Rincian Pemasukan Terakhir</h3>
-                <div id="bos-income-list" class="space-y-2 max-h-72 overflow-y-auto text-xs"></div>
-            </div>
-            <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl">
-                <h3 class="font-bold text-sm text-rose-400 mb-3">Rincian Pengeluaran Operasional Terakhir</h3>
-                <div id="bos-expense-list" class="space-y-2 max-h-72 overflow-y-auto text-xs"></div>
-            </div>
-        </div>
-    </main>
-
-    <!-- MODAL INPUT PENGELUARAN -->
-    <div id="modal-expense" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50 p-4">
-        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-4">
-            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
-                <h3 class="font-bold text-white">Catat Pengeluaran Operasional</h3>
-                <button type="button" onclick="toggleExpenseModal(false)" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <form onsubmit="addExpense(event)" class="space-y-3 text-sm">
-                <div>
-                    <label class="block text-xs text-slate-400 mb-1">Tanggal Pengeluaran</label>
-                    <input type="date" id="exp-date" required class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white">
-                </div>
-                <div>
-                    <label class="block text-xs text-slate-400 mb-1">Kategori Biaya</label>
-                    <select id="exp-cat" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white">
-                        <option value="F&B Ingredients">Bahan Baku Restoran & Dapur (COGS)</option>
-                        <option value="Payroll & Service">Gaji, Lembur & Service Charge SDM</option>
-                        <option value="Utilities & Energy">Listrik, Air, Gas & Internet</option>
-                        <option value="Housekeeping & Linen">Amenities Kamar, Linen & Laundry</option>
-                        <option value="Maintenance & Engineering">Perawatan Gedung, AC & Lift</option>
-                        <option value="Marketing & OTA Fee">Komisi OTA & Promosi</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-xs text-slate-400 mb-1">Keterangan Pengeluaran</label>
-                    <input type="text" id="exp-desc" required placeholder="Contoh: Pembelian Bahan Sarapan Buffet" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white">
-                </div>
-                <div>
-                    <label class="block text-xs text-slate-400 mb-1">Supplier / Vendor</label>
-                    <input type="text" id="exp-vendor" placeholder="Nama PT / CV" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white">
-                </div>
-                <div>
-                    <label class="block text-xs text-slate-400 mb-1">Nominal Biaya (Rp)</label>
-                    <input type="number" id="exp-amount" required min="1000" placeholder="1500000" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white">
-                </div>
-                <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="toggleExpenseModal(false)" class="px-4 py-2 text-xs text-slate-400">Batal</button>
-                    <button type="submit" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-4 py-2 rounded-lg text-xs">Simpan Pengeluaran</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <script>
-        const CFG = window.HOTEL_CONFIG || {
-            HOTEL_NAME: "THE GRAND ROYAL YOGYAKARTA",
-            BOS_ACCESS_PIN: "889900",
-            SUPABASE_URL: "",
-            SUPABASE_ANON_KEY: ""
-        };
-        document.getElementById('bos-hotel-name').textContent = CFG.HOTEL_NAME + " — EXECUTIVE P&L";
-
-        const STORAGE_KEY = "pms_hotel_bintang5_data_v1";
-        const hasValidSupabase =
-            typeof window.supabase !== "undefined" &&
-            typeof CFG.SUPABASE_URL === "string" &&
-            CFG.SUPABASE_URL.startsWith("https://") &&
-            !CFG.SUPABASE_URL.includes("YOUR_PROJECT_ID") &&
-            typeof CFG.SUPABASE_ANON_KEY === "string" &&
-            CFG.SUPABASE_ANON_KEY.length > 20 &&
-            !CFG.SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_ANON_KEY");
-
-        const sb = hasValidSupabase
-            ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY)
-            : null;
-
-        let chartInstance = null;
-
-        function verifyPin() {
-            const inputEl = document.getElementById('pin-input');
-            const gateEl = document.getElementById('pin-gate');
-            const expectedPin = String(CFG.BOS_ACCESS_PIN || "889900");
-            if ((inputEl ? inputEl.value : "") === expectedPin) {
-                try { sessionStorage.setItem("bos_unlocked", "1"); } catch (_) {}
-                if (gateEl) gateEl.classList.add('hidden');
-                renderDashboard();
-            } else {
-                alert("PIN Direktur salah! Gunakan PIN: " + expectedPin);
-            }
-        }
-
-        try {
-            if (sessionStorage.getItem("bos_unlocked") === "1") {
-                const gateEl = document.getElementById('pin-gate');
-                if (gateEl) gateEl.classList.add('hidden');
-            }
-        } catch (_) {}
-
-        function getData() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) return JSON.parse(raw);
-            } catch (_) {}
-            return { rooms: [], reservations: [], transactions: [], expenses: [] };
-        }
-
-        const formatRp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
-
-        function toggleExpenseModal(show) {
-            const el = document.getElementById('modal-expense');
-            const dateEl = document.getElementById('exp-date');
-            if (dateEl) dateEl.value = new Date().toISOString().split('T')[0];
-            if (!el) return;
-            if (show) { el.classList.remove('hidden'); el.classList.add('flex'); }
-            else { el.classList.add('hidden'); el.classList.remove('flex'); }
-        }
-
-        async function addExpense(e) {
-            e.preventDefault();
-            const expenseDate = document.getElementById('exp-date').value;
-            const category = document.getElementById('exp-cat').value;
-            const description = document.getElementById('exp-desc').value;
-            const vendorName = document.getElementById('exp-vendor').value || "-";
-            const amount = Number(document.getElementById('exp-amount').value);
-
-            const data = getData();
-            data.expenses = data.expenses || [];
-            data.expenses.unshift({
-                id: "exp-" + Date.now(),
-                date: expenseDate,
-                category,
-                desc: description,
-                vendor: vendorName,
-                amount
-            });
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (_) {}
-
-            if (sb) {
-                try {
-                    await sb.from('expenses').insert({
-                        expense_date: expenseDate,
-                        category,
-                        description,
-                        vendor_name: vendorName,
-                        amount
-                    });
-                } catch (err) {
-                    console.warn("Gagal simpan pengeluaran ke Supabase:", err.message);
-                }
-            }
-
-            toggleExpenseModal(false);
-            e.target.reset();
-            renderDashboard();
-        }
-
-        function resetDateFilter() {
-            document.getElementById('filter-start').value = "";
-            document.getElementById('filter-end').value = "";
-            renderDashboard();
-        }
-
-        function renderDashboard() {
-            const data = getData();
-            const start = document.getElementById('filter-start').value;
-            const end = document.getElementById('filter-end').value;
-
-            const filterByDate = (dateStr) => {
-                if (!dateStr) return true;
-                if (start && dateStr < start) return false;
-                if (end && dateStr > end) return false;
-                return true;
-            };
-
-            const txs = (data.transactions || []).filter(t => filterByDate(t.date));
-            const exps = (data.expenses || []).filter(e => filterByDate(e.date));
-
-            let roomRev = 0, fnbRev = 0, otherRev = 0, totalTax = 0, totalSrv = 0;
-            txs.forEach(t => {
-                const amt = Number(t.amount || 0);
-                if (t.dept === "ROOM") roomRev += amt;
-                else if (t.dept === "FNB") fnbRev += amt;
-                else otherRev += amt;
-                totalTax += Number(t.tax || 0);
-                totalSrv += Number(t.service || 0);
-            });
-            const netRev = roomRev + fnbRev + otherRev;
-
-            const expByCat = {};
-            let totalExp = 0;
-            exps.forEach(e => {
-                const amt = Number(e.amount || 0);
-                expByCat[e.category] = (expByCat[e.category] || 0) + amt;
-                totalExp += amt;
-            });
-
-            const operatingProfit = netRev - totalExp;
-            const margin = netRev > 0 ? ((operatingProfit / netRev) * 100).toFixed(1) : "0.0";
-
-            const totalRooms = (data.rooms || []).length || 6;
-            const roomNightsSold = txs.filter(t => t.dept === "ROOM").length || 1;
-            const adr = Math.round(roomRev / roomNightsSold);
-            const revpar = Math.round(roomRev / totalRooms);
-
-            document.getElementById('kpi-net-rev').textContent = formatRp(netRev);
-            document.getElementById('kpi-gross-info').textContent = `Pajak & Service: ${formatRp(totalTax + totalSrv)}`;
-            document.getElementById('kpi-total-exp').textContent = formatRp(totalExp);
-            document.getElementById('kpi-net-profit').textContent = formatRp(operatingProfit);
-            document.getElementById('kpi-margin').textContent = `Profit Margin: ${margin}%`;
-            document.getElementById('kpi-revpar').textContent = formatRp(revpar);
-            document.getElementById('kpi-adr').textContent = `ADR: ${formatRp(adr)}`;
-
-            document.getElementById('pnl-room').textContent = formatRp(roomRev);
-            document.getElementById('pnl-fnb').textContent = formatRp(fnbRev);
-            document.getElementById('pnl-other').textContent = formatRp(otherRev);
-            document.getElementById('pnl-total-rev').textContent = formatRp(netRev);
-            document.getElementById('pnl-total-exp').textContent = formatRp(totalExp);
-            document.getElementById('pnl-bottom-line').textContent = formatRp(operatingProfit);
-            document.getElementById('pnl-tax-service').textContent = formatRp(totalTax + totalSrv);
-
-            const badge = document.getElementById('pnl-status-badge');
-            if (operatingProfit >= 0) {
-                badge.textContent = "SURPLUS / PROFIT";
-                badge.className = "text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400";
-            } else {
-                badge.textContent = "DEFISIT / RUGI";
-                badge.className = "text-xs font-bold px-3 py-1 rounded-full bg-rose-500/20 text-rose-400";
-            }
-
-            document.getElementById('pnl-expense-rows').innerHTML = Object.entries(expByCat).map(([cat, val]) => `
-                <div class="flex justify-between py-1 border-b border-slate-800/60">
-                    <span class="text-slate-300">${cat}</span>
-                    <span class="font-mono text-rose-300">${formatRp(val)}</span>
-                </div>
-            `).join('') || `<p class="text-xs text-slate-500 italic">Belum ada catatan pengeluaran pada periode ini.</p>`;
-
-            const canvasEl = document.getElementById('revChart');
-            if (canvasEl && typeof Chart !== "undefined") {
-                const ctx = canvasEl.getContext('2d');
-                if (chartInstance) chartInstance.destroy();
-                const chartValues = (roomRev + fnbRev + otherRev) > 0 ? [roomRev, fnbRev, otherRev] : [1, 0, 0];
-                chartInstance = new Chart(ctx, {
-                    type: 'doughnut',
-                    data: {
-                        labels: ['Kamar (Room)', 'F&B Restoran', 'Spa & Lainnya'],
-                        datasets: [{
-                            data: chartValues,
-                            backgroundColor: ['#f59e0b', '#10b981', '#38bdf8'],
-                            borderWidth: 0
-                        }]
-                    },
-                    options: {
-                        plugins: { legend: { display: false } },
-                        cutout: '68%'
-                    }
-                });
-            }
-
-            document.getElementById('dept-legend').innerHTML = `
-                <div class="flex justify-between"><span class="text-amber-400">● Kamar (Room)</span><span class="font-mono">${formatRp(roomRev)}</span></div>
-                <div class="flex justify-between"><span class="text-emerald-400">● F&B & Banquet</span><span class="font-mono">${formatRp(fnbRev)}</span></div>
-                <div class="flex justify-between"><span class="text-sky-400">● Spa & Laundry</span><span class="font-mono">${formatRp(otherRev)}</span></div>
-            `;
-
-            document.getElementById('bos-income-list').innerHTML = txs.map(t => `
-                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-800/60">
-                    <div>
-                        <span class="font-bold text-amber-400">[${t.dept}]</span> <span class="text-slate-200">${t.desc}</span>
-                        <div class="text-[11px] text-slate-400">${t.date} • Kamar #${t.room_number}</div>
-                    </div>
-                    <span class="font-mono font-bold text-emerald-400">+${formatRp(t.amount)}</span>
-                </div>
-            `).join('') || `<p class="text-xs text-slate-500 italic">Belum ada data pemasukan.</p>`;
-
-            document.getElementById('bos-expense-list').innerHTML = exps.map(e => `
-                <div class="flex justify-between items-center p-2.5 rounded-lg bg-slate-800/60">
-                    <div>
-                        <span class="font-bold text-rose-400">[${e.category}]</span> <span class="text-slate-200">${e.desc}</span>
-                        <div class="text-[11px] text-slate-400">${e.date} • Vendor: ${e.vendor}</div>
-                    </div>
-                    <span class="font-mono font-bold text-rose-400">-${formatRp(e.amount)}</span>
-                </div>
-            `).join('') || `<p class="text-xs text-slate-500 italic">Belum ada data pengeluaran.</p>`;
-        }
-
-        async function syncBosFromSupabase() {
-            if (!sb) return;
-            try {
-                const [{ data: dbRooms }, { data: dbTx }, { data: dbExp }] = await Promise.all([
-                    sb.from('rooms').select('id, room_number'),
-                    sb.from('folio_transactions').select('id, department_code, description, amount, tax_amount, service_charge, transaction_date, folios(reservations(rooms(room_number)))').order('created_at', { ascending: false }),
-                    sb.from('expenses').select('*').order('expense_date', { ascending: false })
-                ]);
-                const current = getData();
-                if (dbRooms && dbRooms.length > 0) current.rooms = dbRooms;
-                if (dbTx && dbTx.length > 0) {
-                    current.transactions = dbTx.map(t => ({
-                        id: t.id,
-                        room_number: t.folios?.reservations?.rooms?.room_number || "-",
-                        dept: t.department_code,
-                        desc: t.description,
-                        amount: Number(t.amount || 0),
-                        service: Number(t.service_charge || 0),
-                        tax: Number(t.tax_amount || 0),
-                        date: t.transaction_date
-                    }));
-                }
-                if (dbExp && dbExp.length > 0) {
-                    current.expenses = dbExp.map(e => ({
-                        id: e.id,
-                        date: e.expense_date,
-                        category: e.category,
-                        desc: e.description,
-                        vendor: e.vendor_name || "-",
-                        amount: Number(e.amount || 0)
-                    }));
-                }
-                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(current)); } catch (_) {}
-                renderDashboard();
-            } catch (err) {
-                console.warn("Supabase sync bos.html skipped:", err.message);
-            }
-        }
-
-        function exportPnLCSV() {
-            const data = getData();
-            let csv = "Tipe,Tanggal,Kategori/Dept,Keterangan,Nominal_Net\n";
-            (data.transactions || []).forEach(t => {
-                csv += `PEMASUKAN,${t.date},${t.dept},"${String(t.desc || "").replace(/"/g, '""')}",${t.amount}\n`;
-            });
-            (data.expenses || []).forEach(e => {
-                csv += `PENGELUARAN,${e.date},${e.category},"${String(e.desc || "").replace(/"/g, '""')}",-${e.amount}\n`;
-            });
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const link = document.createElement("a");
-            link.href = URL.createObjectURL(blob);
-            link.download = `Laporan_Rugi_Laba_Hotel_${new Date().toISOString().split('T')[0]}.csv`;
-            link.click();
-        }
-
-        renderDashboard();
-        if (sb) syncBosFromSupabase();
-    </script>
+async function loadAll(){
+  const g=async t=>{try{return await PG.list(t)}catch(e){console.warn(t,e.message);return[]}};
+  const [transactions,reservations,rooms,company]=await Promise.all([g('transactions'),g('reservations'),g('rooms'),g('company')]);
+  DATA={transactions,reservations,rooms,company:company[0]||{name:'PUGUH-JOGJA Hotel'}};
+}
+function period(){
+  const T=today(),y=+T.slice(0,4),m=+T.slice(5,7);
+  const first=n=>PG.iso(new Date(y,m-1-n,1));
+  if(range==='month')return{from:T.slice(0,7)+'-01',to:T,n:1,label:'Bulan ini'};
+  if(range==='3')return{from:first(2),to:T,n:3,label:'3 bulan terakhir'};
+  if(range==='6')return{from:first(5),to:T,n:6,label:'6 bulan terakhir'};
+  if(range==='12')return{from:first(11),to:T,n:12,label:'12 bulan terakhir'};
+  return{from:y+'-01-01',to:T,n:m,label:'Tahun '+y+' (YTD)'};
+}
+const kpi=(l,v,s,cls)=>`<div class="card"><div class="kl">${l}</div><div class="kv ${cls||''}">${v}</div><div class="ks">${s||''}</div></div>`;
+function bars(list,total,red){
+  if(!list.length)return'<div class="empty">Tidak ada data</div>';
+  const mx=Math.max(1,...list.map(x=>x[1]));
+  return list.map(([k,v])=>`<div class="bx"><span>${esc(k)}</span><div class="prog ${red?'r':''}"><i style="width:${v/mx*100}%"></i></div><b style="text-align:right">${PG.rpShort(v)}${total?` <small class="kl">${Math.round(v/total*100)}%</small>`:''}</b></div>`).join('');
+}
+function draw(){
+  const p=period(),c=PG.calc(DATA.transactions,DATA.reservations,DATA.rooms,p.from,p.to);report={p,c};
+  const up=c.profit>=0,margin=c.income?Math.round(c.profit/c.income*100):0;
+  const keys=[];{let d=new Date(p.from+'T00:00:00');const e=p.to.slice(0,7);while(true){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');keys.push(k);if(k>=e)break;d=new Date(d.getFullYear(),d.getMonth()+1,1)}}
+  const lab=keys.map(k=>PG.mlabel(k,true)),inc=keys.map(k=>(c.monthly[k]||{income:0}).income),exp=keys.map(k=>(c.monthly[k]||{expense:0}).expense),pr=keys.map((k,i)=>inc[i]-exp[i]);
+  const bestIdx=pr.indexOf(Math.max(...pr)),worstIdx=pr.indexOf(Math.min(...pr));
+  $('#out').innerHTML=`
+  <div class="hero ${up?'up':'down'}"><div><div class="tag">${up?'PERUSAHAAN UNTUNG':'PERUSAHAAN RUGI'} · ${esc(p.label.toUpperCase())}</div><div class="big">${up?'':'−'} ${rp(Math.abs(c.profit))}</div><small>${fdate(p.from)} – ${fdate(p.to)} · margin ${margin}%</small></div><div class="sp"></div><div style="text-align:right"><small>Pendapatan</small><div style="font-size:20px;font-weight:700">${rp(c.income)}</div><small>Pengeluaran</small><div style="font-size:20px;font-weight:700">${rp(c.expense)}</div></div></div>
+  <div class="g4">${kpi('Okupansi',(c.occupancy*100).toFixed(1)+'%',c.sold+' malam-kamar terjual dari '+c.avail)}${kpi('ADR (rata-rata tarif)',PG.rpShort(c.adr),'Pendapatan kamar / malam terjual')}${kpi('RevPAR',PG.rpShort(c.revpar),'Pendapatan kamar / kamar tersedia')}${kpi('Rasio Biaya',c.income?Math.round(c.expense/c.income*100)+'%':'-','Pengeluaran / pendapatan',c.expense>c.income?'neg':'')}</div>
+  <div class="g2"><div class="card"><div class="h"><b>Pendapatan vs Pengeluaran</b><span class="leg"><span><i style="background:#3b82f6"></i>Pendapatan</span><span><i style="background:#a78bfa"></i>Pengeluaran</span></span></div>${PG.barChart(lab,[{name:'Pendapatan',color:'#3b82f6',data:inc},{name:'Pengeluaran',color:'#a78bfa',data:exp}])}</div>
+  <div class="card"><div class="h"><b>Tren Laba / Rugi</b><span class="leg"><span><i style="background:#16a34a"></i>Laba bersih</span></span></div>${keys.length>1?PG.lineChart(lab,[{name:'Laba bersih',color:'#16a34a',data:pr}]):'<div class="empty">Pilih periode lebih panjang untuk melihat tren.</div>'}${keys.length>1?`<p class="ks" style="margin-top:6px">Terbaik: <b>${lab[bestIdx]}</b> (${PG.rpShort(pr[bestIdx])}) · Terlemah: <b>${lab[worstIdx]}</b> (${PG.rpShort(pr[worstIdx])})</p>`:''}</div></div>
+  <div class="g3"><div class="card"><div class="h"><b>Sumber Pendapatan</b></div>${bars(c.incomeBy,c.income)}</div><div class="card"><div class="h"><b>Pos Pengeluaran Terbesar</b></div>${bars(c.expenseBy,c.expense,true)}</div><div class="card"><div class="h"><b>Pemesanan per Sumber</b></div>${bars(c.bySource,c.bySource.reduce((s,x)=>s+x[1],0))}</div></div>
+  <div class="card"><div class="h"><b>Laporan Laba Rugi Bulanan</b></div><div class="tw"><table><thead><tr><th>Bulan</th><th class="r">Pendapatan</th><th class="r">Pengeluaran</th><th class="r">Laba / Rugi</th><th class="r">Margin</th><th></th></tr></thead><tbody>${keys.map((k,i)=>`<tr><td>${PG.mlabel(k)}</td><td class="r">${rp(inc[i])}</td><td class="r">${rp(exp[i])}</td><td class="r"><b class="${pr[i]<0?'neg':'pos'}">${pr[i]<0?'−':''}${rp(Math.abs(pr[i]))}</b></td><td class="r">${inc[i]?Math.round(pr[i]/inc[i]*100)+'%':'-'}</td><td>${pr[i]>=0?'<span class="pill green">UNTUNG</span>':'<span class="pill red">RUGI</span>'}</td></tr>`).join('')}<tr><td><b>Total</b></td><td class="r"><b>${rp(c.income)}</b></td><td class="r"><b>${rp(c.expense)}</b></td><td class="r"><b class="${up?'pos':'neg'}">${up?'':'−'}${rp(Math.abs(c.profit))}</b></td><td class="r"><b>${margin}%</b></td><td></td></tr></tbody></table></div>${c.txCount?'':'<div class="empty">Belum ada transaksi pada periode ini. Buka index.html › Pengaturan › Data Contoh untuk mencoba.</div>'}</div>`;
+}
+const fdate=PG.fdate;
+function docHTML(){
+  const{p,c}=report,t=a=>`<table>${a.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="r">${rp(v)}</td></tr>`).join('')||'<tr><td>—</td><td></td></tr>'}</table>`;
+  return PG.docWrap(DATA.company,'LAPORAN UNTUNG RUGI',`<p>Periode: <b>${esc(p.label)}</b> (${fdate(p.from)} – ${fdate(p.to)})</p><table><tr><td>Total Pendapatan</td><td class="r">${rp(c.income)}</td></tr><tr><td>Total Pengeluaran</td><td class="r">${rp(c.expense)}</td></tr><tr class="tot"><td>${c.profit>=0?'LABA BERSIH':'RUGI BERSIH'}</td><td class="r">${rp(Math.abs(c.profit))}</td></tr><tr><td>Okupansi</td><td class="r">${(c.occupancy*100).toFixed(1)}%</td></tr><tr><td>ADR / RevPAR</td><td class="r">${rp(c.adr)} / ${rp(c.revpar)}</td></tr></table><h3>Pendapatan per Kategori</h3>${t(c.incomeBy)}<h3>Pengeluaran per Kategori</h3>${t(c.expenseBy)}<h3>Pemesanan per Sumber</h3>${t(c.bySource)}`);
+}
+async function show(){
+  $('#app').innerHTML=`<div class="frame"><div class="shell"><div class="top"><div class="logo">${LOGO}<div><b>PUGUH</b><small>RUANG BOS · OWNER</small></div></div><div class="sp"></div><span class="av">${esc((U.name||'?')[0].toUpperCase())}</span><a class="btn ghost" href="index.html">← Aplikasi</a><button class="btn ghost" id="rf">⟳ Muat ulang</button><button class="btn" id="pd">Cetak / PDF / WA</button><button class="btn ghost" id="lo">Keluar</button></div>
+  <div class="seg" style="margin-bottom:16px" id="seg"><button data-r="month">Bulan ini</button><button data-r="3">3 bulan</button><button data-r="6">6 bulan</button><button data-r="12">12 bulan</button><button data-r="ytd">Tahun ini</button></div><div id="out"><div class="empty">Memuat…</div></div></div></div>`;
+  const mark=()=>[...document.querySelectorAll('#seg button')].forEach(b=>b.classList.toggle('on',b.dataset.r===range));
+  $('#seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;range=b.dataset.r;mark();draw()};
+  $('#lo').onclick=async()=>{await PG.logout();U=null;login()};
+  $('#pd').onclick=()=>report&&PG.docDialog('Laporan Untung Rugi',docHTML());
+  $('#rf').onclick=async()=>{$('#out').innerHTML='<div class="empty">Memuat…</div>';await loadAll();draw()};
+  mark();await loadAll();draw();
+}
+function login(msg){
+  $('#app').innerHTML=`<div class="lgn"><form class="card lgc" id="lf"><div class="logo" style="justify-content:center">${LOGO}<div><b>PUGUH</b><small>RUANG BOS · OWNER</small></div></div><h3 style="text-align:center">Khusus pemilik</h3>${(PG.config.SUPABASE_URL&&!window.supabase)?'<div class="err">⚠ Pustaka Supabase gagal dimuat. Mode demo aktif.</div>':''}<label>Email<input class="in" id="em" type="email" required></label><label>Kata sandi<input class="in" id="pw" type="password" required></label><div class="err" id="le">${esc(msg||'')}</div><button class="btn wide">Masuk</button>${PG.live?'':'<p class="hint">Mode DEMO: <code>owner@puguh.id</code> / <code>owner123</code></p>'}</form></div>`;
+  $('#lf').onsubmit=async e=>{e.preventDefault();try{U=await PG.login($('#em').value,$('#pw').value);gate()}catch(er){$('#le').textContent=er.message||'Gagal masuk'}};
+}
+function gate(){
+  if(!U)return login();
+  if(U.role!=='owner'){
+    $('#app').innerHTML=`<div class="card deny"><h2 style="margin-bottom:8px">Akses ditolak</h2><p style="color:var(--mut);margin-bottom:16px">Halaman ini khusus <b>owner</b>. Anda masuk sebagai <b>${esc(U.role)}</b>.</p><a class="btn" href="index.html">Kembali ke aplikasi</a> <button class="btn ghost" id="lo2">Ganti akun</button></div>`;
+    $('#lo2').onclick=async()=>{await PG.logout();U=null;login()};return;
+  }
+  show();
+}
+(async()=>{try{U=await PG.restore()}catch(e){U=null}gate()})();
+</script>
 </body>
 </html>
