@@ -27,6 +27,11 @@ window.PUGUH_CONFIG = {
   const C = window.PUGUH_CONFIG;
   const live = !!(C.SUPABASE_URL && C.SUPABASE_ANON_KEY && window.supabase);
   const sb = live ? window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY) : null;
+  // Kunci Supabase sudah diisi tetapi pustaka supabase-js gagal dimuat (internet/CDN diblokir) -> jangan diam-diam masuk mode demo
+  if (C.SUPABASE_URL && C.SUPABASE_ANON_KEY && !window.supabase) {
+    const warn = () => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#b91c1c;color:#fff;padding:10px 14px;font:600 13px Arial;text-align:center'; d.textContent = 'Pustaka Supabase gagal dimuat (cek internet / blokir CDN jsdelivr). Aplikasi berjalan di MODE DEMO, bukan database Supabase Anda.'; document.body.appendChild(d); };
+    if (document.body) warn(); else document.addEventListener('DOMContentLoaded', warn);
+  }
   const K = 'puguh_';
   const uid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'id' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
   const ls = {
