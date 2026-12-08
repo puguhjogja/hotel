@@ -8,8 +8,8 @@
    ===================================================================== */
 window.PUGUH_CONFIG = {
   APP_NAME: 'PUGUH-JOGJA',
-  SUPABASE_URL: 'https://lgzqapmyjgigtdobczdp.supabase.co',        // contoh: 'https://abcdxyz.supabase.co'
-  SUPABASE_ANON_KEY: 'sb_publishable_s0EjrHSufJAWsC93emFgRQ_ibEsYtIX',   // contoh: 'eyJhbGciOi...'
+  SUPABASE_URL: 'https://lwfxrsixvrgjvqavymsy.supabase.co',        // contoh: 'https://abcdxyz.supabase.co'
+  SUPABASE_ANON_KEY: 'sb_publishable_d-t7yAg1cNelFLvvLRc--Q_EFl2ba0u',   // contoh: 'eyJhbGciOi...'
   EDGE_FUNCTION: 'puguh-api', // nama Edge Function (isi dari index.ts)
   // Akun untuk MODE DEMO saja (tidak dipakai saat LIVE)
   DEMO_USERS: [
@@ -134,10 +134,11 @@ window.PUGUH_CONFIG = {
       if (!live) throw new Error('Mode demo: fitur ini membutuhkan Supabase + Edge Function.');
       const s = (await sb.auth.getSession()).data.session;
       const tok = s ? s.access_token : C.SUPABASE_ANON_KEY;
-      const r = await fetch(C.SUPABASE_URL + '/functions/v1/' + C.EDGE_FUNCTION, {
+      let r;
+      try { r = await fetch(C.SUPABASE_URL + '/functions/v1/' + C.EDGE_FUNCTION, {
         method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok, apikey: C.SUPABASE_ANON_KEY },
         body: JSON.stringify({ action, ...(payload || {}) })
-      });
+      }); } catch (e) { throw new Error('Edge Function "' + C.EDGE_FUNCTION + '" tidak terjangkau. Fitur ini (hapus/undang pengguna, sinkron channel, pembayaran member) butuh index.ts di-deploy: supabase functions deploy puguh-api'); }
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
       return j;
