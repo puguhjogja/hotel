@@ -226,7 +226,7 @@ const ENT={
  candidates:{t:'candidates',title:'Kandidat',f:[F('name','Nama','text',{req:1}),F('position','Posisi Dilamar'),F('phone','No. HP','tel'),F('email','Email','email'),F('stage','Tahap','select',{opts:['Melamar','Wawancara','Penawaran','Diterima','Ditolak']}),F('notes','Catatan / Checklist onboarding','textarea')],list:['name','position','phone','stage','notes'],search:['name','position','stage'],badge:['stage']},
  leads:{t:'leads',title:'Lead',f:[F('name','Nama / Perusahaan','text',{req:1}),F('phone','No. HP/WA','tel'),F('email','Email','email'),F('source','Sumber','select',{opts:['WhatsApp','Instagram','Website','Referensi','Corporate','Travel Agent']}),F('value','Nilai Potensi (Rp)','number',{def:0}),F('stage','Tahap','select',{opts:['Baru','Dihubungi','Penawaran','Menang','Kalah']}),F('owner_name','PIC Sales','select',{opts:empNames}),F('notes','Catatan','textarea')],list:['name','source','value','stage'],search:['name','source','stage'],money:['value'],badge:['stage']},
  tickets:{t:'tickets',title:'Tiket Pelanggan',f:[F('customer','Pelanggan','text',{req:1}),F('channel','Kanal','select',{opts:['WhatsApp','Telepon','Email','Instagram','Langsung','ESS']}),F('subject','Subjek','text',{req:1}),F('priority','Prioritas','select',{opts:['Rendah','Sedang','Tinggi'],def:'Sedang'}),F('status','Status','select',{opts:['Baru','Diproses','Selesai']}),F('assigned_to','Ditangani','select',{opts:empNames}),F('notes','Catatan','textarea')],list:['customer','channel','subject','priority','status','assigned_to'],search:['customer','subject','status','channel'],badge:['priority','status']},
- profiles:{t:'profiles',title:'Akun',f:[F('name','Nama','text',{req:1}),F('email','Email','email',{req:1}),F('role','Peran','select',{opts:()=>[...new Set([...Object.keys(DEF_ROLES),...(D.roles||[]).map(r=>r.name)])]}),F('unit','Unit/Departemen','select',{opts:['',...DEPT]}),F('status','Status','select',{opts:['Aktif','Nonaktif','Undangan']}),F('mfa','MFA/2FA','select',{opts:['Nonaktif','Aktif']})],list:['name','email','role','unit','status','mfa'],search:['name','email','role','unit','status'],badge:['status']},
+ profiles:{t:'profiles',title:'Akun',f:[F('name','Nama','text',{req:1}),F('email','Email','email',{req:1}),F('password','Kata sandi awal (min. 8 karakter; kosongkan = kirim undangan email)','password',{virtual:'form'}),F('role','Peran','select',{opts:()=>[...new Set([...Object.keys(DEF_ROLES),...(D.roles||[]).map(r=>r.name)])]}),F('unit','Unit/Departemen','select',{opts:['',...DEPT]}),F('status','Status','select',{opts:['Aktif','Nonaktif','Undangan']}),F('mfa','MFA/2FA','select',{opts:['Nonaktif','Aktif']})],list:['name','email','role','unit','status','mfa'],search:['name','email','role','unit','status'],badge:['status']},
  roles:{t:'roles',title:'Peran Kustom',f:[F('name','Nama Peran (huruf kecil)','text',{req:1}),F('description','Deskripsi'),F('menus','Menu yang boleh diakses','menus')],list:['name','description','menus'],search:['name','description']},
  audit_logs:{t:'audit_logs',title:'Audit Log',f:[F('created_at','Waktu','datetime'),F('user_email','Pengguna'),F('action','Aksi'),F('entity','Menu/Data'),F('detail','Detail')],list:['created_at','user_email','action','entity','detail'],search:['user_email','action','entity','detail']},
  company:{t:'company',title:'Profil Perusahaan',f:[F('name','Nama Hotel','text',{req:1}),F('address','Alamat','textarea'),F('phone','Telepon','tel'),F('email','Email','email'),F('website','Website'),F('tax_id','NPWP'),F('checkin_time','Jam Check-in','time',{def:'14:00'}),F('checkout_time','Jam Check-out','time',{def:'12:00'}),F('target_revenue','Target Pendapatan/bulan (Rp)','number',{def:100000000})],list:['name'],search:['name']},
@@ -246,7 +246,7 @@ function fieldHTML(f,v){
 function readForm(E){
   const row={};
   for(const f of E.f){
-    if(f.virtual||f.type==='datetime')continue;
+    if((f.virtual&&f.virtual!=='form')||f.type==='datetime')continue;
     if(f.type==='menus'){row[f.k]=$$('input[name=mn]:checked').map(x=>x.value).join(',');continue}
     const el=$('#f_'+f.k);if(!el)continue;let v=el.value;
     if(f.type==='number'||(f.type==='select'&&['pw_min_length','pw_expire_days','session_minutes'].includes(f.k)))v=v===''?0:Number(v);
@@ -267,7 +267,7 @@ function errMsg(e){
 const summary=r=>Object.values(r||{}).filter(v=>v!==''&&v!=null&&typeof v!=='object').slice(0,3).join(' · ').slice(0,120);
 function openForm(key,row,o,done,prefill){
   const E=ENT[key],isNew=!row,pf=prefill||{};
-  const body=`<form id="frm" class="fg">${E.f.filter(f=>f.type!=='datetime'&&!f.virtual).map(f=>{let v=isNew?(pf[f.k]!==undefined?pf[f.k]:(typeof f.def==='function'?f.def():f.def)):row[f.k];return fieldHTML(f,v)}).join('')}<div class="full err" id="ferr"></div><div class="full row end"><button type="button" class="btn ghost" data-close>Batal</button><button class="btn">Simpan</button></div></form>`;
+  const body=`<form id="frm" class="fg">${E.f.filter(f=>f.type!=='datetime'&&(!f.virtual||f.virtual==='form')).map(f=>{let v=isNew?(pf[f.k]!==undefined?pf[f.k]:(typeof f.def==='function'?f.def():f.def)):row[f.k];return fieldHTML(f,v)}).join('')}<div class="full err" id="ferr"></div><div class="full row end"><button type="button" class="btn ghost" data-close>Batal</button><button class="btn">Simpan</button></div></form>`;
   const m=modal((isNew?'Tambah ':'Ubah ')+E.title,body);
   if(o.onOpen)o.onOpen(row);
   $('#frm').onsubmit=async ev=>{
@@ -1062,9 +1062,11 @@ const accOpts={
   need:['roles'],
   bar:'<button class="btn ghost" data-a="pdf">PDF</button>',
   async save(r,old){
-    if(PG.live&&!old){await PG.api('invite_user',{email:r.email,name:r.name,role:r.role,unit:r.unit});return}
+    const pw=r.password||'';delete r.password;
+    if(!old&&pw&&pw.length<8)throw new Error('Kata sandi minimal 8 karakter');
+    if(PG.live&&!old){try{await PG.api('invite_user',{email:r.email,name:r.name,role:r.role,unit:r.unit,password:pw||undefined})}catch(e){throw new Error(/Failed to fetch|NetworkError|HTTP 404|not found/i.test(e.message)?'Edge Function "'+PG.config.EDGE_FUNCTION+'" belum di-deploy / tidak terjangkau. Deploy index.ts, atau buat user di Supabase > Authentication > Users (profil otomatis dibuat).':e.message)}return}
     if(PG.live&&old&&old.status!==r.status&&(r.status==='Nonaktif'||old.status==='Nonaktif'))await PG.api('set_user_status',{id:old.id,status:r.status});
-    if(old)await PG.update('profiles',old.id,r);else await PG.insert('profiles',r);
+    if(old)await PG.update('profiles',old.id,r);else{if(pw){PG.setDemoPw(r.email,pw);r.status='Aktif'}await PG.insert('profiles',r)}
   },
   async before(r,old){if(!old&&D.profiles.some(p=>p.email===r.email))return'Email sudah terdaftar'},
   async beforeDel(r){if(r.email===U.email)throw new Error('Tidak bisa menghapus akun sendiri');if(PG.live)await PG.api('delete_user',{id:r.id})},
