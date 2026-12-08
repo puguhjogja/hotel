@@ -76,12 +76,13 @@ td.r,th.r{text-align:right}
 const {esc,rp,today,addDays}=PG;
 const $=(s,r=document)=>r.querySelector(s);
 const LOGO='<svg width="38" height="38" viewBox="0 0 40 40"><defs><linearGradient id="lgx" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><path d="M20 3 4 36h8l8-17 8 17h8z" fill="url(#lgx)"/><path d="M13 36l7-10 7 10z" fill="#fff" opacity=".85"/></svg>';
-let U=null,DATA=null,range='month',report=null;
+let U=null,DATA=null,range='month',report=null,bsel='';
 
 async function loadAll(){
   const g=async t=>{try{return await PG.list(t)}catch(e){console.warn(t,e.message);return[]}};
-  const [transactions,reservations,rooms,company]=await Promise.all([g('transactions'),g('reservations'),g('rooms'),g('company')]);
-  DATA={transactions,reservations,rooms,company:company[0]||{name:'PUGUH-JOGJA Hotel'}};
+  const [transactions,reservations,rooms,company,branches]=await Promise.all([g('transactions'),g('reservations'),g('rooms'),g('company'),g('branches')]);
+  DATA={transactions,reservations,rooms,branches:branches.slice().sort((x,y)=>String(x.created_at||'').localeCompare(String(y.created_at||''))),companyRow:company[0]||null,company:company[0]||{name:'PUGUH-JOGJA Hotel'}};
+  if(bsel&&!DATA.branches.some(b=>b.name===bsel))bsel='';
 }
 function period(){
   const T=today(),y=+T.slice(0,4),m=+T.slice(5,7);
@@ -98,24 +99,56 @@ function bars(list,total,red){
   const mx=Math.max(1,...list.map(x=>x[1]));
   return list.map(([k,v])=>`<div class="bx"><span>${esc(k)}</span><div class="prog ${red?'r':''}"><i style="width:${v/mx*100}%"></i></div><b style="text-align:right">${PG.rpShort(v)}${total?` <small class="kl">${Math.round(v/total*100)}%</small>`:''}</b></div>`).join('');
 }
+const mbOn=()=>DATA.company.multi_branch==='Ya'&&DATA.branches.some(b=>b.active!=='Tidak');
+const defBr=()=>{const b=DATA.branches.find(x=>x.active!=='Tidak');return b?b.name:''};
+const inBr=(r,n)=>((r.branch||defBr())===n);
+const scoped=(arr,n)=>n?arr.filter(r=>inBr(r,n)):arr;
+function branchCard(p){
+  const on=mbOn(),flag=DATA.company.multi_branch==='Ya',all=DATA.company.member_all_branches!=='Tidak';
+  const sw=(id,v,l,s)=>`<div class="hl" style="gap:10px"><div style="min-width:0"><b>${l}</b><div class="ks">${s}</div></div><button class="btn ${v?'':'ghost'}" id="${id}" style="min-width:78px">${v?'AKTIF':'MATI'}</button></div>`;
+  let per='';
+  if(on){const rows=DATA.branches.filter(b=>b.active!=='Tidak').map(b=>{const k=PG.calc(scoped(DATA.transactions,b.name),scoped(DATA.reservations,b.name),scoped(DATA.rooms,b.name),p.from,p.to);return`<tr><td>${esc(b.name)}</td><td class="r">${rp(k.income)}</td><td class="r">${rp(k.expense)}</td><td class="r ${k.profit>=0?'up':'dn'}">${k.profit<0?'−':''}${rp(Math.abs(k.profit))}</td><td class="r">${(k.occupancy*100).toFixed(1)}%</td></tr>`}).join('');
+    per=`<div class="h" style="margin-top:14px"><b>Untung / Rugi per Cabang · ${esc(p.label)}</b></div><div class="tw"><table><thead><tr><th>Cabang</th><th class="r">Pendapatan</th><th class="r">Pengeluaran</th><th class="r">Laba / Rugi</th><th class="r">Okupansi</th></tr></thead><tbody>${rows}</tbody></table></div>`}
+  const bl=DATA.branches.map(b=>`<tr><td>${esc(b.name)}</td><td>${esc(b.code||'')}</td><td>${esc(b.address||'')}</td><td>${b.active==='Tidak'?'<span class="pill gray">Nonaktif</span>':'<span class="pill green">Aktif</span>'}</td><td><button class="btn ghost" data-bt="${b.id}">${b.active==='Tidak'?'Aktifkan':'Nonaktifkan'}</button></td></tr>`).join('');
+  return`<div class="card" id="brc"><div class="h"><b>Aplikasi Cabang · Multi-Cabang</b></div>
+  ${sw('fmb',flag,'Fitur multi-cabang','Bila aktif: setiap data (reservasi, kamar, transaksi, karyawan, dll.) tercantum cabangnya, ada pemilih cabang di aplikasi, dan cetakan memuat nama cabang. Bila mati: aplikasi berjalan seperti satu hotel.')}
+  ${sw('fma',all,'CRM Member berlaku di semua cabang','Aktif: satu kartu member dapat dipakai, poinnya dikumpulkan, dan hadiahnya ditukar di cabang mana pun. Mati: berlaku sesuai cabang yang diatur pada tiap member.')}
+  ${flag&&!on?'<div class="err" style="margin:8px 0">Fitur aktif tetapi belum ada cabang aktif — tambahkan cabang di bawah.</div>':''}
+  <div class="h" style="margin-top:14px"><b>Daftar Cabang</b></div><div class="tw"><table><thead><tr><th>Nama</th><th>Kode</th><th>Alamat</th><th>Status</th><th></th></tr></thead><tbody>${bl||'<tr><td colspan="5" class="empty">Belum ada cabang</td></tr>'}</tbody></table></div>
+  <div class="row wrap" style="margin-top:10px;gap:8px"><input class="in" id="bn" placeholder="Nama cabang baru" style="flex:2;min-width:150px"><input class="in" id="bc" placeholder="Kode" style="flex:1;min-width:70px"><input class="in" id="ba" placeholder="Alamat" style="flex:3;min-width:160px"><button class="btn" id="bb">Tambah cabang</button></div><div class="err" id="be" style="margin-top:6px"></div>
+  ${per}<p class="ks" style="margin-top:10px">Data lama tanpa cabang dihitung sebagai cabang pertama${defBr()?' ('+esc(defBr())+')':''}. Nomor kamar harus unik di seluruh cabang (mis. MLB-101).</p></div>`;
+}
+function bindBranch(){
+  const setFlag=async(k,v)=>{try{if(DATA.companyRow)await PG.update('company',DATA.companyRow.id,{[k]:v});else await PG.insert('company',{name:'PUGUH-JOGJA Hotel',[k]:v});await loadAll();draw()}catch(e){alert(e.message||e)}};
+  const a=$('#fmb'),b=$('#fma');
+  if(a)a.onclick=()=>setFlag('multi_branch',DATA.company.multi_branch==='Ya'?'Tidak':'Ya');
+  if(b)b.onclick=()=>setFlag('member_all_branches',DATA.company.member_all_branches==='Tidak'?'Ya':'Tidak');
+  document.querySelectorAll('[data-bt]').forEach(x=>x.onclick=async()=>{const r=DATA.branches.find(z=>z.id===x.dataset.bt);if(!r)return;if(r.active!=='Tidak'&&!confirm('Nonaktifkan cabang '+r.name+'? Data cabang ini tidak tampil di aplikasi sampai diaktifkan lagi.'))return;try{await PG.update('branches',r.id,{active:r.active==='Tidak'?'Ya':'Tidak'});await loadAll();draw()}catch(e){alert(e.message||e)}});
+  const add=$('#bb');if(add)add.onclick=async()=>{const n=$('#bn').value.trim();if(!n)return $('#be').textContent='Isi nama cabang';if(DATA.branches.some(z=>z.name.toLowerCase()===n.toLowerCase()))return $('#be').textContent='Nama cabang sudah ada';
+    try{await PG.insert('branches',{name:n,code:$('#bc').value.trim().toUpperCase(),address:$('#ba').value.trim(),phone:'',active:'Ya'});await loadAll();draw()}catch(e){$('#be').textContent=e.message||String(e)}};
+  const sel=$('#bf');if(sel)sel.onchange=()=>{bsel=sel.value;draw()};
+}
 function draw(){
-  const p=period(),c=PG.calc(DATA.transactions,DATA.reservations,DATA.rooms,p.from,p.to);report={p,c};
+  const p=period(),mb=mbOn(),bn=mb?bsel:'';
+  const c=PG.calc(scoped(DATA.transactions,bn),scoped(DATA.reservations,bn),scoped(DATA.rooms,bn),p.from,p.to);report={p,c,bn};
   const up=c.profit>=0,margin=c.income?Math.round(c.profit/c.income*100):0;
   const keys=[];{let d=new Date(p.from+'T00:00:00');const e=p.to.slice(0,7);while(true){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');keys.push(k);if(k>=e)break;d=new Date(d.getFullYear(),d.getMonth()+1,1)}}
   const lab=keys.map(k=>PG.mlabel(k,true)),inc=keys.map(k=>(c.monthly[k]||{income:0}).income),exp=keys.map(k=>(c.monthly[k]||{expense:0}).expense),pr=keys.map((k,i)=>inc[i]-exp[i]);
   const bestIdx=pr.indexOf(Math.max(...pr)),worstIdx=pr.indexOf(Math.min(...pr));
-  $('#out').innerHTML=`
+  $('#out').innerHTML=`${mb?`<div class="row wrap" style="margin-bottom:12px;gap:8px;align-items:center"><b>Cabang:</b><select class="in sm" id="bf" style="max-width:260px"><option value="">Semua cabang (gabungan)</option>${DATA.branches.filter(b=>b.active!=='Tidak').map(b=>`<option ${b.name===bsel?'selected':''}>${esc(b.name)}</option>`).join('')}</select></div>`:''}
   <div class="hero ${up?'up':'down'}"><div><div class="tag">${up?'PERUSAHAAN UNTUNG':'PERUSAHAAN RUGI'} · ${esc(p.label.toUpperCase())}</div><div class="big">${up?'':'−'} ${rp(Math.abs(c.profit))}</div><small>${fdate(p.from)} – ${fdate(p.to)} · margin ${margin}%</small></div><div class="sp"></div><div style="text-align:right"><small>Pendapatan</small><div style="font-size:20px;font-weight:700">${rp(c.income)}</div><small>Pengeluaran</small><div style="font-size:20px;font-weight:700">${rp(c.expense)}</div></div></div>
   <div class="g4">${kpi('Okupansi',(c.occupancy*100).toFixed(1)+'%',c.sold+' malam-kamar terjual dari '+c.avail)}${kpi('ADR (rata-rata tarif)',PG.rpShort(c.adr),'Pendapatan kamar / malam terjual')}${kpi('RevPAR',PG.rpShort(c.revpar),'Pendapatan kamar / kamar tersedia')}${kpi('Rasio Biaya',c.income?Math.round(c.expense/c.income*100)+'%':'-','Pengeluaran / pendapatan',c.expense>c.income?'neg':'')}</div>
   <div class="g2"><div class="card"><div class="h"><b>Pendapatan vs Pengeluaran</b><span class="leg"><span><i style="background:#3b82f6"></i>Pendapatan</span><span><i style="background:#a78bfa"></i>Pengeluaran</span></span></div>${PG.barChart(lab,[{name:'Pendapatan',color:'#3b82f6',data:inc},{name:'Pengeluaran',color:'#a78bfa',data:exp}])}</div>
   <div class="card"><div class="h"><b>Tren Laba / Rugi</b><span class="leg"><span><i style="background:#16a34a"></i>Laba bersih</span></span></div>${keys.length>1?PG.lineChart(lab,[{name:'Laba bersih',color:'#16a34a',data:pr}]):'<div class="empty">Pilih periode lebih panjang untuk melihat tren.</div>'}${keys.length>1?`<p class="ks" style="margin-top:6px">Terbaik: <b>${lab[bestIdx]}</b> (${PG.rpShort(pr[bestIdx])}) · Terlemah: <b>${lab[worstIdx]}</b> (${PG.rpShort(pr[worstIdx])})</p>`:''}</div></div>
   <div class="g3"><div class="card"><div class="h"><b>Sumber Pendapatan</b></div>${bars(c.incomeBy,c.income)}</div><div class="card"><div class="h"><b>Pos Pengeluaran Terbesar</b></div>${bars(c.expenseBy,c.expense,true)}</div><div class="card"><div class="h"><b>Pemesanan per Sumber</b></div>${bars(c.bySource,c.bySource.reduce((s,x)=>s+x[1],0))}</div></div>
-  <div class="card"><div class="h"><b>Laporan Laba Rugi Bulanan</b></div><div class="tw"><table><thead><tr><th>Bulan</th><th class="r">Pendapatan</th><th class="r">Pengeluaran</th><th class="r">Laba / Rugi</th><th class="r">Margin</th><th></th></tr></thead><tbody>${keys.map((k,i)=>`<tr><td>${PG.mlabel(k)}</td><td class="r">${rp(inc[i])}</td><td class="r">${rp(exp[i])}</td><td class="r"><b class="${pr[i]<0?'neg':'pos'}">${pr[i]<0?'−':''}${rp(Math.abs(pr[i]))}</b></td><td class="r">${inc[i]?Math.round(pr[i]/inc[i]*100)+'%':'-'}</td><td>${pr[i]>=0?'<span class="pill green">UNTUNG</span>':'<span class="pill red">RUGI</span>'}</td></tr>`).join('')}<tr><td><b>Total</b></td><td class="r"><b>${rp(c.income)}</b></td><td class="r"><b>${rp(c.expense)}</b></td><td class="r"><b class="${up?'pos':'neg'}">${up?'':'−'}${rp(Math.abs(c.profit))}</b></td><td class="r"><b>${margin}%</b></td><td></td></tr></tbody></table></div>${c.txCount?'':'<div class="empty">Belum ada transaksi pada periode ini.</div>'}</div>`;
+  <div class="card"><div class="h"><b>Laporan Laba Rugi Bulanan</b></div><div class="tw"><table><thead><tr><th>Bulan</th><th class="r">Pendapatan</th><th class="r">Pengeluaran</th><th class="r">Laba / Rugi</th><th class="r">Margin</th><th></th></tr></thead><tbody>${keys.map((k,i)=>`<tr><td>${PG.mlabel(k)}</td><td class="r">${rp(inc[i])}</td><td class="r">${rp(exp[i])}</td><td class="r"><b class="${pr[i]<0?'neg':'pos'}">${pr[i]<0?'−':''}${rp(Math.abs(pr[i]))}</b></td><td class="r">${inc[i]?Math.round(pr[i]/inc[i]*100)+'%':'-'}</td><td>${pr[i]>=0?'<span class="pill green">UNTUNG</span>':'<span class="pill red">RUGI</span>'}</td></tr>`).join('')}<tr><td><b>Total</b></td><td class="r"><b>${rp(c.income)}</b></td><td class="r"><b>${rp(c.expense)}</b></td><td class="r"><b class="${up?'pos':'neg'}">${up?'':'−'}${rp(Math.abs(c.profit))}</b></td><td class="r"><b>${margin}%</b></td><td></td></tr></tbody></table></div>${c.txCount?'':'<div class="empty">Belum ada transaksi pada periode ini.</div>'}</div>
+  ${branchCard(p)}`;
+  bindBranch();
 }
 const fdate=PG.fdate;
 function docHTML(){
   const{p,c}=report,t=a=>`<table>${a.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="r">${rp(v)}</td></tr>`).join('')||'<tr><td>—</td><td></td></tr>'}</table>`;
-  return PG.docWrap(DATA.company,'LAPORAN UNTUNG RUGI',`<p>Periode: <b>${esc(p.label)}</b> (${fdate(p.from)} – ${fdate(p.to)})</p><table><tr><td>Total Pendapatan</td><td class="r">${rp(c.income)}</td></tr><tr><td>Total Pengeluaran</td><td class="r">${rp(c.expense)}</td></tr><tr class="tot"><td>${c.profit>=0?'LABA BERSIH':'RUGI BERSIH'}</td><td class="r">${rp(Math.abs(c.profit))}</td></tr><tr><td>Okupansi</td><td class="r">${(c.occupancy*100).toFixed(1)}%</td></tr><tr><td>ADR / RevPAR</td><td class="r">${rp(c.adr)} / ${rp(c.revpar)}</td></tr></table><h3>Pendapatan per Kategori</h3>${t(c.incomeBy)}<h3>Pengeluaran per Kategori</h3>${t(c.expenseBy)}<h3>Pemesanan per Sumber</h3>${t(c.bySource)}`);
+  return PG.docWrap(report.bn?{...DATA.company,name:DATA.company.name+' — '+report.bn}:DATA.company,'LAPORAN UNTUNG RUGI',`<p>Periode: <b>${esc(p.label)}</b> (${fdate(p.from)} – ${fdate(p.to)})</p><table><tr><td>Total Pendapatan</td><td class="r">${rp(c.income)}</td></tr><tr><td>Total Pengeluaran</td><td class="r">${rp(c.expense)}</td></tr><tr class="tot"><td>${c.profit>=0?'LABA BERSIH':'RUGI BERSIH'}</td><td class="r">${rp(Math.abs(c.profit))}</td></tr><tr><td>Okupansi</td><td class="r">${(c.occupancy*100).toFixed(1)}%</td></tr><tr><td>ADR / RevPAR</td><td class="r">${rp(c.adr)} / ${rp(c.revpar)}</td></tr></table><h3>Pendapatan per Kategori</h3>${t(c.incomeBy)}<h3>Pengeluaran per Kategori</h3>${t(c.expenseBy)}<h3>Pemesanan per Sumber</h3>${t(c.bySource)}`);
 }
 async function show(){
   $('#app').innerHTML=`<div class="frame"><div class="shell"><div class="top"><div class="logo">${LOGO}<div><b>PUGUH</b><small>RUANG BOS · OWNER</small></div></div><div class="sp"></div><span class="av">${esc((U.name||'?')[0].toUpperCase())}</span><button class="btn ghost" id="rf">⟳ Muat ulang</button><button class="btn" id="pd">Cetak / PDF / WA</button><button class="btn ghost" id="lo">Keluar</button></div>
