@@ -8,8 +8,8 @@
    ===================================================================== */
 window.PUGUH_CONFIG = {
   APP_NAME: 'PUGUH-JOGJA',
-  SUPABASE_URL: 'https://ovstehijxmwqtafrtqli.supabase.co',        // contoh: 'https://abcdxyz.supabase.co'
-  SUPABASE_ANON_KEY: 'sb_publishable_bJTOjTvfXY4dOPUegBmnow_qpsFiJrd',   // contoh: 'eyJhbGciOi...'
+  SUPABASE_URL: 'https://lgzqapmyjgigtdobczdp.supabase.co',        // contoh: 'https://abcdxyz.supabase.co'
+  SUPABASE_ANON_KEY: 'sb_publishable_s0EjrHSufJAWsC93emFgRQ_ibEsYtIX',   // contoh: 'eyJhbGciOi...'
   EDGE_FUNCTION: 'puguh-api', // nama Edge Function (isi dari index.ts)
   // Akun untuk MODE DEMO saja (tidak dipakai saat LIVE)
   DEMO_USERS: [
@@ -39,7 +39,8 @@ window.PUGUH_CONFIG = {
 
   const PG = {
     live, sb, config: C, user: null, iso, uid,
-    TABLES: ['company', 'rooms', 'guests', 'reservations', 'transactions', 'rates', 'channels', 'housekeeping', 'employees', 'attendance', 'leaves', 'payroll', 'kpis', 'candidates', 'leads', 'tickets', 'profiles', 'roles', 'audit_logs'],
+    TABLES: ['company', 'rooms', 'guests', 'reservations', 'transactions', 'rates', 'channels', 'housekeeping', 'employees', 'attendance', 'leaves', 'payroll', 'kpis', 'candidates', 'leads', 'tickets', 'profiles', 'roles', 'audit_logs',
+      'branches', 'member_tiers', 'member_program', 'members', 'member_points', 'rewards', 'vouchers', 'member_promos', 'member_messages'],
 
     /* ---------- utilitas ---------- */
     today() { return iso(new Date()); },
@@ -178,7 +179,7 @@ window.PUGUH_CONFIG = {
       series.forEach((q, i) => {
         const pts = q.data.map((v, j) => [X(j), Y(v)]), d = PG.smooth(pts);
         s += '<path d="' + d + ' L' + X(n - 1) + ',' + base + ' L' + X(0) + ',' + base + 'Z" fill="url(#' + id + i + ')"/><path d="' + d + '" fill="none" stroke="' + q.color + '" stroke-width="2.2" stroke-linecap="round"/>';
-        pts.forEach((p, j) => { s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3" fill="#fff" stroke="' + q.color + '" stroke-width="1.8"><title>' + PG.esc(q.name) + ' ' + PG.esc(labels[j]) + ': ' + PG.rp(q.data[j]) + '</title></circle>'; });
+        pts.forEach((p, j) => { s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3" fill="#fff" stroke="' + q.color + '" stroke-width="1.8"><title>' + PG.esc(q.name) + ' ' + PG.esc(labels[j]) + ': ' + (q.fmt || PG.rp)(q.data[j]) + '</title></circle>'; });
       });
       return s + '</svg>';
     },
@@ -189,7 +190,7 @@ window.PUGUH_CONFIG = {
       for (let i = 0; i <= 4; i++) { const v = mx * i / 4, y = Y(v); s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="#c9d3ea" stroke-dasharray="3 4" stroke-width=".8"/><text x="' + (L - 6) + '" y="' + (y + 3) + '" text-anchor="end" font-size="9" fill="#7b86a3">' + PG.short(v) + '</text>'; }
       labels.forEach((l, i) => {
         s += '<text x="' + (L + gw * i + gw / 2) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="9.5" fill="#7b86a3">' + PG.esc(l) + '</text>';
-        series.forEach((q, j) => { const x = L + gw * i + (gw - bw * k) / 2 + bw * j, y = Y(Math.max(0, q.data[i])); s += '<rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + Math.max(0, H - B - y) + '" rx="4" fill="' + q.color + '"><title>' + PG.esc(q.name) + ' ' + PG.esc(l) + ': ' + PG.rp(q.data[i]) + '</title></rect>'; });
+        series.forEach((q, j) => { const x = L + gw * i + (gw - bw * k) / 2 + bw * j, y = Y(Math.max(0, q.data[i])); s += '<rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + Math.max(0, H - B - y) + '" rx="4" fill="' + q.color + '"><title>' + PG.esc(q.name) + ' ' + PG.esc(l) + ': ' + (q.fmt || PG.rp)(q.data[i]) + '</title></rect>'; });
       });
       return s + '</svg>';
     },
