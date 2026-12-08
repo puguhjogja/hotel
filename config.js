@@ -105,7 +105,8 @@ window.PUGUH_CONFIG = {
         if (p && m[email] && m[email] === pw) { if (p.status === 'Nonaktif') throw new Error('Akun dinonaktifkan. Hubungi admin.'); u = { email, name: p.name, role: p.role }; }
       }
       if (!u) throw new Error(C.DEMO_USERS.length ? 'Email atau kata sandi salah' : 'Aplikasi belum terhubung ke Supabase. Isi SUPABASE_URL dan SUPABASE_ANON_KEY di config.js.');
-      PG.user = { id: 'demo-' + u.email, email: u.email, name: u.name, role: u.role };
+      const pf = ls.get('profiles').find(x => String(x.email).toLowerCase() === email);
+      PG.user = { id: 'demo-' + u.email, email: u.email, name: u.name, role: u.role, branch: (pf && pf.branch) || '' };
       localStorage.setItem(K + 'session', JSON.stringify(PG.user));
       return PG.user;
     },
@@ -113,7 +114,7 @@ window.PUGUH_CONFIG = {
       let p = null;
       try { const r = await sb.from('profiles').select('*').eq('id', au.id).maybeSingle(); p = r.data; } catch (e) { /* abaikan */ }
       if (p && p.status === 'Nonaktif') { await sb.auth.signOut(); throw new Error('Akun dinonaktifkan. Hubungi admin.'); }
-      PG.user = { id: au.id, email: au.email, name: (p && p.name) || au.email, role: (p && p.role) || 'staf' };
+      PG.user = { id: au.id, email: au.email, name: (p && p.name) || au.email, role: (p && p.role) || 'staf', branch: (p && p.branch) || '' };
       return PG.user;
     },
     // Daftarkan akun login baru TANPA memutus sesi admin & TANPA Edge Function (klien sementara, tanpa simpan sesi)
