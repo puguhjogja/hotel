@@ -775,7 +775,7 @@ VIEWS.pengaturan=async el=>{el.innerHTML=ptitle('Pengaturan Perusahaan','Profil,
 /* ======================= SHELL & ROUTER ======================= */
 function buildNav(){
   const a=allowedMenus(),items=MENUS.filter(m=>a.includes('*')||a.includes(m[0]));
-  $('#nav').innerHTML=items.map(m=>`<a data-r="${m[0]}" class="${m[0]===route?'on':''}">${ic(m[2])}<span>${m[1]}</span></a>`).join('')+(U.role==='owner'?`<a href="bos.html" style="margin-top:6px;background:rgba(124,92,224,.12);color:#5b3fc4">${ic('crown')}<span>Bos (Owner)</span></a>`:'');
+  $('#nav').innerHTML=items.map(m=>`<a data-r="${m[0]}" class="${m[0]===route?'on':''}">${ic(m[2])}<span>${m[1]}</span></a>`).join('');
 }
 function shell(){
   const ini=(U.name||'?').split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase();
