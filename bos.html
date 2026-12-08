@@ -66,7 +66,15 @@ td.r,th.r{text-align:right}
 .hint{font-size:12px;color:var(--mut);text-align:center}
 .deny{max-width:460px;margin:12vh auto;text-align:center;padding:30px}
 @media(max-width:960px){.frame{margin:0;padding:0;border-radius:0;background:none;box-shadow:none}.shell{border-radius:0;padding:14px}.g4{grid-template-columns:repeat(2,1fr)}.g2,.g3{grid-template-columns:1fr}}
-@media(max-width:560px){.g4{grid-template-columns:1fr}.hero .big{font-size:28px}.bx{grid-template-columns:90px 1fr 84px}}
+.row{display:flex;align-items:center}.row.wrap{flex-wrap:wrap}.in.sm{padding:7px 10px}.hl{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid rgba(120,140,190,.16)}.hl:last-of-type{border-bottom:0}.hl>div{min-width:0;flex:1}.hl .btn{flex:none}
+@media(min-width:640px) and (max-width:960px){.g3{grid-template-columns:1fr 1fr}.g3>:last-child:nth-child(odd){grid-column:1/-1}}
+@media(min-width:720px) and (max-width:960px){.g2{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.g4{grid-template-columns:repeat(2,1fr);gap:10px}.kv{font-size:20px}.kl{font-size:11px}.ks{font-size:11px}.hero{padding:16px}.hero .big{font-size:26px}.bx{grid-template-columns:90px 1fr 84px}
+ .shell{padding:12px 10px}.top{gap:8px}.top .sp{display:none}.logo{flex:1 1 auto;min-width:0}.top .btn{flex:1 1 30%;padding:9px 6px;font-size:13px;text-align:center}
+ .seg{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}.seg button{flex:none;white-space:nowrap}
+ th,td{padding:8px 8px;font-size:12px}.hm{display:none}.card{padding:14px}.h b{flex:1 1 100%}.leg{flex-wrap:wrap}
+ .row.wrap>.in,.row.wrap>.btn{flex:1 1 100%!important}.hl{align-items:flex-start;flex-wrap:wrap}.hl .btn{width:100%}}
+@media(max-width:340px){.g4{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -109,12 +117,12 @@ function branchCard(p){
   let per='';
   if(on){const rows=DATA.branches.filter(b=>b.active!=='Tidak').map(b=>{const k=PG.calc(scoped(DATA.transactions,b.name),scoped(DATA.reservations,b.name),scoped(DATA.rooms,b.name),p.from,p.to);return`<tr><td>${esc(b.name)}</td><td class="r">${rp(k.income)}</td><td class="r">${rp(k.expense)}</td><td class="r ${k.profit>=0?'up':'dn'}">${k.profit<0?'−':''}${rp(Math.abs(k.profit))}</td><td class="r">${(k.occupancy*100).toFixed(1)}%</td></tr>`}).join('');
     per=`<div class="h" style="margin-top:14px"><b>Untung / Rugi per Cabang · ${esc(p.label)}</b></div><div class="tw"><table><thead><tr><th>Cabang</th><th class="r">Pendapatan</th><th class="r">Pengeluaran</th><th class="r">Laba / Rugi</th><th class="r">Okupansi</th></tr></thead><tbody>${rows}</tbody></table></div>`}
-  const bl=DATA.branches.map(b=>`<tr><td>${esc(b.name)}</td><td>${esc(b.code||'')}</td><td>${esc(b.address||'')}</td><td>${b.active==='Tidak'?'<span class="pill gray">Nonaktif</span>':'<span class="pill green">Aktif</span>'}</td><td><button class="btn ghost" data-bt="${b.id}">${b.active==='Tidak'?'Aktifkan':'Nonaktifkan'}</button></td></tr>`).join('');
+  const bl=DATA.branches.map(b=>`<tr><td>${esc(b.name)}</td><td class="hm">${esc(b.code||'')}</td><td class="hm">${esc(b.address||'')}</td><td>${b.active==='Tidak'?'<span class="pill gray">Nonaktif</span>':'<span class="pill green">Aktif</span>'}</td><td><button class="btn ghost" data-bt="${b.id}">${b.active==='Tidak'?'Aktifkan':'Nonaktifkan'}</button></td></tr>`).join('');
   return`<div class="card" id="brc"><div class="h"><b>Aplikasi Cabang · Multi-Cabang</b></div>
   ${sw('fmb',flag,'Fitur multi-cabang','Bila aktif: setiap data (reservasi, kamar, transaksi, karyawan, dll.) tercantum cabangnya, ada pemilih cabang di aplikasi, dan cetakan memuat nama cabang. Bila mati: aplikasi berjalan seperti satu hotel.')}
   ${sw('fma',all,'CRM Member berlaku di semua cabang','Aktif: satu kartu member dapat dipakai, poinnya dikumpulkan, dan hadiahnya ditukar di cabang mana pun. Mati: berlaku sesuai cabang yang diatur pada tiap member.')}
   ${flag&&!on?'<div class="err" style="margin:8px 0">Fitur aktif tetapi belum ada cabang aktif — tambahkan cabang di bawah.</div>':''}
-  <div class="h" style="margin-top:14px"><b>Daftar Cabang</b></div><div class="tw"><table><thead><tr><th>Nama</th><th>Kode</th><th>Alamat</th><th>Status</th><th></th></tr></thead><tbody>${bl||'<tr><td colspan="5" class="empty">Belum ada cabang</td></tr>'}</tbody></table></div>
+  <div class="h" style="margin-top:14px"><b>Daftar Cabang</b></div><div class="tw"><table><thead><tr><th>Nama</th><th class="hm">Kode</th><th class="hm">Alamat</th><th>Status</th><th></th></tr></thead><tbody>${bl||'<tr><td colspan="5" class="empty">Belum ada cabang</td></tr>'}</tbody></table></div>
   <div class="row wrap" style="margin-top:10px;gap:8px"><input class="in" id="bn" placeholder="Nama cabang baru" style="flex:2;min-width:150px"><input class="in" id="bc" placeholder="Kode" style="flex:1;min-width:70px"><input class="in" id="ba" placeholder="Alamat" style="flex:3;min-width:160px"><button class="btn" id="bb">Tambah cabang</button></div><div class="err" id="be" style="margin-top:6px"></div>
   ${per}<p class="ks" style="margin-top:10px">Data lama tanpa cabang dihitung sebagai cabang pertama${defBr()?' ('+esc(defBr())+')':''}. Nomor kamar harus unik di seluruh cabang (mis. MLB-101).</p></div>`;
 }
