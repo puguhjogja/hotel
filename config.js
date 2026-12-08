@@ -34,7 +34,7 @@ window.PUGUH_CONFIG = {
   };
   const iso = d => { const z = new Date(d.getTime() - d.getTimezoneOffset() * 6e4); return z.toISOString().slice(0, 10); };
 
-  const DOC_CSS = '.pgdoc{font-family:Inter,Arial,sans-serif;color:#111;font-size:12px;line-height:1.45}.pgdoc table{width:100%;border-collapse:collapse;margin:8px 0}.pgdoc th,.pgdoc td{border:1px solid #cfd6e6;padding:6px 8px;text-align:left}.pgdoc th{background:#eef2fb}.pgdoc .r{text-align:right}.pgdoc .dh{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}.pgdoc h2,.pgdoc h3{margin:0 0 4px}.pgdoc hr{border:0;border-top:2px solid #3b5bdb;margin:10px 0}.pgdoc .ft{color:#777;font-size:10px;margin-top:18px}.pgdoc .tot td{font-weight:700;background:#f6f8fd}.pgdoc .big{font-size:18px;font-weight:700}';
+  const DOC_CSS = '.pgdoc{font-family:Inter,Arial,sans-serif;color:#111;font-size:12px;line-height:1.45}.pgdoc table{width:100%;border-collapse:collapse;margin:8px 0}.pgdoc th,.pgdoc td{border:1px solid #cfd6e6;padding:6px 8px;text-align:left}.pgdoc th{background:#eef2fb}.pgdoc .r{text-align:right}.pgdoc,.pgdoc *{box-sizing:border-box}.pgdoc{overflow-wrap:anywhere}.pgdoc .dh{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;padding-top:2px}.pgdoc .dh>div{min-width:0;flex:1 1 55%}.pgdoc .dh>.r{flex:0 1 40%;text-align:right}.pgdoc table{page-break-inside:auto}.pgdoc tr{page-break-inside:avoid}.pgdoc h2,.pgdoc h3{margin:0 0 4px}.pgdoc hr{border:0;border-top:2px solid #3b5bdb;margin:10px 0}.pgdoc .ft{color:#777;font-size:10px;margin-top:18px}.pgdoc .tot td{font-weight:700;background:#f6f8fd}.pgdoc .big{font-size:18px;font-weight:700}';
 
   const PG = {
     live, sb, config: C, user: null, iso, uid,
@@ -224,13 +224,23 @@ window.PUGUH_CONFIG = {
     },
     async pdf(title, html, landscape) {
       if (!window.html2pdf) throw new Error('Pustaka PDF belum termuat (cek koneksi internet).');
-      const w = document.createElement('div'); w.style.cssText = 'position:fixed;left:-10000px;top:0;width:' + (landscape ? 1050 : 760) + 'px;background:#fff;padding:24px';
+      const width = landscape ? 1050 : 760;
+      // Wadah harus berada di area dokumen (bukan fixed/negatif) agar html2canvas tidak memotong bagian atas (header)
+      const w = document.createElement('div');
+      w.style.cssText = 'position:absolute;left:0;top:0;z-index:-1;width:' + width + 'px;background:#fff;padding:24px;box-sizing:border-box';
       w.innerHTML = '<style>' + DOC_CSS + '</style>' + html; document.body.appendChild(w);
       const fname = (title || 'dokumen').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') + '.pdf';
+      const sx = window.scrollX, sy = window.scrollY; window.scrollTo(0, 0);
       try {
-        const blob = await window.html2pdf().set({ margin: 8, filename: fname, image: { type: 'jpeg', quality: .95 }, html2canvas: { scale: 2, useCORS: true }, jsPDF: { unit: 'mm', format: 'a4', orientation: landscape ? 'landscape' : 'portrait' } }).from(w).outputPdf('blob');
+        await new Promise(r => setTimeout(r, 60));
+        const blob = await window.html2pdf().set({
+          margin: [10, 8, 12, 8], filename: fname, image: { type: 'jpeg', quality: .95 },
+          html2canvas: { scale: 2, useCORS: true, scrollX: 0, scrollY: 0, x: 0, y: 0, windowWidth: width + 48, backgroundColor: '#ffffff' },
+          pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', '.dh', 'h2', 'h3'] },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: landscape ? 'landscape' : 'portrait' }
+        }).from(w).outputPdf('blob');
         return { blob, fname };
-      } finally { w.remove(); }
+      } finally { w.remove(); window.scrollTo(sx, sy); }
     },
     async shareWA(title, html, phone, landscape) {
       const { blob, fname } = await PG.pdf(title, html, landscape);
