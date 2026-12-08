@@ -12,13 +12,7 @@ window.PUGUH_CONFIG = {
   SUPABASE_ANON_KEY: 'sb_publishable_d-t7yAg1cNelFLvvLRc--Q_EFl2ba0u',   // contoh: 'eyJhbGciOi...'
   EDGE_FUNCTION: 'puguh-api', // nama Edge Function (isi dari index.ts)
   // Akun untuk MODE DEMO saja (tidak dipakai saat LIVE)
-  DEMO_USERS: [
-    { email: 'owner@puguh.id',       password: 'owner123',   name: 'Bapak Owner',   role: 'owner' },
-    { email: 'admin@puguh.id',       password: 'admin123',   name: 'Admin Sistem',  role: 'superadmin' },
-    { email: 'manager@puguh.id',     password: 'manager123', name: 'Budi Santoso',  role: 'manager' },
-    { email: 'resepsionis@puguh.id', password: 'staf123',    name: 'Sri Wahyuni',   role: 'staf' },
-    { email: 'kasir@puguh.id',       password: 'kasir123',   name: 'Rina Marlina',  role: 'kasir' }
-  ]
+  DEMO_USERS: [] // akun demo dihapus: aplikasi memakai akun Supabase (Authentication > Users)
 };
 
 /* ===================== LAPISAN DATA BERSAMA ===================== */
@@ -110,7 +104,7 @@ window.PUGUH_CONFIG = {
         const p = ls.get('profiles').find(x => String(x.email).toLowerCase() === email);
         if (p && m[email] && m[email] === pw) { if (p.status === 'Nonaktif') throw new Error('Akun dinonaktifkan. Hubungi admin.'); u = { email, name: p.name, role: p.role }; }
       }
-      if (!u) throw new Error('Email atau kata sandi salah');
+      if (!u) throw new Error(C.DEMO_USERS.length ? 'Email atau kata sandi salah' : 'Aplikasi belum terhubung ke Supabase. Isi SUPABASE_URL dan SUPABASE_ANON_KEY di config.js.');
       PG.user = { id: 'demo-' + u.email, email: u.email, name: u.name, role: u.role };
       localStorage.setItem(K + 'session', JSON.stringify(PG.user));
       return PG.user;
@@ -121,6 +115,15 @@ window.PUGUH_CONFIG = {
       if (p && p.status === 'Nonaktif') { await sb.auth.signOut(); throw new Error('Akun dinonaktifkan. Hubungi admin.'); }
       PG.user = { id: au.id, email: au.email, name: (p && p.name) || au.email, role: (p && p.role) || 'staf' };
       return PG.user;
+    },
+    // Daftarkan akun login baru TANPA memutus sesi admin & TANPA Edge Function (klien sementara, tanpa simpan sesi)
+    async signUpUser(email, pw, name) {
+      if (!live) throw new Error('Butuh koneksi Supabase');
+      const tmp = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+      const { data, error } = await tmp.auth.signUp({ email, password: pw, options: { data: { name } } });
+      if (error) throw error;
+      if (!data.user || (data.user.identities && data.user.identities.length === 0)) throw new Error('Email sudah terdaftar di Supabase Authentication');
+      return data.user;
     },
     setDemoPw(email, pw) { let m = {}; try { m = JSON.parse(localStorage.getItem(K + 'demo_pw')) || {}; } catch (e) { m = {}; } m[String(email).toLowerCase()] = pw; localStorage.setItem(K + 'demo_pw', JSON.stringify(m)); },
     async restore() {
