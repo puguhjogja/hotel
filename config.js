@@ -8,8 +8,8 @@
    ===================================================================== */
 window.PUGUH_CONFIG = {
   APP_NAME: 'PUGUH-JOGJA',
-  SUPABASE_URL: '',        // contoh: 'https://abcdxyz.supabase.co'
-  SUPABASE_ANON_KEY: '',   // contoh: 'eyJhbGciOi...'
+  SUPABASE_URL: 'https://lgzqapmyjgigtdobczdp.supabase.co',        // contoh: 'https://abcdxyz.supabase.co'
+  SUPABASE_ANON_KEY: 'sb_publishable_s0EjrHSufJAWsC93emFgRQ_ibEsYtIX',   // contoh: 'eyJhbGciOi...'
   EDGE_FUNCTION: 'puguh-api', // nama Edge Function (isi dari index.ts)
   // Akun untuk MODE DEMO saja (tidak dipakai saat LIVE)
   DEMO_USERS: [
