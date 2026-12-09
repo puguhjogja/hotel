@@ -39,7 +39,8 @@ window.PUGUH_CONFIG = {
   const PG = {
     live, sb, config: C, user: null, iso, uid,
     TABLES: ['company', 'rooms', 'guests', 'reservations', 'transactions', 'rates', 'channels', 'housekeeping', 'employees', 'attendance', 'leaves', 'payroll', 'kpis', 'candidates', 'leads', 'tickets', 'profiles', 'roles', 'audit_logs',
-      'branches', 'member_tiers', 'member_program', 'members', 'member_points', 'rewards', 'vouchers', 'member_promos', 'member_messages'],
+      'branches', 'member_tiers', 'member_program', 'members', 'member_points', 'rewards', 'vouchers', 'member_promos', 'member_messages',
+      'channel_mappings', 'channel_ical', 'channel_sync_log'],
 
     /* ---------- utilitas ---------- */
     today() { return iso(new Date()); },
