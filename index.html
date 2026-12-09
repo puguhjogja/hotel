@@ -902,13 +902,12 @@ async function chanTab(c){
   await crud(c,'channels',{need:['rooms','reservations'],bar:'<button class="btn ghost" data-a="sync">⟳ Sinkron Sekarang</button>',
    async onAction(a,r,rf){
     if(a!=='sync')return;
-    const types=roomTypes().map(t=>{const rs=D.rooms.filter(x=>x.type===t);return{t,n:rs.filter(x=>x.status!=='Perbaikan'&&!overlap(x.number,today(),addDays(today(),1))).length,rate:rs.length?Math.round(rs.reduce((s,x)=>s+Number(x.rate),0)/rs.length):0}}).filter(x=>D.rooms.some(r2=>r2.type===x.t));
-    const on=D.channels.filter(x=>x.status==='Terhubung');
-    if(PG.live){try{await PG.api('sync_channels')}catch(e){toast('Edge Function: '+e.message,'err')}}
-    for(const ch of on)await PG.update('channels',ch.id,{last_sync:new Date().toISOString()});
+    await OTA.ensure();
+    const on=D.channels.filter(x=>x.status==='Terhubung'&&x.method!=='iCal');
+    if(!on.length){toast('Tidak ada channel Channel Manager yang terhubung','err');return}
+    const res=await OTA.sync(on,14);
     PG.log('Sinkron channel','Channel',on.length+' OTA');
-    modal('Hasil Sinkronisasi',`<p class="mut" style="margin-bottom:10px">${on.length} channel terhubung menerima stok & harga berikut:</p><div class="tw"><table><tr><th>OTA</th>${types.map(x=>`<th>${esc(x.t)}</th>`).join('')}</tr>${on.map(ch=>`<tr><td><b>${esc(ch.name)}</b></td>${types.map(x=>`<td>${Math.min(x.n,Number(ch.allotment)||x.n)} kamar · ${rp(x.rate*(1+(Number(ch.markup_pct)||0)/100))}</td>`).join('')}</tr>`).join('')}</table></div><p class="hint" style="margin-top:10px">Pengiriman nyata ke OTA membutuhkan kredensial API tiap OTA di Edge Function.</p>`,{wide:1});
-    rf();
+    OTA.showResult(res,14);rf();
    }});
 }
 async function bookTab(c){
@@ -932,7 +931,182 @@ async function bookTab(c){
     catch(x){er(errMsg(x))}
   };
 }
-VIEWS.channel=async el=>{el.innerHTML=ptitle('Channel Manager & Booking Engine','Sinkron stok/harga ke OTA dan terima booking langsung')+'<div id="cv"></div>';tabs($('#cv',el),[['ch','Channel Manager',chanTab],['be','Booking Engine',bookTab]])};
+/* ===== Sinkronisasi channel OTA: Channel Manager (API 2 arah) atau iCal ===== */
+Object.assign(BC,{Sukses:'green',Gagal:'red',Konflik:'amber',Dicatat:'blue',Keluar:'blue',Masuk:'violet'});
+const OTA_TYPES=['Traveloka','tiket.com','Agoda','Booking.com','Expedia','Airbnb','Lainnya'];
+const OTA_GUIDE={'Traveloka':'Traveloka TERA → menu Connectivity / Channel Manager','tiket.com':'Tiket.com extranet → Connectivity','Agoda':'Agoda YCS → Connectivity / Channel Manager','Booking.com':'Booking.com Extranet → Account → Connectivity provider','Expedia':'Expedia Partner Central → Connectivity','Airbnb':'Airbnb → Kalender → Ketersediaan → Sinkronkan kalender (iCal)','Lainnya':'Ekstranet OTA → menu Connectivity / Channel Manager'};
+const RATE_PLANS=['Room Only','With Breakfast'];
+Object.assign(ENT.channels,{
+ title:'Channel OTA',
+ f:[F('name','Nama Channel','text',{req:1}),F('ota_type','Jenis OTA','select',{opts:OTA_TYPES,def:'Lainnya'}),F('method','Metode sinkronisasi','select',{opts:['Channel Manager','iCal'],def:'Channel Manager'}),F('provider','Penyedia Channel Manager','select',{opts:['','SiteMinder','STAAH','GuestPro','RoomRaccoon','Cloudbeds','Lainnya']}),F('property_id','Property / Hotel ID di OTA','text'),F('status','Status','select',{opts:['Terhubung','Terputus']}),F('markup_pct','Markup Harga (%)','number',{def:0}),F('commission_pct','Komisi (%)','number',{def:0}),F('allotment','Alokasi Kamar (per tipe)','number',{def:0}),F('sync_inventory','Sinkron stok','select',{opts:['Ya','Tidak'],def:'Ya'}),F('sync_rates','Sinkron harga','select',{opts:['Ya','Tidak'],def:'Ya'}),F('auto_sync','Sinkron otomatis saat reservasi berubah','select',{opts:['Tidak','Ya'],def:'Tidak'})],
+ list:['name','ota_type','method','status','property_id','allotment'],search:['name','ota_type','provider','property_id'],badge:['status','method'],
+ extra:[{h:'Kesiapan',fn:r=>OTA.pct(r)+'%'},{h:'Sinkron Terakhir',fn:r=>r.last_sync?new Date(r.last_sync).toLocaleString('id-ID'):'-'}]
+});
+const OTA={
+  maps:[],icals:[],
+  edgeUrl(){return PG.config.SUPABASE_URL?`${PG.config.SUPABASE_URL}/functions/v1/${PG.config.EDGE_FUNCTION}`:'https://<project>.supabase.co/functions/v1/puguh-api'},
+  types(){return roomTypes().filter(t=>D.rooms.some(r=>r.type===t))},
+  async ensure(){await load('channels','rooms','reservations');try{OTA.maps=await PG.list('channel_mappings')}catch(e){OTA.maps=[]}try{OTA.icals=await PG.list('channel_ical')}catch(e){OTA.icals=[]}},
+  mapsOf(ch){return OTA.maps.filter(m=>m.channel_id===ch.id)},
+  icOf(ch){return OTA.icals.filter(m=>m.channel_id===ch.id)},
+  steps(ch){
+    const isIcal=ch.method==='iCal',mp=OTA.mapsOf(ch).filter(m=>m.ota_room_code&&m.active!=='Nonaktif'),need=OTA.types().length*RATE_PLANS.length,ic=OTA.icOf(ch).filter(x=>x.import_url).length,rooms=D.rooms.length;
+    return[
+      {k:'data',t:'Data ekstranet OTA',ok:!!ch.property_id&&(isIcal||!!ch.provider),d:ch.property_id?`Property ID ${ch.property_id}${isIcal?'':' · '+(ch.provider||'penyedia belum dipilih')}`:'Isi Property / Hotel ID'+(isIcal?'':' dan pilih penyedia Channel Manager'),a:'Atur'},
+      {k:'auth',t:'Otorisasi koneksi',ok:ch.auth_confirmed==='Ya',d:ch.auth_confirmed==='Ya'?'Sudah diotorisasi di ekstranet':(isIcal?'Tempel tautan iCal PUGUH-JOGJA di ekstranet OTA (impor kalender)':'Di ekstranet: '+(OTA_GUIDE[ch.ota_type]||OTA_GUIDE.Lainnya)+', lalu pilih '+(ch.provider||'penyedia Anda')),a:ch.auth_confirmed==='Ya'?'Batalkan tanda':'Tandai selesai'},
+      isIcal?{k:'map',t:'Tautan iCal per kamar',ok:rooms>0&&ic>0,d:`${ic}/${rooms} kamar punya tautan impor · tautan ekspor otomatis tersedia`,a:'Kelola iCal'}
+            :{k:'map',t:'Mapping kamar & paket tarif',ok:need>0&&mp.length>=need,d:`${mp.length}/${need} paket terpetakan (${OTA.types().join(', ')} × ${RATE_PLANS.join(' / ')})`,a:'Atur mapping'},
+      isIcal?{k:'sync',t:'Impor kalender OTA',ok:OTA.icOf(ch).some(x=>x.last_import),d:OTA.icOf(ch).some(x=>x.last_import)?'Terakhir '+new Date(OTA.icOf(ch).map(x=>x.last_import).filter(Boolean).sort().pop()).toLocaleString('id-ID'):'Belum pernah diimpor',a:'Impor / tarik'}
+            :{k:'sync',t:'Sinkron stok & harga',ok:!!ch.last_sync,d:ch.last_sync?'Terakhir '+new Date(ch.last_sync).toLocaleString('id-ID'):'Belum pernah disinkronkan',a:'Sinkron'},
+      {k:'test',t:'Pemesanan uji coba',ok:!!ch.test_ok_at,d:ch.test_ok_at?'Lulus '+new Date(ch.test_ok_at).toLocaleString('id-ID'):'Simulasi booking → stok berkurang → batal → stok pulih',a:'Jalankan uji'}
+    ];
+  },
+  pct(ch){const s=OTA.steps(ch);return Math.round(s.filter(x=>x.ok).length/s.length*100)},
+  // jumlah kamar tipe `type` yang kosong sepanjang [ci,co) (minimum per malam)
+  free(type,ci,co2){let mn=1e9;for(let d=ci;d<co2;d=addDays(d,1)){const n=D.rooms.filter(r=>r.type===type&&r.status!=='Perbaikan'&&!overlap(r.number,d,addDays(d,1))).length;mn=Math.min(mn,n)}return mn===1e9?0:mn},
+  payload(ch,days){
+    const t0=today(),dates=[...Array(days)].map((_,i)=>addDays(t0,i)),maps=OTA.mapsOf(ch).filter(m=>m.active!=='Nonaktif');
+    const list=maps.length?maps:OTA.types().map(t=>({room_type:t,rate_plan:'Room Only',ota_room_code:'',ota_rate_code:'',allotment:null,price_add:0}));
+    const items=list.filter(m=>D.rooms.some(r=>r.type===m.room_type)).map(m=>{const rs=D.rooms.filter(r=>r.type===m.room_type),base=Math.round(rs.reduce((s,r)=>s+Number(r.rate),0)/rs.length),cap=Number(m.allotment!=null&&m.allotment!==''?m.allotment:ch.allotment)||rs.length;
+      return{room_type:m.room_type,rate_plan:m.rate_plan,ota_room_code:m.ota_room_code,ota_rate_code:m.ota_rate_code,days:dates.map(d=>{const free=OTA.free(m.room_type,d,addDays(d,1));return{date:d,...(ch.sync_inventory!=='Tidak'?{available:Math.max(0,Math.min(free,cap))}:{}),...(ch.sync_rates!=='Tidak'?{price:Math.round(base*(1+(Number(ch.markup_pct)||0)/100))+(Number(m.price_add)||0)}:{})}})}});
+    return{channel:ch.name,ota:ch.ota_type,property_id:ch.property_id,provider:ch.provider,method:ch.method,from:t0,to:addDays(t0,days),items};
+  },
+  async log(channel,direction,kind,status,detail){try{await PG.insert('channel_sync_log',{channel,direction,kind,status,detail})}catch(e){console.warn('log',e.message)}},
+  // kirim sinkronisasi; mengembalikan {payloads, results}
+  async sync(chs,days=14){
+    const payloads=chs.map(ch=>OTA.payload(ch,days));let results=[];
+    if(PG.live){
+      for(const ch of chs){try{const r=await PG.api('sync_channels',{channel_id:ch.id,days});results.push(...(r.results||[]))}catch(e){results.push({channel:ch.name,status:'Gagal',detail:e.message});}}
+    }else{
+      for(const [i,ch] of chs.entries()){const p=payloads[i],st=ch.method==='iCal'?'Dicatat':'Dicatat',d=ch.method==='iCal'?'Metode iCal: OTA menarik feed kalender sendiri':`${p.items.length} paket × ${days} hari disiapkan (mode demo, tidak dikirim ke OTA)`;
+        try{await PG.update('channels',ch.id,{last_sync:new Date().toISOString()})}catch(e){}
+        await OTA.log(ch.name,'Keluar','Stok & Harga',st,d);results.push({channel:ch.name,status:st,detail:d,items:p.items.length})}
+    }
+    await load('channels');return{payloads,results};
+  },
+  showResult(res,days){
+    const rows=res.payloads.map((p,i)=>{const r=res.results.find(x=>x.channel===p.channel)||{};
+      const head=p.items.length?`<div class="tw" style="margin-top:6px"><table><thead><tr><th>Paket</th>${p.items[0].days.slice(0,7).map(d=>`<th>${d.date.slice(5)}</th>`).join('')}</tr></thead><tbody>${p.items.map(it=>`<tr><td><b>${esc(it.room_type)}</b><br><small>${esc(it.rate_plan)}${it.ota_room_code?' · '+esc(it.ota_room_code):''}</small></td>${it.days.slice(0,7).map(d=>`<td>${d.available!=null?`<b>${d.available}</b> kmr`:''}${d.price!=null?`<br><small>${rp(d.price)}</small>`:''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'<div class="empty">Tidak ada paket (cek mapping & tipe kamar)</div>';
+      return`<div class="card" style="margin-bottom:10px"><div class="row" style="gap:8px"><b style="flex:1">${esc(p.channel)}</b>${badge(r.status||'Dicatat')}</div><small class="mut">${esc(r.detail||'')}</small>${head}</div>`}).join('');
+    modal('Hasil Sinkronisasi · '+days+' hari',rows||'<div class="empty">Tidak ada channel terhubung</div>',{wide:true});
+  },
+  auto:(()=>{let t=null;return()=>{clearTimeout(t);t=setTimeout(async()=>{try{if(!U)return;const chs=(await PG.list('channels')).filter(c=>c.auto_sync==='Ya'&&c.status==='Terhubung'&&c.method!=='iCal');if(!chs.length)return;await load('rooms','reservations');
+    for(const ch of chs){if(PG.live){try{await PG.api('sync_channels',{channel_id:ch.id,days:14})}catch(e){}}else{await OTA.log(ch.name,'Keluar','Stok & Harga','Dicatat','Otomatis: reservasi berubah (mode demo)');try{await PG.update('channels',ch.id,{last_sync:new Date().toISOString()})}catch(e){}}}}catch(e){console.warn('autosync',e.message)}},3000)}})()
+};
+{const _i=PG.insert.bind(PG),_u=PG.update.bind(PG),_r=PG.remove.bind(PG);
+ PG.insert=async(t,r)=>{const x=await _i(t,r);if(t==='reservations')OTA.auto();return x};
+ PG.update=async(t,id,r)=>{const x=await _u(t,id,r);if(t==='reservations')OTA.auto();return x};
+ PG.remove=async(t,id)=>{const x=await _r(t,id);if(t==='reservations')OTA.auto();return x}}
+
+/* ---- mapping kamar & tarif ---- */
+function otaMapping(ch,rf){
+  const types=OTA.types(),cur=OTA.mapsOf(ch);
+  const rows=types.flatMap(t=>RATE_PLANS.map(p=>({t,p,m:cur.find(x=>x.room_type===t&&x.rate_plan===p)||{}})));
+  const md=modal('Mapping kamar & tarif · '+ch.name,`<p class="mut" style="margin-bottom:8px">Cocokkan setiap tipe kamar dan paket tarif dengan kode di ekstranet ${esc(ch.ota_type||'OTA')}. Kolom <b>Alokasi</b> kosong = ikut alokasi channel (${Number(ch.allotment)||'semua'}). <b>Tambah harga</b> dipakai mis. untuk paket sarapan (setelah markup).</p><div class="tw"><table><thead><tr><th>Tipe kamar</th><th>Paket tarif</th><th>Aktif</th><th>Kode kamar OTA</th><th>Kode tarif OTA</th><th>Alokasi</th><th>Tambah harga</th></tr></thead><tbody>${rows.map((x,i)=>`<tr data-i="${i}"><td><b>${esc(x.t)}</b></td><td>${esc(x.p)}</td><td><select class="in sm" data-k="active"><option ${x.m.active!=='Nonaktif'?'selected':''}>Ya</option><option ${x.m.active==='Nonaktif'?'selected':''}>Nonaktif</option></select></td><td><input class="in sm" data-k="ota_room_code" value="${esc(x.m.ota_room_code||'')}" style="min-width:110px"></td><td><input class="in sm" data-k="ota_rate_code" value="${esc(x.m.ota_rate_code||'')}" style="min-width:110px"></td><td><input class="in sm" type="number" min="0" data-k="allotment" value="${x.m.allotment==null?'':x.m.allotment}" style="width:80px"></td><td><input class="in sm" type="number" min="0" data-k="price_add" value="${Number(x.m.price_add)||(x.p==='With Breakfast'?'':'')}" style="width:100px"></td></tr>`).join('')}</tbody></table></div><div class="err" id="mperr" style="margin-top:6px"></div><div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px"><button class="btn ghost" data-close>Batal</button><button class="btn" id="mpsave">Simpan mapping</button></div>`,{wide:true});
+  md.$('#mpsave').onclick=async()=>{
+    const out=[];md.el.querySelectorAll('tbody tr').forEach(tr=>{const x=rows[+tr.dataset.i],g=k=>tr.querySelector(`[data-k="${k}"]`).value.trim();const al=g('allotment');out.push({channel_id:ch.id,room_type:x.t,rate_plan:x.p,ota_room_code:g('ota_room_code'),ota_rate_code:g('ota_rate_code'),allotment:al===''?null:Math.max(0,parseInt(al,10)||0),price_add:Math.max(0,Number(g('price_add'))||0),active:g('active')==='Nonaktif'?'Nonaktif':'Ya'})});
+    const codes=out.filter(o=>o.ota_room_code);const dup=codes.find((o,i)=>codes.findIndex(z=>z.ota_room_code===o.ota_room_code&&z.rate_plan===o.rate_plan&&z.room_type!==o.room_type)>=0&&i>=0);
+    if(dup)return md.$('#mperr').textContent='Kode kamar OTA "'+dup.ota_room_code+'" dipakai untuk dua tipe kamar berbeda';
+    try{for(const m of cur)await PG.remove('channel_mappings',m.id);for(const o of out.filter(o=>o.ota_room_code||o.ota_rate_code||o.allotment!=null||o.price_add))await PG.insert('channel_mappings',o);
+      PG.log('Mapping OTA','Channel',ch.name);md.close();toast('Mapping disimpan');rf()}catch(e){md.$('#mperr').textContent=errMsg(e)}};
+}
+
+/* ---- iCal ---- */
+const icsHash=s=>{let x=0x811c9dc5;for(let i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,0x01000193)>>>0}return x.toString(36)};
+function parseIcs(text){
+  const L=text.replace(/\r/g,'').replace(/\n[ \t]/g,'').split('\n'),ev=[];let cur=null;
+  const toDate=v=>{const m=v.match(/(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?/);if(!m)return'';let d=`${m[1]}-${m[2]}-${m[3]}`;if(m[4]&&m[7])d=new Date(+new Date(`${d}T${m[4]}:${m[5]}:${m[6]}Z`)+7*36e5).toISOString().slice(0,10);return d};
+  for(const ln of L){if(ln.startsWith('BEGIN:VEVENT'))cur={};else if(ln.startsWith('END:VEVENT')){if(cur&&cur.start){if(!cur.end||cur.end<=cur.start)cur.end=addDays(cur.start,1);ev.push({uid:String(cur.uid||cur.start+cur.end),start:cur.start,end:cur.end,summary:cur.summary||''})}cur=null}
+    else if(cur){const i=ln.indexOf(':');if(i<0)continue;const k=ln.slice(0,i).split(';')[0].toUpperCase(),v=ln.slice(i+1).trim();if(k==='UID')cur.uid=v.slice(0,200);else if(k==='DTSTART')cur.start=toDate(v);else if(k==='DTEND')cur.end=toDate(v);else if(k==='SUMMARY')cur.summary=v.slice(0,120)}}
+  return ev;
+}
+async function otaImportText(ch,room,text){
+  const ev=parseIcs(text).filter(e=>e.end>today()),res={baru:0,ubah:0,bentrok:0};await load('reservations');
+  const rm=D.rooms.find(r=>r.number===room),prefix=`ICAL-${String(ch.id).slice(0,6)}-${room}-`;
+  for(const e of ev){const code=(prefix+icsHash(e.uid)).slice(0,60),ex=D.reservations.find(r=>r.code===code);
+    if(ex){continue}
+    if(overlap(room,e.start,e.end)){res.bentrok++;await OTA.log(ch.name,'Masuk','iCal','Konflik',`Kamar ${room} ${e.start}–${e.end} bentrok dengan reservasi lain`);continue}
+    const n=Math.max(1,Math.round((new Date(e.end)-new Date(e.start))/864e5)),rate=Number(rm&&rm.rate)||0;
+    await PG.insert('reservations',{code,guest_name:'Tamu '+ch.name,guest_phone:'',room_number:room,check_in:e.start,check_out:e.end,adults:2,source:ch.name,rate,total:n*rate,paid:0,status:'Dipesan',notes:('Impor iCal '+e.summary).trim().slice(0,200)});res.baru++;await load('reservations')}
+  await OTA.log(ch.name,'Masuk','iCal',res.bentrok?'Konflik':'Sukses',`Kamar ${room}: baru ${res.baru}, bentrok ${res.bentrok}`);return res;
+}
+const copyText=async t=>{try{await navigator.clipboard.writeText(t);toast('Disalin')}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Disalin')}catch(_){toast('Salin manual','err')}a.remove()}};
+function otaIcal(ch,rf){
+  const rooms=D.rooms.slice().sort((a,b)=>String(a.number).localeCompare(String(b.number),undefined,{numeric:true})),ic=OTA.icOf(ch);
+  const exp=r=>`${OTA.edgeUrl()}?action=ical&ch=${ch.id}&room=${encodeURIComponent(r.number)}&token=${ch.ical_token||'(jalankan scheme.sql terbaru)'}`;
+  const md=modal('Kalender iCal · '+ch.name,`<p class="mut" style="margin-bottom:8px"><b>Ekspor</b>: tempel tautan ekspor tiap kamar di ekstranet ${esc(ch.ota_type||'OTA')} (impor kalender). <b>Impor</b>: tempel tautan iCal dari OTA agar booking OTA masuk ke sini otomatis (butuh Edge Function). Booking dari OTA yang sama tidak dikirim balik. ${PG.live?'':'<br><span class="err">Mode demo: tautan ekspor hanya contoh; gunakan "Impor dari teks/file" untuk mencoba.</span>'}</p>
+   <div class="tw"><table><thead><tr><th>Kamar</th><th>Tautan ekspor (untuk OTA)</th><th>Tautan impor (dari OTA)</th><th>Status</th></tr></thead><tbody>${rooms.map(r=>{const x=ic.find(z=>z.room_number===r.number)||{};return`<tr><td><b>${esc(r.number)}</b><br><small>${esc(r.type)}</small></td><td><button class="btn ghost sm" data-cp="${esc(r.number)}">Salin</button></td><td><input class="in sm" data-imp="${esc(r.number)}" placeholder="https://…ics" value="${esc(x.import_url||'')}" style="min-width:220px"></td><td><small>${esc(x.last_status||'-')}${x.last_import?'<br>'+new Date(x.last_import).toLocaleString('id-ID'):''}</small></td></tr>`}).join('')}</tbody></table></div>
+   <div class="row wrap" style="gap:8px;margin-top:10px"><button class="btn" id="icsave">Simpan tautan impor</button><button class="btn ghost" id="icpull">Tarik sekarang (server)</button></div>
+   <div class="card" style="margin-top:12px"><b>Impor dari teks / file .ics</b><div class="fg" style="margin-top:6px"><label>Kamar<select class="in" id="icroom">${rooms.map(r=>`<option>${esc(r.number)}</option>`).join('')}</select></label><label>File .ics<input type="file" class="in" id="icfile" accept=".ics,text/calendar"></label><label class="full">Atau tempel isi iCal<textarea class="in" id="ictext" rows="4" placeholder="BEGIN:VCALENDAR…"></textarea></label></div><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn" id="icgo">Impor ke reservasi</button></div><div id="icres" class="mut" style="margin-top:6px"></div></div>`,{wide:true});
+  md.el.onclick=e=>{const c=e.target.closest('[data-cp]');if(c){const r=rooms.find(x=>x.number===c.dataset.cp);copyText(exp(r))}};
+  md.$('#icfile').onchange=async e=>{const f=e.target.files[0];if(f)md.$('#ictext').value=await f.text()};
+  md.$('#icsave').onclick=async()=>{try{for(const inp of md.el.querySelectorAll('[data-imp]')){const room=inp.dataset.imp,url=inp.value.trim(),ex=ic.find(z=>z.room_number===room);
+      if(url&&!/^https:\/\//i.test(url))throw new Error('Kamar '+room+': tautan harus diawali https://');
+      if(ex){if((ex.import_url||'')!==url)await PG.update('channel_ical',ex.id,{import_url:url})}else if(url)await PG.insert('channel_ical',{channel_id:ch.id,room_number:room,import_url:url,last_status:''})}
+    toast('Tautan disimpan');md.close();rf()}catch(er){toast(errMsg(er),'err')}};
+  md.$('#icpull').onclick=async()=>{if(!PG.live)return toast('Tarik otomatis butuh Supabase + Edge Function. Gunakan impor dari teks/file.','err');
+    try{const r=await PG.api('ical_import',{channel_id:ch.id});md.$('#icres').textContent=`Selesai: baru ${r.added}, ubah ${r.updated}, batal ${r.cancelled}, bentrok ${r.conflicts}, gagal ${r.errors}`;rf()}catch(er){toast(errMsg(er),'err')}};
+  md.$('#icgo').onclick=async()=>{const t=md.$('#ictext').value.trim();if(!/BEGIN:VCALENDAR/i.test(t))return md.$('#icres').textContent='Isi iCal tidak valid';
+    try{const r=await otaImportText(ch,md.$('#icroom').value,t);md.$('#icres').textContent=`Selesai: ${r.baru} booking baru, ${r.bentrok} bentrok (ditolak otomatis agar tidak double booking)`;rf()}catch(er){md.$('#icres').textContent=errMsg(er)}};
+}
+
+/* ---- uji coba booking ---- */
+async function otaTest(ch){
+  await load('rooms','reservations');
+  const mapped=OTA.mapsOf(ch).filter(m=>m.ota_room_code).map(m=>m.room_type),type=[...mapped,...OTA.types()].find(t=>OTA.free(t,addDays(today(),1),addDays(today(),3))>0);
+  if(!type)return toast('Tidak ada kamar kosong untuk uji coba (besok–lusa)','err');
+  const ci=addDays(today(),1),co2=addDays(today(),3),before=OTA.free(type,ci,co2),room=freeRoom(type,ci,co2),code='OTA-TEST-'+Date.now().toString(36);
+  let after=null,restored=null,err='';
+  try{
+    await PG.insert('reservations',{code,guest_name:'TEST '+ch.name,guest_phone:'',room_number:room.number,check_in:ci,check_out:co2,adults:1,source:ch.name,rate:Number(room.rate)||0,total:2*(Number(room.rate)||0),paid:0,status:'Dipesan',notes:'Uji coba sinkronisasi OTA (otomatis dibatalkan)'});
+    await load('reservations');after=OTA.free(type,ci,co2);
+    const row=D.reservations.find(r=>r.code===code);await PG.update('reservations',row.id,{status:'Dibatalkan'});await load('reservations');restored=OTA.free(type,ci,co2);
+    try{await PG.remove('reservations',row.id)}catch(e){}
+  }catch(e){err=errMsg(e)}
+  const ok=!err&&after===before-1&&restored===before;
+  if(ok)try{await PG.update('channels',ch.id,{test_ok_at:new Date().toISOString()})}catch(e){}
+  await OTA.log(ch.name,'Masuk','Uji coba',ok?'Sukses':'Gagal',err||`${type}: stok ${before} → ${after} (booking) → ${restored} (batal)`);
+  modal('Hasil uji coba · '+ch.name,`<div class="card"><b>${ok?'✅ Lulus':'❌ Gagal'}</b><p style="margin-top:6px">${err?esc(err):`Tipe <b>${esc(type)}</b> ${ci} → ${co2}:<br>Stok awal <b>${before}</b> → setelah booking OTA <b>${after}</b> → setelah dibatalkan <b>${restored}</b>`}</p><p class="mut" style="margin-top:6px">${ok?'Stok berkurang otomatis saat booking masuk dan pulih saat dibatalkan.':'Periksa data kamar/reservasi lalu ulangi.'}</p></div>`);
+}
+
+/* ---- tab Sinkronisasi OTA ---- */
+async function otaTab(c){
+  await OTA.ensure();const mg=isHR();
+  const draw=()=>{
+    const chs=D.channels;
+    c.innerHTML=`<div class="card" style="margin-bottom:14px"><div class="sh"><b>Cara kerja sinkronisasi</b></div><div class="g2" style="margin:0"><div><b>1. Channel Manager (API 2 arah, real-time)</b><p class="mut">Untuk hotel/guest house dengan banyak kamar. Stok & harga tersinkron otomatis; booking OTA masuk lewat webhook. Siapkan Property ID dari ekstranet (Traveloka TERA, tiket.com, Agoda YCS, Booking.com), otorisasi penyedia Channel Manager (SiteMinder, STAAH, GuestPro, dll.), petakan kamar & tarif, sinkron, lalu uji coba.</p></div><div><b>2. iCal (properti kecil)</b><p class="mut">Tanpa API: tempel tautan ekspor PUGUH-JOGJA di OTA dan tautan impor OTA di sini. Sederhana, tetapi jeda sinkron bergantung OTA (menit–jam) dan tidak membawa harga.</p></div></div></div>
+    ${chs.length?chs.map(ch=>{const st=OTA.steps(ch),p=Math.round(st.filter(x=>x.ok).length/st.length*100);return`<div class="card" style="margin-bottom:14px"><div class="row wrap" style="gap:8px;align-items:center"><b style="font-size:16px">${esc(ch.name)}</b>${badge(ch.method||'Channel Manager')}${badge(ch.status)}<span class="mut">${esc(ch.ota_type||'')}</span><span class="sp"></span><b>${p}% siap</b>${mg?`<button class="btn ghost sm" data-e="${ch.id}">Pengaturan</button>`:''}</div><div class="prog" style="margin:8px 0 10px"><i style="width:${p}%"></i></div>${st.map((s,i)=>`<div class="hl"><div style="min-width:0"><b>${s.ok?'✅':'⬜'} ${i+1}. ${esc(s.t)}</b><div class="mut" style="font-size:12px">${esc(s.d)}</div></div>${mg||s.k==='sync'?`<button class="btn ${s.ok?'ghost':''} sm" data-s="${s.k}" data-id="${ch.id}">${esc(s.a)}</button>`:''}</div>`).join('')}<div class="row wrap" style="gap:8px;margin-top:8px"><small class="mut">Sinkron otomatis: <b>${ch.auto_sync==='Ya'?'Ya':'Tidak'}</b> · stok: ${ch.sync_inventory!=='Tidak'?'Ya':'Tidak'} · harga: ${ch.sync_rates!=='Tidak'?'Ya':'Tidak'}</small></div></div>`}).join(''):'<div class="card empty">Belum ada channel. Tambahkan di tab Channel Manager.</div>'}
+    <div class="card"><div class="sh"><b>Webhook booking masuk (Channel Manager → PUGUH-JOGJA)</b></div><p class="mut" style="margin-bottom:6px">Kirim POST JSON ke Edge Function dengan header <code>x-channel-secret</code> (secret <code>CHANNEL_WEBHOOK_SECRET</code>). Gunakan <code>ota_room_code</code> agar tipe kamar dipetakan otomatis dari mapping.</p><pre style="white-space:pre-wrap;background:#fff;border-radius:10px;padding:10px;font-size:11.5px;overflow:auto">POST ${esc(OTA.edgeUrl())}
+x-channel-secret: ****
+{"action":"channel_webhook","channel":"Traveloka","external_id":"TV123456",
+ "status":"new","guest_name":"Nama Tamu","guest_phone":"0812…",
+ "ota_room_code":"DLX-RO","check_in":"2026-12-20","check_out":"2026-12-22",
+ "guests":2,"total":1500000}</pre><p class="mut" style="margin-top:6px">Kirim <code>"status":"cancelled"</code> untuk pembatalan. Bila tidak ada kamar kosong, webhook menjawab 409 (overbooking) dan tercatat di Log.</p></div>`;
+  };
+  draw();const rf=async()=>{await OTA.ensure();draw()};
+  c.onclick=async e=>{
+    const eb=e.target.closest('[data-e]'),sb=e.target.closest('[data-s]');
+    if(eb){const ch=D.channels.find(x=>x.id===eb.dataset.e);return openForm('channels',ch,{need:['rooms','reservations']},rf)}
+    if(!sb)return;const ch=D.channels.find(x=>x.id===sb.dataset.id),k=sb.dataset.s;sb.disabled=true;
+    try{
+      if(k==='data')openForm('channels',ch,{},rf);
+      else if(k==='auth'){await PG.update('channels',ch.id,{auth_confirmed:ch.auth_confirmed==='Ya'?'Tidak':'Ya'});await load('channels');await rf()}
+      else if(k==='map'){ch.method==='iCal'?otaIcal(ch,rf):otaMapping(ch,rf)}
+      else if(k==='sync'){
+        if(ch.method==='iCal')otaIcal(ch,rf);
+        else{if(ch.status!=='Terhubung'){toast('Channel belum berstatus Terhubung','err')}else{const r=await OTA.sync([ch],14);OTA.showResult(r,14);await rf()}}}
+      else if(k==='test'){await otaTest(ch);await rf()}
+    }catch(er){toast(errMsg(er),'err')}finally{sb.disabled=false}
+  };
+}
+async function otaLogTab(c){
+  await load('channel_sync_log').catch(()=>{});let f='';
+  const draw=()=>{const rows=(D.channel_sync_log||[]).filter(r=>!f||r.status===f).slice(0,150);
+   c.innerHTML=`<div class="bar"><select class="in sm" id="lf2"><option value="">Semua status</option>${['Sukses','Gagal','Konflik','Dicatat'].map(s=>`<option ${s===f?'selected':''}>${s}</option>`).join('')}</select><span class="sp"></span><button class="btn ghost" data-a="rl">⟳ Muat ulang</button></div><div class="tw">${rows.length?`<table><thead><tr><th>Waktu</th><th>Channel</th><th>Arah</th><th>Jenis</th><th>Status</th><th>Keterangan</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${new Date(r.created_at).toLocaleString('id-ID')}</td><td>${esc(r.channel||'')}</td><td>${badge(r.direction)}</td><td>${esc(r.kind||'')}</td><td>${badge(r.status)}</td><td>${esc(r.detail||'')}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Belum ada aktivitas sinkronisasi</div>'}</div>`};
+  draw();c.onchange=e=>{if(e.target.id==='lf2'){f=e.target.value;draw()}};c.onclick=async e=>{if(e.target.closest('[data-a=rl]')){await load('channel_sync_log');draw()}};
+}
+
+VIEWS.channel=async el=>{el.innerHTML=ptitle('Channel Manager & Booking Engine','Sinkron stok/harga ke OTA (API atau iCal) dan terima booking langsung')+'<div id="cv"></div>';tabs($('#cv',el),[['ch','Channel Manager',chanTab],['ota','Sinkronisasi OTA',otaTab],['log','Log Sinkron',otaLogTab],['be','Booking Engine',bookTab]])};
 
 /* ----- POS & tagihan ----- */
 const MENU=[['Nasi Gudeg Jogja',35000,'Restoran'],['Bakmi Jawa',32000,'Restoran'],['Sate Klathak',45000,'Restoran'],['Kopi Joss',20000,'Kafe'],['Wedang Uwuh',15000,'Kafe'],['Jus Alpukat',22000,'Kafe'],['Pijat Relaksasi 60m',150000,'Spa'],['Lulur Tradisional',200000,'Spa'],['Laundry (kg)',15000,'Laundry']];
@@ -1171,7 +1345,7 @@ async function seedData(){
   const hotel={name:'PUGUH-JOGJA Hotel',address:'Jl. Malioboro No. 99, Yogyakarta',phone:'0274-555-0199',email:'info@puguh-jogja.id',website:'www.puguh-jogja.id',tax_id:'01.234.567.8-543.000',checkin_time:'14:00',checkout_time:'12:00',target_revenue:200000000,pw_min_length:8,pw_expire_days:0,require_mfa:'Tidak',session_minutes:60};
   await PG.bulk('company',[{...hotel,multi_branch:oldCo.multi_branch||'Tidak',member_all_branches:oldCo.member_all_branches||'Ya'}]);await PG.bulk('rooms',rooms);await PG.bulk('guests',guests);await PG.bulk('reservations',res);await PG.bulk('transactions',tx);await PG.bulk('employees',employees);await PG.bulk('attendance',att);
   await PG.bulk('rates',[{name:'Weekend Premium',room_type:'Standard',base_price:450000,adjust_pct:15,start_date:addDays(T,-30),end_date:addDays(T,60),min_occupancy:60,active:'Ya'},{name:'High Season Deluxe',room_type:'Deluxe',base_price:650000,adjust_pct:25,start_date:addDays(T,-30),end_date:addDays(T,60),min_occupancy:75,active:'Ya'},{name:'Promo Suite',room_type:'Suite',base_price:1250000,adjust_pct:-10,start_date:addDays(T,-30),end_date:addDays(T,60),min_occupancy:0,active:'Ya'}]);
-  await PG.bulk('channels',[{name:'Traveloka',status:'Terhubung',markup_pct:10,commission_pct:15,allotment:6,last_sync:new Date().toISOString()},{name:'Booking.com',status:'Terhubung',markup_pct:12,commission_pct:15,allotment:6,last_sync:new Date().toISOString()},{name:'Agoda',status:'Terhubung',markup_pct:10,commission_pct:18,allotment:4,last_sync:new Date().toISOString()},{name:'Tiket.com',status:'Terputus',markup_pct:8,commission_pct:12,allotment:3}]);
+  await PG.bulk('channels',[{name:'Traveloka',ota_type:'Traveloka',method:'Channel Manager',provider:'SiteMinder',status:'Terhubung',markup_pct:10,commission_pct:15,allotment:6,auto_sync:'Tidak'},{name:'Booking.com',ota_type:'Booking.com',method:'Channel Manager',provider:'SiteMinder',status:'Terhubung',markup_pct:12,commission_pct:15,allotment:6,auto_sync:'Tidak'},{name:'Agoda',ota_type:'Agoda',method:'iCal',status:'Terhubung',markup_pct:10,commission_pct:18,allotment:4},{name:'Tiket.com',ota_type:'tiket.com',method:'Channel Manager',status:'Terputus',markup_pct:8,commission_pct:12,allotment:3}]);
   if(t0)await PG.bulk('housekeeping',[{room_number:t0.number,task:'Bersihkan kamar',assigned_to:'Dewi Lestari',status:'Menunggu',task_date:T,notes:''}]);
   await PG.bulk('leaves',[{employee_name:'Agus Prasetyo',leave_type:'Cuti Tahunan',start_date:addDays(T,5),end_date:addDays(T,7),reason:'Acara keluarga',status:'Menunggu'},{employee_name:'Siti Aminah',leave_type:'Sakit',start_date:addDays(T,-9),end_date:addDays(T,-8),reason:'Demam',status:'Disetujui'}]);
   await PG.bulk('kpis',[{employee_name:'Sri Wahyuni',goal:'Skor kepuasan tamu',target:90,actual:86,period:T.slice(0,7),review:''},{employee_name:'Rina Marlina',goal:'Akurasi kasir (%)',target:99,actual:98,period:T.slice(0,7),review:''},{employee_name:'Dewi Lestari',goal:'Kamar dibersihkan/hari',target:12,actual:13,period:T.slice(0,7),review:''}]);
